@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: v0.2.0 knowledge-ingestion foundation.** Implemented: FastAPI ticket intake/validation, temporary in-memory ticket storage, PDF/DOCX/TXT parsing preview, source metadata, SHA-256 fingerprints, deterministic text chunking, synthetic benchmark generator and tests. Not yet implemented: durable knowledge storage, embeddings, vector retrieval, RAG, model inference, reviewer UI, authentication or deployment.
+> **Current status: v0.3.0 knowledge persistence.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, durable knowledge source/chunk records via SQLAlchemy, tenant-scoped source queries, content fingerprints, document versions, idempotent uploads, soft deletion/reactivation, deterministic chunking and tests. Not yet implemented: authentication, embeddings, vector retrieval, RAG, model inference, reviewer UI or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -10,10 +10,10 @@ A production-minded AI support operations platform for SaaS teams. It is designe
 - Unknown or sensitive requests should be escalated, not guessed.
 - Evaluation must be reproducible and honestly reported.
 - Use synthetic data only; never commit real customer data or secrets.
-- Uploaded knowledge files are parsed in memory only in this milestone; they are not persisted or indexed.
+- Uploaded files are parsed in memory; extracted text and chunks are persisted in the configured database.
 
 ## Repository layout
-- `backend/`: FastAPI service and tests
+- `backend/`: FastAPI service, SQLAlchemy models and tests
 - `data/`: synthetic benchmark data (generated locally)
 - `docs/`: product, architecture, evaluation and decision records
 - `scripts/`: deterministic dataset generator
@@ -31,6 +31,15 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+By default, SQLAlchemy uses a local SQLite file at `backend/knowledge.db`. This file is ignored by Git. To use PostgreSQL, set `DATABASE_URL` before starting the app, for example:
+
+```bash
+# Example only; use your own local credentials
+export DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/ai_support"
+```
+
+The application creates missing tables at startup for this development milestone. A versioned migration system (Alembic) is not added yet.
+
 Open http://127.0.0.1:8000/docs
 
 ## Tests
@@ -47,35 +56,42 @@ python scripts/generate_dataset.py
 The generator creates 1,000 fictional tickets and 700/150/150 train/validation/test splits with a fixed seed. The split is deterministic but not stratified. Templates are an initial scaffold and require human review before being treated as a serious benchmark.
 
 ## API
+
+### Tickets
 - `GET /health`: service health
 - `POST /api/v1/tickets/validate`: validate a ticket payload without persisting it
 - `POST /api/v1/tickets`: create an in-memory ticket record
 - `GET /api/v1/tickets/{ticket_id}`: retrieve an in-memory record
-- `POST /api/v1/knowledge/preview`: upload one PDF, DOCX or UTF-8 TXT file and receive extracted text chunks plus source metadata
 
-### Knowledge preview example
-Use multipart form data with the field name `file`. The endpoint:
-- Allows only `.pdf`, `.docx` and `.txt` extensions.
-- Enforces a 10 MiB upload limit.
-- Rejects encrypted PDFs, invalid file signatures, unsupported formats and documents with no extractable text.
-- Checks DOCX archive entry count and expanded size before parsing.
-- Returns a SHA-256 source fingerprint, generated source ID, upload timestamp, chunk indices and character offsets.
-- Uses 1,000-character chunks with 150-character overlap.
-- Does not write uploaded files or extracted content to disk or a database.
+### Knowledge
+- `POST /api/v1/knowledge/preview`: parse a document without persisting it
+- `POST /api/v1/knowledge/sources`: persist a PDF, DOCX or UTF-8 TXT source and its chunks
+- `GET /api/v1/knowledge/sources?tenant_id=...`: list active sources for a tenant
+- `GET /api/v1/knowledge/sources/{source_id}?tenant_id=...`: fetch a source and its chunks
+- `DELETE /api/v1/knowledge/sources/{source_id}?tenant_id=...`: soft-delete a source
 
-The in-memory ticket store resets when the process restarts. Knowledge preview results are also transient and must be explicitly persisted in a later milestone.
+Upload uses multipart form fields `tenant_id` and `file`. The parser enforces the 10 MiB limit, checks supported extensions and file signatures, rejects encrypted PDFs, and bounds DOCX archive entry count and expanded size. Chunks are 1,000 characters with 150-character overlap and preserve character offsets.
+
+### Source lifecycle
+- Re-uploading identical content for the same tenant is idempotent and returns the existing source.
+- Uploading changed content with the same filename creates the next version number.
+- Deletion is soft: the source is hidden from normal list/get operations while its records remain available for a future retention policy.
+- Re-uploading a previously soft-deleted identical document reactivates that source record.
+- Chunk identifiers are tenant-scoped to prevent cross-tenant primary-key collisions.
+
+**Security boundary warning:** authentication and authorization are not implemented yet. The current `tenant_id` form/query parameter is caller-supplied and is only a development partitioning mechanism. It is not proof of identity and must not be exposed to untrusted users or used for real customer data. A later auth milestone must derive tenant identity from a verified principal, not trust request parameters.
 
 ## Safety and limitations
-The current API does not call an LLM or send messages to customers. The approval flag is represented in the ticket model; a full approve/edit/reject workflow and server-side send gate are future work. Document parsing is a preview-only operation, not a complete knowledge base. Scanned/image-only PDFs may produce no text and are rejected; OCR is not included. No production performance claims are made.
+The current API does not call an LLM or send messages to customers. The approval flag is represented in the ticket model; a full approve/edit/reject workflow and server-side send gate are future work. Scanned/image-only PDFs may return no text; OCR is not included. Database tables are created at startup, but schema migrations, backups, retention controls and production hardening are not included. No production performance claims are made.
 
 ## Milestones
 1. Foundation: API, schemas, synthetic dataset generator, tests and docs.
-2. Knowledge ingestion: parsing, validation, metadata and deterministic chunking (preview implementation).
-3. Retrieval: local embeddings, pgvector, retrieval baseline and reranking.
-4. Draft generation: grounded answers, citations, refusal and abstention.
-5. Human review: approve/edit/reject, immutable audit events and send gate.
-6. Evaluation: classification, retrieval, faithfulness, correctness, escalation, latency and cost.
-7. Production hardening: persistence, auth/RBAC, observability, Docker and deployment.
+2. Knowledge ingestion: parsing, validation, metadata and deterministic chunking.
+3. Knowledge persistence: SQLAlchemy source/chunk tables, tenant partition key, versions, idempotency and soft-delete lifecycle.
+4. Retrieval: local embeddings, pgvector, retrieval baseline and reranking.
+5. Draft generation: grounded answers, citations, refusal and abstention.
+6. Human review: approve/edit/reject, immutable audit events and send gate.
+7. Evaluation and production hardening: measured quality, persistence migrations, auth/RBAC, observability and deployment.
 
 ## License
 MIT. See [LICENSE](LICENSE).
