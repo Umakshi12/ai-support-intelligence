@@ -13,17 +13,24 @@ Deliverables: FastAPI foundation, ticket validation and local storage, tests, da
 
 ## Milestone 2: Knowledge ingestion preview
 Status: Implemented in repository; test execution not yet independently verified.
+Deliverables: PDF, DOCX and UTF-8 TXT parsing; upload validation; source fingerprints; deterministic chunks; preview endpoint.
+Limitations: No OCR and no persistence in that revision.
+
+## Milestone 3: Knowledge persistence and lifecycle
+Status: Implemented in repository; test execution not yet independently verified.
 Deliverables:
-- PDF, DOCX and UTF-8 TXT parsing from in-memory uploads.
-- Extension/signature validation and 10 MiB request-file limit.
-- DOCX archive entry-count and expanded-size checks.
-- SHA-256 source fingerprint and generated source ID.
-- Deterministic 1,000-character chunks with 150-character overlap and character offsets.
-- Preview endpoint at POST /api/v1/knowledge/preview.
+- SQLAlchemy source and chunk records.
+- SQLite local default and PostgreSQL connection URL support.
+- Tenant-scoped source list/read/delete operations.
+- Idempotent same-content upload within a tenant.
+- Incrementing version number when changed content reuses a filename.
+- Soft deletion and same-content reactivation.
+- Tenant-scoped chunk IDs.
+- New lifecycle tests and updated README.
 Limitations:
-- No persistence, indexing, embeddings or OCR.
-- Scanned/image-only PDFs may return no extractable text.
-- Uploads and parsed text are not stored after the request.
+- Caller-supplied tenant_id is not authentication or authorization.
+- No schema migration tool, OCR, embeddings, vector search or LLM.
+- Ticket records remain in-memory.
 
 ## Engineering log template
 For every milestone, record date, commit, problem, hypothesis, implementation, test command/result, baseline, experiment, measured result, trade-offs, known limitations and next action.
