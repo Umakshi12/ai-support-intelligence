@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.core.config import settings
 from app.api.routes.tickets import router as tickets_router
+from app.api.routes.knowledge import router as knowledge_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -12,6 +13,7 @@ app = FastAPI(
     ),
 )
 app.include_router(tickets_router)
+app.include_router(knowledge_router)
 
 
 @app.get("/health", tags=["system"])
