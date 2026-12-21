@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from hashlib import sha256
 from uuid import uuid4
 
 from fastapi import HTTPException
@@ -79,7 +80,7 @@ async def create_source(db: Session, tenant_id: str, upload: UploadFile) -> dict
     )
     source.chunks = [
         KnowledgeChunkRecord(
-            id=chunk.chunk_id,
+            id=sha256(f"{tenant_id}:{chunk.chunk_id}".encode()).hexdigest(),
             tenant_id=tenant_id,
             chunk_index=chunk.chunk_index,
             text=chunk.text,
