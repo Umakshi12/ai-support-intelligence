@@ -11,47 +11,51 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge sources, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: v0.2.0
+## Current implementation status: v0.3.0
 ### Implemented in repository
 - FastAPI application and health endpoint.
 - Pydantic ticket request/response schemas.
-- Ticket validation endpoint.
-- In-memory ticket create and retrieve endpoints.
-- PDF, DOCX and UTF-8 TXT upload parsing preview.
-- Upload extension/signature checks and 10 MiB limit.
+- Ticket validation endpoint and in-memory ticket create/read endpoints.
+- PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
 - DOCX archive entry-count and expanded-size checks.
-- SHA-256 source fingerprint, source ID, timestamp and chunk metadata.
-- Deterministic character chunking with overlap and source offsets.
-- Knowledge preview API route.
-- Tests for TXT, DOCX, invalid inputs and chunking.
-- GitHub Actions workflow, synthetic dataset generator and engineering docs.
+- SHA-256 source fingerprint, source ID, upload timestamp and deterministic chunk metadata.
+- SQLAlchemy knowledge source and chunk tables.
+- SQLite default database; PostgreSQL URL support through psycopg.
+- Tenant-scoped list/get/delete queries.
+- Idempotent same-content uploads per tenant.
+- Filename-based monotonically increasing document version numbers for changed content.
+- Soft deletion and reactivation of identical content.
+- Tenant-scoped chunk primary keys.
+- API tests for persistence, idempotency, versioning, tenant isolation and lifecycle.
+- README, project log, changelog and architecture docs updated.
 
 ### Not implemented yet
-- Durable knowledge source/chunk storage or document version lifecycle.
+- Authentication and authorization; tenant_id is currently caller-supplied and is not a security boundary.
+- Alembic migrations, backups, retention policy or production database hardening.
 - OCR for scanned/image-only PDFs.
 - Chunk embeddings, vector retrieval or reranking.
 - LLM response generation or model evaluation.
 - Citation/faithfulness quality gate.
 - Approve/edit/reject UI and server-enforced send workflow.
-- PostgreSQL persistence, authentication, RBAC or tenant isolation.
+- PostgreSQL tenant row-level security.
 - Frontend dashboard, deployment or production observability.
 
 ## Architecture direction
 - Frontend: Next.js + TypeScript reviewer workspace.
 - Backend: FastAPI modular monolith.
-- Database: PostgreSQL.
-- Vector search: pgvector.
+- Persistence: SQLAlchemy models with SQLite for local development and PostgreSQL as the intended shared database.
+- Vector search: pgvector after a retrieval baseline is designed.
 - Embeddings and LLM: configurable local/open-source-first models.
 - Background jobs: Redis only when asynchronous workloads justify it.
 
 ## Milestone sequence
 1. Foundation: completed in v0.1.0.
-2. Knowledge ingestion: v0.2.0 preview parser and chunker implemented; persistence/version lifecycle remains.
-3. Retrieval baseline: local embeddings, pgvector, top-k retrieval and evaluation.
-4. Grounded drafting: model adapter, source citations, abstention and escalation.
-5. Human review: approve/edit/reject, audit trail and backend send gate.
-6. Evaluation: classification, retrieval, answer quality, faithfulness, escalation, latency and cost.
-7. Hardening: durable persistence, auth/RBAC, tenant isolation, observability and deployment.
+2. Knowledge ingestion: parser and chunker completed in v0.2.0.
+3. Knowledge persistence: source/chunk records, tenant partition key, versioning, idempotency and soft-delete lifecycle implemented in v0.3.0.
+4. Retrieval baseline: local embeddings, pgvector, top-k retrieval and evaluation.
+5. Grounded drafting: model adapter, source citations, abstention and escalation.
+6. Human review: approve/edit/reject, audit trail and backend send gate.
+7. Evaluation and hardening: answer quality, faithfulness, escalation, latency, cost, auth/RBAC, tenant isolation, observability and deployment.
 
 ## Engineering rules
 - One milestone at a time; update code, tests and this document together.
@@ -65,9 +69,9 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 
 ## Validation record
 - Previous starter-package local test run: 7 passed.
-- New knowledge-ingestion tests are committed; the GitHub connector does not execute the test suite. Run CI or the documented local command before claiming a passing result.
-- GitHub Actions workflow exists, but a successful run has not yet been verified.
+- v0.2.0 and v0.3.0 code and tests are committed, but successful execution for these GitHub revisions has not yet been independently verified.
+- GitHub Actions workflow exists; a successful run must be confirmed before claiming CI success.
 - The benchmark generator uses seed 42; its split is deterministic but not stratified, and templates require human review before use as a serious benchmark.
 
 ## Next task
-Implement persistence and lifecycle for knowledge sources/chunks, including document versioning, tenant-aware data model design and safe replacement/deletion semantics. Then add embeddings and retrieval only after persistence tests pass.
+Build the retrieval baseline over persisted chunks. First choose and implement a reproducible local embedding model, persist embedding metadata and vectors, then evaluate top-k retrieval on a labeled synthetic query set before adding an LLM.
