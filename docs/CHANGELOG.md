@@ -1,15 +1,16 @@
 # Changelog
 
-## 0.2.0 - Knowledge ingestion preview
-- Added PDF, DOCX and UTF-8 TXT parsing from in-memory uploads.
-- Added file extension/signature checks and a 10 MiB file-size limit.
-- Added DOCX archive entry-count and expanded-size checks.
-- Added SHA-256 source fingerprints and source metadata.
-- Added deterministic text chunking with overlap and character offsets.
-- Added POST /api/v1/knowledge/preview.
-- Added knowledge-ingestion tests and updated README/API documentation.
+## 0.3.0 - Knowledge persistence and lifecycle
+- Added SQLAlchemy source and chunk models.
+- Added SQLite local database default and PostgreSQL connection support.
+- Added persistent source upload and tenant-scoped list/read operations.
+- Added content-hash idempotency and filename-based version increments.
+- Added soft deletion and reactivation for identical content.
+- Scoped chunk identifiers by tenant.
+- Added persistence lifecycle tests.
+- Updated README, architecture and engineering records.
 
 Known limitations:
-- Uploads are preview-only and are not persisted.
-- No OCR, embeddings, vector search or LLM generation.
-- Test execution for this GitHub revision has not yet been verified.
+- Tenant ID is supplied by the caller until authentication is implemented; it is not a security boundary.
+- No Alembic migrations, retention policy, backups, OCR, embeddings or vector retrieval.
+- Tests for this GitHub revision have not yet been independently verified.
