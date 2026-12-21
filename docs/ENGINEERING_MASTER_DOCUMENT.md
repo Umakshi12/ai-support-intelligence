@@ -11,21 +11,25 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge sources, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: v0.1.0 foundation
+## Current implementation status: v0.2.0
 ### Implemented in repository
 - FastAPI application and health endpoint.
 - Pydantic ticket request/response schemas.
 - Ticket validation endpoint.
 - In-memory ticket create and retrieve endpoints.
-- Seven backend tests in the starter package.
-- GitHub Actions workflow for backend tests.
-- Synthetic dataset generator targeting 1,000 records.
-- Product requirements, architecture, evaluation and decision documentation.
-- README and setup instructions.
+- PDF, DOCX and UTF-8 TXT upload parsing preview.
+- Upload extension/signature checks and 10 MiB limit.
+- DOCX archive entry-count and expanded-size checks.
+- SHA-256 source fingerprint, source ID, timestamp and chunk metadata.
+- Deterministic character chunking with overlap and source offsets.
+- Knowledge preview API route.
+- Tests for TXT, DOCX, invalid inputs and chunking.
+- GitHub Actions workflow, synthetic dataset generator and engineering docs.
 
 ### Not implemented yet
-- Knowledge document upload and parsing.
-- Chunking, embeddings, vector retrieval or reranking.
+- Durable knowledge source/chunk storage or document version lifecycle.
+- OCR for scanned/image-only PDFs.
+- Chunk embeddings, vector retrieval or reranking.
 - LLM response generation or model evaluation.
 - Citation/faithfulness quality gate.
 - Approve/edit/reject UI and server-enforced send workflow.
@@ -42,7 +46,7 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 
 ## Milestone sequence
 1. Foundation: completed in v0.1.0.
-2. Knowledge ingestion: parsing PDF/DOCX/TXT, chunking, metadata, source/version tracking.
+2. Knowledge ingestion: v0.2.0 preview parser and chunker implemented; persistence/version lifecycle remains.
 3. Retrieval baseline: local embeddings, pgvector, top-k retrieval and evaluation.
 4. Grounded drafting: model adapter, source citations, abstention and escalation.
 5. Human review: approve/edit/reject, audit trail and backend send gate.
@@ -51,6 +55,7 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 
 ## Engineering rules
 - One milestone at a time; update code, tests and this document together.
+- Update README.md whenever implementation, setup, API or limitations change.
 - Run automated tests before declaring a milestone complete.
 - Record the commit SHA and test result for each milestone.
 - Never invent metrics, production usage, deployments or customer outcomes.
@@ -58,10 +63,11 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - Do not commit credentials, real customer information, local caches or virtual environments.
 - No customer-facing response may be sent without a server-verified human approval record.
 
-## Initial validation record
-- Previous local starter-package test run: 7 passed.
-- GitHub Actions workflow is committed. The initial repository push has not yet produced a visible workflow run in the connector check; CI status must be verified in GitHub Actions.
-- The benchmark generator produces deterministic data from seed 42. The split is deterministic but not stratified, and the template data requires diversity and human review before use as a serious benchmark.
+## Validation record
+- Previous starter-package local test run: 7 passed.
+- New knowledge-ingestion tests are committed; the GitHub connector does not execute the test suite. Run CI or the documented local command before claiming a passing result.
+- GitHub Actions workflow exists, but a successful run has not yet been verified.
+- The benchmark generator uses seed 42; its split is deterministic but not stratified, and templates require human review before use as a serious benchmark.
 
 ## Next task
-Implement the knowledge ingestion engine as a separate, testable backend module. Start with safe local PDF, DOCX and TXT parsing, file validation, metadata extraction and chunking. Do not add embeddings until parsing/chunking tests pass.
+Implement persistence and lifecycle for knowledge sources/chunks, including document versioning, tenant-aware data model design and safe replacement/deletion semantics. Then add embeddings and retrieval only after persistence tests pass.
