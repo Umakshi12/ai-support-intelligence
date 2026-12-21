@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 
 from app.core.config import settings
+from app.core.database import Base, engine
+from app.models import KnowledgeChunkRecord, KnowledgeSource
 from app.api.routes.tickets import router as tickets_router
 from app.api.routes.knowledge import router as knowledge_router
 
@@ -14,6 +16,11 @@ app = FastAPI(
 )
 app.include_router(tickets_router)
 app.include_router(knowledge_router)
+
+
+@app.on_event("startup")
+def initialize_database():
+    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/health", tags=["system"])
