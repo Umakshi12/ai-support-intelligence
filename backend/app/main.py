@@ -1,0 +1,23 @@
+from fastapi import FastAPI
+
+from app.core.config import settings
+from app.api.routes.tickets import router as tickets_router
+
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.version,
+    description=(
+        "AI-assisted SaaS support workflow. Customer-facing responses "
+        "require human approval before sending."
+    ),
+)
+app.include_router(tickets_router)
+
+
+@app.get("/health", tags=["system"])
+def health_check():
+    return {
+        "status": "healthy",
+        "service": settings.app_name,
+        "version": settings.version,
+    }
