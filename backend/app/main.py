@@ -6,6 +6,9 @@ from app.models import KnowledgeChunkRecord, KnowledgeSource
 from app.api.routes.tickets import router as tickets_router
 from app.api.routes.knowledge import router as knowledge_router
 
+# Ensure the local development schema exists even when the app is imported by test clients.
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI(
     title=settings.app_name,
     version=settings.version,
@@ -16,11 +19,6 @@ app = FastAPI(
 )
 app.include_router(tickets_router)
 app.include_router(knowledge_router)
-
-
-@app.on_event("startup")
-def initialize_database():
-    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/health", tags=["system"])
