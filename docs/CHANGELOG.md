@@ -1,15 +1,15 @@
 # Changelog
 
-## 0.1.0 - Foundation
-- Added FastAPI application and health endpoint.
-- Added Pydantic ticket schemas and validation.
-- Added local in-memory ticket create/read endpoints.
-- Added tests for health, validation, create/read, invalid inputs and 404.
-- Added deterministic 1,000-ticket synthetic dataset generator.
-- Added PRD, architecture, evaluation and decision records.
+## 0.2.0 - Knowledge ingestion preview
+- Added PDF, DOCX and UTF-8 TXT parsing from in-memory uploads.
+- Added file extension/signature checks and a 10 MiB file-size limit.
+- Added DOCX archive entry-count and expanded-size checks.
+- Added SHA-256 source fingerprints and source metadata.
+- Added deterministic text chunking with overlap and character offsets.
+- Added POST /api/v1/knowledge/preview.
+- Added knowledge-ingestion tests and updated README/API documentation.
 
 Known limitations:
-- In-memory storage resets on restart.
-- No authentication or multi-tenant controls yet.
-- No RAG or LLM inference yet.
-- Dataset scenarios are synthetic templates and need richer human-reviewed diversity before using as a serious benchmark.
+- Uploads are preview-only and are not persisted.
+- No OCR, embeddings, vector search or LLM generation.
+- Test execution for this GitHub revision has not yet been verified.
