@@ -27,34 +27,54 @@ Deliverables: FastEmbed local embedding adapter; persisted JSON vectors; idempot
 Limitations: Exact in-memory scoring, no pgvector, caller-supplied tenant ID is not a security boundary.
 
 ## Milestone 5: Retrieval quality baseline (v0.5.0)
-Status: Code and tests committed. GitHub Actions run 51012410255 completed successfully on commit 48024c2a6b3dcd12b187b80fac05ac59030a7b5d, including dependency installation and pytest.
+Status: Code and tests committed. GitHub Actions run 51012410255 completed successfully on commit 48024c2a6b3dcd12b187b80fac05ac59030a7b5d.
 Deliverables:
 - Dependency-free BM25 lexical ranking.
 - Semantic ranking retained as a separate strategy.
 - Hybrid reciprocal-rank fusion (RRF) with k=60.
 - Search API accepts semantic, lexical or hybrid strategy; hybrid is default.
-- Lexical search can run before embedding indexing; semantic and hybrid require at least one indexed vector.
-- Expanded 12-query hand-labelled synthetic fixture with six candidate docs per query.
-- Evaluation script compares Precision@3, Recall@3 and MRR@3 across semantic, lexical and hybrid modes.
-- Tests cover lexical retrieval before indexing, hybrid fusion after indexing, semantic retrieval, top-K validation and tenant partition isolation.
+- Expanded hand-labelled synthetic fixture and strategy comparison evaluator.
 Trade-offs:
 - BM25 adds no new dependency or external service.
 - RRF combines ranks rather than adding raw scores with incompatible scales.
-- pgvector is deferred: this small synthetic fixture provides no representative performance evidence to justify its operational cost.
-- No actual-model benchmark numbers have been recorded; the evaluator requires a model download/cache.
-- The benchmark labels are synthetic and need independent review and hard negatives.
+- pgvector deferred: no representative performance evidence justified its operational cost.
 - Tenant ID remains caller supplied and is not a security boundary.
+
+## Milestone 6: Retrieval evaluation hardening (v0.6.0)
+Status: Implementation and tests passed in GitHub Actions run 51013675776. The manually triggered real-model benchmark completed successfully in run 51015014022.
+Deliverables:
+- Expanded the synthetic retrieval fixture to 20 queries with hard near-miss candidates, a multi-relevant query and an unanswerable query.
+- Evaluator reports Precision@3, Recall@3, MRR@3 and HitRate@3, per-query top-K IDs and answerability counts.
+- Added metric tests for multiple relevant documents, unanswerable queries and misses.
+- Added a manual GitHub Actions workflow for the actual configured FastEmbed model.
+- Recorded results in `reports/retrieval-evaluation-2026-12-22.md`.
+
+### Real-model result
+20 queries: 19 answerable and 1 unanswerable; K=3.
+
+| Strategy | Precision@3 | Recall@3 | MRR@3 | HitRate@3 |
+|---|---:|---:|---:|---:|
+| Semantic | 0.3333 | 0.9500 | **0.9500** | 0.9500 |
+| BM25 lexical | 0.2833 | 0.8000 | 0.7167 | 0.8000 |
+| Hybrid RRF | 0.3333 | 0.9500 | 0.8167 | 0.9500 |
+
+Interpretation: semantic achieved the highest MRR@3 in this synthetic fixture. Hybrid tied semantic on recall and hit rate but had a lower MRR. This is not enough evidence to change the API default. The unanswerable query still received candidates from every strategy, so abstention is not implemented.
+
+Limitations:
+- Relevance labels are hand-authored synthetic judgments and have not been independently adjudicated.
+- Only one unanswerable case; no abstention classifier or confidence calibration.
+- No latency, throughput, cost, answer faithfulness or representative-corpus measurements.
+- No production quality claims.
+
+## Next milestone: Milestone 7 - grounded answer drafting
+1. Review and expand relevance judgments; improve per-query score diagnostics before selecting a retrieval default.
+2. Add a local/open-source-first generation adapter behind a provider interface.
+3. Define a structured draft response with answer text, exact source/chunk citations, evidence status, escalation reason and review status.
+4. Implement deterministic abstention behavior for insufficient evidence and test unsupported-claim cases.
+5. Keep sending disabled until a separate server-enforced human approval and audit workflow is implemented.
 
 ## Engineering log template
 For every milestone, record date, commit, problem, hypothesis, implementation, test command/result, baseline, experiment, measured result, trade-offs, known limitations and next action.
 
 ## Metric integrity
 Only measured values from recorded test runs may be presented as achievements on a CV. Synthetic benchmark results must be identified as synthetic.
-\n\n## Milestone 6: Retrieval evaluation hardening (v0.6.0)\nStatus: Implementation committed; GitHub Actions verification pending.\nDeliverables:\n- Expanded the labelled synthetic retrieval fixture to 20 queries with hard near-miss candidates, a multi-relevant query and an unanswerable query.\n- Evaluator reports Precision@3, Recall@3, MRR@3 and HitRate@3, plus per-query top-K IDs and answerability counts.\n- Added metric tests for multiple relevant documents, unanswerable queries and missed relevant documents.\nLimitations:\n- Labels remain hand-authored synthetic judgments and have not been independently adjudicated.\n- Real local embedding-model evaluation has not been run in this environment; no ranking metrics are claimed.\n- The unanswerable case is a fixture only; no abstention classifier or answer-generation gate exists yet.\n- pgvector remains deferred until representative latency and corpus-size measurements exist.\nNext: review labels, run the actual model benchmark, record results, then begin grounded answer generation only after retrieval behavior has been reviewed.\n
-
-## Milestone 6 verification update
-- GitHub Actions run 51013675776 completed successfully; the test job and all listed steps have conclusion `success`.
-- Added `.github/workflows/retrieval-benchmark.yml`, a manually triggered real-model evaluation workflow. It installs backend dependencies, runs the 20-query evaluator using FastEmbed, and uploads `retrieval-evaluation.json` for 30 days.
-- Updated README, architecture, changelog and engineering master document with run instructions and the benchmark's current unexecuted status.
-- The real-model workflow has not yet been triggered. No actual-model retrieval metrics are available or claimed.
-- Next: trigger the workflow from GitHub Actions, inspect the artifact, review relevance labels, then decide whether grounded drafting should begin.
