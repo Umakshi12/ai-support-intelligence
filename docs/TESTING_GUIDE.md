@@ -174,7 +174,7 @@ Expected denials (HTTP 409, except a different tenant receives 404):
 - A current draft hash that differs from the stored approved hash.
 - Missing or mismatched approval audit event.
 
-Automated integration tests cover exact-content allow, changed text, wrong tenant, pending, rejected, insufficient evidence, post-approval DB tampering and inactive approver. Run `pytest -q` from `backend/`.
+Automated integration tests cover exact-content allow, changed text, wrong tenant, pending, rejected, insufficient evidence, post-approval DB tampering and inactive approver. The full suite passed: 51 tests in GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125), on code commit `8266d8f69629aaf742503d873bb90b2425333b6b`. Re-run `pytest -q` from `backend/` for local verification.
 
 ## 9. What to inspect on GitHub
 
