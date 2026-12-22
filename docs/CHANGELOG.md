@@ -151,3 +151,9 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - No customer messaging is sent. Frontend build passed in GitHub Actions run 51065945807; backend CORS and regression tests passed 55 tests in run 51065945832.
 - Remaining: admin member-management UI, component tests, accessibility review, production session strategy and deployment.
 undefined
+
+## Unreleased - 2026-12-22
+- Added Alembic migration dependency, configuration, model-aware environment and initial schema baseline.
+- Added isolated SQLite migration upgrade/check/downgrade regression test.
+- Added `AUTO_CREATE_SCHEMA` startup switch; deployments can disable implicit schema creation and use controlled Alembic upgrades.
+- Documented migration commands and limitations. PostgreSQL live validation and RLS remain outstanding.
