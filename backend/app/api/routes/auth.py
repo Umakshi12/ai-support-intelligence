@@ -1,9 +1,10 @@
 import hmac, os, uuid
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.security import TOKEN_TTL_SECONDS, create_access_token, get_current_user, hash_password, verify_password
+from app.core.security import TOKEN_TTL_SECONDS, bearer_scheme, create_access_token, decode_access_token, get_current_user, hash_password, revoke_access_token, verify_password
 from app.models.identity import UserAccount
 from app.schemas.auth import BootstrapRequest, LoginRequest, TokenResponse, UserResponse
 router = APIRouter(prefix="/api/v1/auth", tags=["authentication"])
@@ -30,3 +31,17 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def current_account(user: UserAccount = Depends(get_current_user)):
     return _user_response(user)
+
+
+@router.post("/logout")
+def logout(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    user: UserAccount = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Revoke the presented bearer token; other sessions remain active."""
+    claims = decode_access_token(credentials.credentials)
+    if claims["sub"] != user.id:
+        raise HTTPException(status_code=401, detail="Invalid access token.")
+    revoke_access_token(claims, db)
+    return {"status": "logged_out"}
