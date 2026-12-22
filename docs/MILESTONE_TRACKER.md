@@ -1,0 +1,171 @@
+# Project Milestone Tracker
+
+This is the canonical checklist for what is implemented, what has passed automated validation, and what remains. It is intentionally separate from the narrative engineering master document so progress can be reviewed as a checklist.
+
+**Repository:** https://github.com/Umakshi12/ai-support-intelligence  
+**Current application version:** 0.9.0  
+**Current stage:** Milestone 8C2 - persistent drafts and human review workflow  
+**Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
+
+## At-a-glance
+
+| Area | Status | Notes |
+|---|---|---|
+| Ticket API and synthetic data foundation | [x] | Foundation exists; ticket storage remains in-memory |
+| Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
+| Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
+| Grounded AI draft generation | [x] | Ollama adapter; tests use fake provider, live model quality still unvalidated |
+| Authentication and tenant isolation | [x] | App-level bearer-auth tenant scope |
+| Tenant user administration | [x] | One-time invitation, role changes, account status |
+| Persistent drafts and evidence snapshots | [~] | Code and tests committed; latest CI result pending |
+| Human edit/approve/reject workflow | [~] | Code and tests committed; latest CI result pending |
+| Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
+| Exact-content approval / send enforcement | [ ] | Approval hash stored; separate backend send gate still to implement |
+| Frontend reviewer workspace | [ ] | Planned |
+| Production database migrations and RLS | [ ] | Alembic and PostgreSQL RLS not implemented |
+| Messaging integrations | [ ] | No customer messages are sent |
+| Production deployment/observability | [ ] | Not implemented |
+
+## Milestone-by-milestone checklist
+
+### M1 - Foundation v0.1.0
+- [x] FastAPI application foundation.
+- [x] Ticket schemas, validation and create/read API.
+- [x] In-memory ticket store.
+- [x] Synthetic ticket generator and initial tests.
+- [x] GitHub Actions workflow.
+- Validation note: initial local test run was reported; do not treat it as a current production or deployment validation.
+
+### M2 - Knowledge ingestion preview v0.2.0
+- [x] PDF, DOCX and UTF-8 TXT parsing.
+- [x] Upload extension/signature validation and size limits.
+- [x] DOCX archive safety checks.
+- [x] Deterministic chunking with offsets and source fingerprint.
+- [x] Preview API that does not persist the upload.
+- [ ] OCR and image-only PDF extraction.
+
+### M3 - Knowledge persistence and lifecycle v0.3.0
+- [x] SQLAlchemy knowledge source and chunk records.
+- [x] SQLite default and PostgreSQL connection support.
+- [x] Duplicate detection, source versioning, soft delete/reactivation.
+- [x] Tenant-scoped repository operations.
+- [ ] Alembic migrations; current create_all does not alter existing tables.
+
+### M4 - Retrieval foundation v0.4.0
+- [x] Local FastEmbed model integration.
+- [x] Persisted JSON embeddings.
+- [x] Tenant-filtered exact cosine top-K retrieval.
+- [x] Deterministic fake embedder for CI.
+- [ ] pgvector / approximate nearest-neighbour search.
+- Validation: historical GitHub Actions run 51002496572 passed.
+
+### M5 - Retrieval quality baseline v0.5.0
+- [x] BM25 lexical retrieval.
+- [x] Semantic retrieval.
+- [x] Hybrid reciprocal-rank fusion.
+- [x] Retrieval evaluator and synthetic fixture.
+- Validation: historical GitHub Actions run 51012410255 passed.
+
+### M6 - Retrieval evaluation hardening v0.6.0
+- [x] 20 hand-authored synthetic queries with hard negatives.
+- [x] Precision@K, Recall@K, MRR@K and HitRate@K.
+- [x] Multi-relevant and unanswerable query cases.
+- [x] Manual GitHub Actions real-embedding benchmark and checked-in report.
+- [ ] Independent relevance-label adjudication and larger representative corpus.
+- [ ] Robust abstention classifier and confidence calibration.
+- Validation: tests run 51013675776 passed; real embedding benchmark run 51015014022 succeeded.
+- Important: benchmark data is synthetic and too small for production claims.
+
+### M7 - Grounded answer generation v0.7.0
+- [x] Generation provider interface and local Ollama adapter.
+- [x] Structured JSON answer generation prompt.
+- [x] Retrieved-chunk citation allow-list validation.
+- [x] Fail-closed behavior for fabricated/malformed citations.
+- [x] Deterministic abstention when retrieval is empty.
+- [x] Human review status and send_allowed=false in the draft response.
+- [ ] Live Ollama answer-quality and faithfulness benchmark.
+- [ ] Independent citation entailment / factuality evaluation.
+- Validation: historical CI run 51018419826 passed; provider tests use a deterministic fake.
+
+### M8A - Authentication foundation v0.8.0
+- [x] Tenant user account model.
+- [x] Bootstrap token for first tenant administrator.
+- [x] PBKDF2-HMAC-SHA256 password hashing.
+- [x] Signed one-hour bearer tokens.
+- [x] Database-backed account/role validation.
+- Validation: GitHub Actions run 51019624973 passed.
+
+### M8B - Authenticated tenant isolation v0.8.1
+- [x] Knowledge and ticket APIs require bearer authentication.
+- [x] Tenant scope derived from authenticated account, not request-supplied tenant ID.
+- [x] Cross-tenant and unauthenticated access tests.
+- [x] Ticket storage key includes tenant ID.
+- Validation: GitHub Actions run 51020528953 passed.
+- [ ] Durable ticket storage.
+- [ ] PostgreSQL RLS as defense in depth.
+
+### M8C1 - Tenant user management v0.8.2
+- [x] Admin-only member listing.
+- [x] Admin creates tenant-bound invitations with high-entropy tokens.
+- [x] Only invitation token hash is stored; invitation expires after 48 hours.
+- [x] Public invitation acceptance sets password; token cannot be reused.
+- [x] Admin-only role changes and account activation/deactivation.
+- [x] Prevent last active admin removal and self-deactivation.
+- [x] Email delivery clearly marked not_sent; no email integration is claimed.
+- Validation: GitHub Actions run 51022466857 passed.
+- [ ] Invitation rate limiting and concurrent redemption stress tests.
+- [ ] Email delivery and invitation URL flow.
+
+### M8C2 - Persistent drafts and human review v0.9.0
+- [x] Persist every generated draft with tenant and creator identity.
+- [x] Preserve original answer and current editable answer separately.
+- [x] Store retrieved evidence snapshot and citations with the draft.
+- [x] Add reviewer/admin-only draft list and detail endpoints.
+- [x] Add reviewer/admin edit action while pending.
+- [x] Add approve and reject actions with actor identity and timestamps.
+- [x] Block approval when evidence is insufficient or escalation is required.
+- [x] Store SHA-256 hash of the exact approved final response text.
+- [x] Record create/edit/approve/reject events with content snapshots and hashes.
+- [x] Lock edits and further decisions after approval/rejection.
+- [x] Keep send_allowed=false; no send integration.
+- [~] Automated tests committed; wait for the current GitHub Actions run before marking CI-verified.
+- Important limitation: audit events are append-only through the application API, not cryptographically tamper-evident; a database administrator could still alter rows. No DB trigger/permissions or hash chain yet.
+
+### M8C3 - Server-side approval gate (next)
+- [ ] Add one central authorization function that verifies tenant, approved state, reviewer identity and current content hash.
+- [ ] Add a send-authorization endpoint/service that returns permission only for exact approved content.
+- [ ] Prove changed text, wrong tenant, pending draft, rejected draft and insufficient-evidence draft are denied.
+- [ ] Keep actual messaging adapter disabled until this gate is tested and security-reviewed.
+- [ ] Add immutable/tamper-evident audit strategy (e.g. hash chain and restricted DB permissions).
+
+### M9 - Evaluation and security hardening
+- [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
+- [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
+- [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
+- [ ] Add rate limiting, password reset, token revocation/session management and MFA decision.
+- [ ] Add Alembic migrations, PostgreSQL RLS, backup/restore and retention policy.
+- [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
+- [ ] Run dependency/security scans and a documented threat-model review.
+
+### M10 - Reviewer product and integrations
+- [ ] Build Next.js reviewer workspace: inbox, evidence panel, editable draft, citations, approve/reject and audit history.
+- [ ] Add role-aware admin member management UI.
+- [ ] Add secure invitation email delivery.
+- [ ] Add one messaging integration only after M8C3 and M9 controls are complete.
+- [ ] Add idempotency, retries, delivery receipts and message-send audit trail.
+- [ ] Add deployment pipeline, environment/secrets management and staging validation.
+
+## How to verify each stage
+
+1. Open the repository Actions tab and inspect the run linked in the relevant milestone.
+2. For the latest code, run `cd backend && pytest -q`; do not rely on a run from an older commit.
+3. For API behavior, follow [TESTING_GUIDE.md](TESTING_GUIDE.md).
+4. Compare the current branch's commit SHA with the SHA shown on the Actions run.
+5. A milestone is only CI-verified when the run for the relevant code commit has conclusion `success`.
+
+## Current non-goals / do not claim
+- This is not production-ready.
+- No customer messaging is sent.
+- No live Ollama answer-quality result is claimed.
+- Synthetic retrieval scores are not customer or production metrics.
+- No PostgreSQL RLS, Alembic migrations, MFA, rate limiting, token revocation or production deployment is claimed.
