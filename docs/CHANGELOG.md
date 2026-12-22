@@ -78,3 +78,19 @@ Known limitations:
 - Changed the local ticket store key to (tenant_id, ticket_id) to prevent cross-tenant ticket retrieval.
 - Updated integration tests to provision and authenticate users, and cover unauthenticated rejection, tenant spoofing and cross-tenant source/ticket denial.
 - Remaining: invitations and role management, persistent review records, immutable audit events, approve/edit/reject, send gate, database migrations, PostgreSQL RLS and additional production hardening.
+
+
+## 0.8.2 - Tenant user management (Milestone 8C1)
+- Added tenant invitation persistence with hashed one-time tokens and a 48-hour expiry.
+- Added admin-only member listing and invitation creation.
+- Added invitation acceptance with password setup.
+- Added admin-only member role changes and activation/deactivation.
+- Protected the last active tenant administrator and blocked self-deactivation.
+- Added tests for invite acceptance/reuse, RBAC, role changes and admin safeguards.
+- No email delivery is configured; invitation responses explicitly return `delivery_status: not_sent`.
+
+Known limitations:
+- No persistent draft/review workflow or audit events yet.
+- Invitation redemption concurrency and rate limiting are not load-tested.
+- No Alembic migrations, PostgreSQL RLS, MFA, password reset, token revocation or production security audit.
+- Customer-facing message sending remains unavailable.
