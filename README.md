@@ -76,7 +76,8 @@ The generator creates 1,000 fictional tickets and 700/150/150 train/validation/t
 Upload a document using multipart field `file` and a bearer token. Tenant scope is derived from the authenticated account.
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/index?tenant_id=demo"
+curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/index" \\
+  -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 The first indexing request loads the default local model, `BAAI/bge-small-en-v1.5`, through FastEmbed. It may download model files and therefore needs initial network access; subsequent runs use the local model cache. Set `EMBEDDING_MODEL` to a FastEmbed-supported text embedding model name to change it. Use a consistent model name for indexing and search.
@@ -84,7 +85,8 @@ The first indexing request loads the default local model, `BAAI/bge-small-en-v1.
 Search with hybrid ranking (current default):
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/search?tenant_id=demo" \\
+curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/search" \\
+  -H "Authorization: Bearer $ACCESS_TOKEN" \\
   -H "Content-Type: application/json" \\
   -d '{"query":"How long does a billing refund take?","top_k":5,"strategy":"hybrid"}'
 ```
@@ -94,7 +96,7 @@ Strategies:
 - `lexical`: dependency-free BM25 ranking over active tenant chunks. Does not require embedding generation.
 - `hybrid`: reciprocal-rank fusion (RRF) combines BM25 and semantic rankings. Requires embeddings to exist; lexical candidates are also considered.
 
-The response includes chunk/source metadata and ranking scores. `top_k` is limited to 1–20. Only active sources belonging to the supplied tenant partition are eligible.
+The response includes chunk/source metadata and ranking scores. `top_k` is limited to 1–20. Only active sources belonging to the authenticated user's tenant are eligible.
 
 
 ### Grounded answer drafting (Milestone 7)
@@ -121,7 +123,8 @@ On Windows PowerShell, use `$env:OLLAMA_MODEL="llama3.2:3b"` instead of `export`
 Example request after uploading and indexing a source:
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/draft?tenant_id=demo" \
+curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/draft" \\
+  -H "Authorization: Bearer $ACCESS_TOKEN" \\
   -H "Content-Type: application/json" \
   -d '{"query":"How long do billing refunds take?","top_k":5,"strategy":"hybrid"}'
 ```
