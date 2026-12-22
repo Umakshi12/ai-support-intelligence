@@ -286,3 +286,19 @@ Verify:
 5. Sign out. The BFF calls backend token revocation and expires the cookie.
 
 The Next.js build workflow validates compilation, not these browser behaviors. Browser E2E coverage remains outstanding. Mutating BFF routes reject missing or mismatched Origin headers; verify the deployed reverse-proxy preserves the expected public origin.
+
+
+## Playwright browser integration suite
+
+Install frontend dependencies, then install Chromium and run the suite:
+
+```bash
+cd frontend
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+The current suite expects a running Next.js app at `http://127.0.0.1:3000` and a test FastAPI app at `http://127.0.0.1:8000`, with a provisioned administrator account `e2e-admin@example.com` and the password configured in the workflow. The dedicated GitHub Actions workflow provisions these services and uses disposable SQLite data. Do not point the test at a production database.
+
+Covered browser behavior: login response contains no bearer token, httpOnly/SameSite cookie is set, page reload restores the session, token is absent from Web Storage, admin member list loads, logout clears the cookie, unauthenticated proxy calls return 401 and a mismatched Origin mutation returns 403. Reviewer decisions, invitation acceptance and expired-token UX are not yet covered.
