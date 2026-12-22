@@ -141,3 +141,12 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Added an integration test for logout, rejected reuse of the revoked token and continued validity of a second session.
 - Added documentation for testing and migration limitations. GitHub Actions run 51065153123 passed all 54 backend tests, including the logout and rate-limit tests.
 - Revocation records currently remain in the database after token expiry; automated cleanup and account-wide revocation remain future work.
+
+
+## Unreleased - M10 reviewer frontend MVP
+- Added a Next.js App Router frontend under frontend/ with sign-in, tenant-scoped review inbox, draft detail, evidence snapshot, editable pending answer, approve/reject controls and review event history.
+- Connected the UI to existing FastAPI auth and review endpoints. Access tokens are held in sessionStorage; sign-out calls POST /api/v1/auth/logout.
+- Added configurable FastAPI CORS allowlist through CORS_ALLOWED_ORIGINS (default http://localhost:3000) and a preflight test.
+- Added a GitHub Actions frontend build workflow.
+- No customer messaging is sent. Frontend build and backend CORS test validation are pending at this point in the changelog.
+- Remaining: admin member-management UI, component tests, accessibility review, production session strategy and deployment.
