@@ -301,3 +301,25 @@ alembic history
 ```
 
 `AUTO_CREATE_SCHEMA=true` (default) retains implicit create_all for local development and tests. Set `AUTO_CREATE_SCHEMA=false` in deployed environments and run migrations as a controlled release step before API startup. Back up and inspect existing databases first: create_all can create missing tables but cannot reconcile changed columns, constraints or indexes. Validation: GitHub Actions run [51068482597](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482597) passed 56 backend tests, including the isolated SQLite migration upgrade/check/downgrade test. A live PostgreSQL migration and PostgreSQL RLS remain unimplemented.
+
+
+## M9D - PostgreSQL row-level security
+
+### Implementation
+- Alembic revision `0002_postgresql_rls` enables and forces PostgreSQL RLS on `knowledge_sources`, `knowledge_chunks`, `knowledge_embeddings`, `answer_drafts` and `review_audit_events`.
+- Each policy applies both `USING` and `WITH CHECK`, requiring row `tenant_id` to equal `NULLIF(current_setting('app.current_tenant_id', true), '')`. Missing tenant context therefore does not authorize tenant rows.
+- `set_tenant_context(db, tenant_id)` uses transaction-local `set_config(..., true)` on PostgreSQL and is a no-op on SQLite.
+- `get_current_user` sets tenant context only after token validation and loading the active database-backed account.
+- Identity/invitation tables remain application-scoped because bootstrap/login/invitation acceptance precede authenticated tenant context. In-memory ticket storage is not covered.
+
+### Validation design
+- Unit tests verify the dialect-aware context setter.
+- `.github/workflows/postgres-rls.yml` provisions PostgreSQL 16, applies Alembic migrations, creates a non-superuser NOBYPASSRLS runtime role, and tests RLS flags plus cross-tenant source read/insert denial.
+- The workflow's result must be checked on the latest commit before calling this milestone CI-verified.
+
+### Deployment constraints and known gaps
+- The API database role must not be a superuser, must not have BYPASSRLS, and should not own protected tables. Use separate runtime and migration roles.
+- Current integration coverage directly tests source isolation and policy flags for all five tables; additional per-table adversarial CRUD coverage remains.
+- No live production database or deployment role has been tested.
+- SQLite does not provide equivalent database RLS; it retains app-level tenant filters.
+- Ticket store remains in-memory.
