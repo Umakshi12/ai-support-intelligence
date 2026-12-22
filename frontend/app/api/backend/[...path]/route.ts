@@ -38,7 +38,9 @@ async function proxy(request: NextRequest, context: RouteContext) {
   const upstreamType = upstream.headers.get("content-type");
   if (upstreamType) responseHeaders.set("content-type", upstreamType);
   responseHeaders.set("cache-control", "no-store");
-  return new NextResponse(body, { status: upstream.status, headers: responseHeaders });
+  const response = new NextResponse(body, { status: upstream.status, headers: responseHeaders });
+  if (upstream.status === 401) response.cookies.delete(SESSION_COOKIE);
+  return response;
 }
 
 export const GET = proxy;
