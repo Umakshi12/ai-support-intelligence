@@ -1,3 +1,7 @@
+import uuid
+import hashlib
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -5,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.identity import UserAccount
+from app.models.review import AnswerDraftRecord, ReviewAuditEvent
 from app.schemas.answer import AnswerDraftRequest, AnswerDraftResponse
 from app.schemas.knowledge import KnowledgePreviewResponse
 from app.services.answer_generation import create_answer_draft
@@ -89,4 +94,43 @@ def draft_knowledge_answer(
     user: UserAccount = Depends(get_current_user),
 ):
     """Create a tenant-scoped draft. This endpoint never sends customer messages."""
-    return create_answer_draft(db, user.tenant_id, request.query, request.top_k, request.strategy)
+    result = create_answer_draft(db, user.tenant_id, request.query, request.top_k, request.strategy)
+    draft_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    answer_text = result.answer
+    db.add(AnswerDraftRecord(
+        id=draft_id,
+        tenant_id=user.tenant_id,
+        created_by_user_id=user.id,
+        query=result.query,
+        original_answer=answer_text,
+        current_answer=answer_text,
+        evidence_status=result.evidence_status,
+        citations=[citation.model_dump() for citation in result.citations],
+        evidence_snapshot=result.evidence_snapshot,
+        retrieval_strategy=result.retrieval_strategy,
+        generation_provider=result.generation_provider,
+        generation_model=result.generation_model,
+        escalation_required=result.escalation_required,
+        escalation_reason=result.escalation_reason,
+        review_status="pending_review",
+        created_at=now,
+        updated_at=now,
+    ))
+    db.add(ReviewAuditEvent(
+        id=str(uuid.uuid4()),
+        tenant_id=user.tenant_id,
+        draft_id=draft_id,
+        actor_user_id=user.id,
+        event_type="created",
+        previous_status=None,
+        new_status="pending_review",
+        previous_content_sha256=None,
+        new_content_sha256=hashlib.sha256(answer_text.encode("utf-8")).hexdigest(),
+        content_snapshot=answer_text,
+        event_metadata={"generation_provider": result.generation_provider, "generation_model": result.generation_model},
+        created_at=now,
+    ))
+    db.commit()
+    result.draft_id = draft_id
+    return result
