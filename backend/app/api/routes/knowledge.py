@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,7 @@ router = APIRouter(prefix="/api/v1/knowledge", tags=["knowledge"])
 class KnowledgeSearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=20)
+    strategy: str = Field(default="hybrid", pattern="^(semantic|lexical|hybrid)$")
 
 
 @router.post("/preview", response_model=KnowledgePreviewResponse)
@@ -49,7 +50,7 @@ def delete_knowledge_source(source_id: str, tenant_id: str, db: Session = Depend
 
 @router.post("/index")
 def index_knowledge_sources(tenant_id: str, db: Session = Depends(get_db)):
-    """Create missing local embeddings for all active chunks in a tenant."""
+    """Create missing local embeddings for active chunks in a tenant."""
     return index_knowledge(db, tenant_id)
 
 
@@ -59,5 +60,5 @@ def search_knowledge_sources(
     tenant_id: str,
     db: Session = Depends(get_db),
 ):
-    """Return the top-k semantically similar active chunks for a tenant."""
-    return search_knowledge(db, tenant_id, request.query, request.top_k)
+    """Search active tenant chunks using semantic, lexical or hybrid ranking."""
+    return search_knowledge(db, tenant_id, request.query, request.top_k, request.strategy)
