@@ -136,3 +136,26 @@ Full interpretation and run metadata: [reports/retrieval-evaluation-2026-12-22.m
 
 ## Next task: Milestone 8 - human review and approval
 Build persistent draft records and a reviewer workflow for approve, edit and reject. Record reviewer identity, timestamps, original draft, edited response, citations and decision in an append-only audit trail. Add a backend send gate that rejects every send attempt unless a valid approval record exists for the exact final response and tenant. Do not add a real customer messaging integration until authentication, authorization and audit integrity are implemented.
+
+
+## Milestone 8A - Authentication foundation (v0.8.0)
+
+Implemented:
+- SQLAlchemy UserAccount identity model with one tenant association, unique email, role and active flag.
+- Initial tenant bootstrap protected by AUTH_BOOTSTRAP_TOKEN; one initial account per tenant is allowed through this route.
+- Salted PBKDF2-HMAC-SHA256 password hashing and constant-time password verification.
+- HS256 signed bearer tokens with a one-hour expiry; identity is reloaded from the database on each authenticated request and tenant/role claims are checked against current account state.
+- POST /api/v1/auth/bootstrap, POST /api/v1/auth/login, and GET /api/v1/auth/me.
+- Roles currently recognized: admin, reviewer and agent. A reviewer dependency is available for subsequent review routes.
+- Automated auth tests cover salted password hashes, bootstrap secret rejection, login, current-account lookup and generic invalid-login behavior.
+
+Configuration: AUTH_BOOTSTRAP_TOKEN, AUTH_SECRET_KEY, and APP_ENV. The development signing key fallback is unsuitable for deployment. Outside development, a 32-character minimum signing secret is required.
+
+Not yet secure for external use: existing knowledge and ticket routes have not yet been migrated to authenticated principal-derived tenant scope. Bootstrap does not yet support inviting additional members. There is no session revocation list, refresh-token flow, rate limiting, MFA, audit log or migration framework. The auth layer is a foundation, not a production-ready identity system.
+
+Next in Milestone 8:
+1. Replace caller-supplied tenant IDs on data routes with authenticated tenant identity and add cross-tenant authorization tests.
+2. Add controlled member invitation/role management.
+3. Persist answer drafts and immutable evidence snapshots.
+4. Add edit/approve/reject state transitions and append-only reviewer audit events.
+5. Enforce approval of the exact final text before any future send adapter can act. Customer messaging remains disabled.
