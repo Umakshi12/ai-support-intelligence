@@ -1,0 +1,168 @@
+# Local Testing Guide
+
+This guide explains how to run the API and verify the implemented features yourself. Use synthetic documents and test accounts only.
+
+## 1. Run the automated test suite
+
+Requirements: Python 3.11+.
+
+From the repository root:
+
+```bash
+cd backend
+python -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+```
+
+Install and run tests:
+
+```bash
+pip install -r requirements.txt
+pytest -q
+```
+
+The tests use fake embedding and answer-generation providers where appropriate. They do not require downloading FastEmbed model weights or running Ollama. A passing local suite is useful, but the GitHub Actions run for the current commit is the shared validation record.
+
+## 2. Start a local API
+
+Use a fresh local SQLite database for a clean test if you have an older development DB. The app currently creates missing tables with SQLAlchemy `create_all`; it does not migrate existing database schemas.
+
+Set secrets before starting the server.
+
+Windows PowerShell:
+
+```powershell
+$env:AUTH_BOOTSTRAP_TOKEN = "replace-with-a-random-value-at-least-16-chars"
+$env:AUTH_SECRET_KEY = "replace-with-a-random-secret-at-least-32-characters"
+$env:APP_ENV = "development"
+uvicorn app.main:app --reload
+```
+
+macOS/Linux:
+
+```bash
+export AUTH_BOOTSTRAP_TOKEN="replace-with-a-random-value-at-least-16-chars"
+export AUTH_SECRET_KEY="replace-with-a-random-secret-at-least-32-characters"
+export APP_ENV="development"
+uvicorn app.main:app --reload
+```
+
+Open the interactive API page: http://127.0.0.1:8000/docs
+
+## 3. Create the first tenant administrator
+
+In Swagger, call `POST /api/v1/auth/bootstrap` with a unique tenant ID, email and password. Use the same bootstrap token set in the environment.
+
+Example body:
+
+```json
+{
+  "bootstrap_token": "YOUR_BOOTSTRAP_TOKEN",
+  "tenant_id": "demo-tenant",
+  "email": "admin@example.com",
+  "password": "a-long-test-password",
+  "role": "admin"
+}
+```
+
+Then call `POST /api/v1/auth/login` with email/password. Copy the returned access token and click **Authorize** in Swagger. Enter `Bearer YOUR_ACCESS_TOKEN`.
+
+The bootstrap route only provisions the first account for a tenant. Use invitations for additional members.
+
+## 4. Test user management (M8C1)
+
+With the admin bearer token:
+
+- `GET /api/v1/users` lists members in this tenant.
+- `POST /api/v1/users/invitations` with `{"email":"agent@example.com","role":"agent"}` creates an invitation.
+- Copy the returned `invitation_token`. The response says `delivery_status: not_sent`; the app does not send email.
+- `POST /api/v1/users/invitations/accept` with the token and a password of at least 12 characters creates the account.
+- Try accepting the same token again. It should return HTTP 400.
+- Try `GET /api/v1/users` using the invited agent's token. It should return HTTP 403.
+- As admin, use `PATCH /api/v1/users/{user_id}/role` and `PATCH /api/v1/users/{user_id}/status` to test role and status changes.
+
+## 5. Add a synthetic knowledge source
+
+Create a local text file named `refund-policy.txt` containing:
+
+```text
+Refunds are processed within five business days after approval.
+Customers can request a refund from the Billing page.
+```
+
+With the admin/reviewer/agent bearer token, call `POST /api/v1/knowledge/sources` and upload the file as multipart field `file`. The tenant is derived from the bearer token; do not send a tenant ID.
+
+Call `POST /api/v1/knowledge/index` to create embeddings. The first real indexing run can download the configured FastEmbed model and needs network access.
+
+## 6. Generate a persistent draft (M7 + M8C2)
+
+For live generation, run Ollama separately and ensure the configured model is available. Defaults are:
+
+- `OLLAMA_BASE_URL=http://localhost:11434`
+- `OLLAMA_MODEL=llama3.2:3b`
+
+Call `POST /api/v1/knowledge/draft`:
+
+```json
+{
+  "query": "How long do refunds take?",
+  "top_k": 5,
+  "strategy": "hybrid"
+}
+```
+
+Expected properties:
+- Response contains a `draft_id`.
+- `review_status` is `pending_review`.
+- `evidence_snapshot` contains the exact retrieved chunks and offsets.
+- `send_allowed` is always `false`.
+
+If Ollama is not running or the model is unavailable, the live draft endpoint returns HTTP 503. This does not affect the automated test suite, which mocks the provider.
+
+## 7. Test the reviewer workflow (M8C2)
+
+Use an account with `admin` or `reviewer` role:
+
+1. `GET /api/v1/reviews/drafts` - list tenant drafts.
+2. `GET /api/v1/reviews/drafts/{draft_id}` - inspect original answer, current answer, citations and evidence snapshot.
+3. `PATCH /api/v1/reviews/drafts/{draft_id}` with `{"answer":"Your refund is processed within five business days."}` - edit a pending draft.
+4. `POST /api/v1/reviews/drafts/{draft_id}/approve` with optional reason - approve the exact current text.
+5. `GET /api/v1/reviews/drafts/{draft_id}/events` - inspect create/edit/approve events, actor IDs, timestamps, content snapshots and SHA-256 hashes.
+
+Also test rejection on a separate pending draft using `POST /api/v1/reviews/drafts/{draft_id}/reject`.
+
+Expected safeguards:
+- An agent gets HTTP 403 on review endpoints.
+- A different tenant cannot read the draft (HTTP 404).
+- A draft with insufficient evidence cannot be approved (HTTP 409).
+- A draft cannot be edited or decided again after approval/rejection (HTTP 409).
+- The approval response includes `approved_content_sha256`.
+- Even after approval, `send_allowed` remains `false`. A separate server-side send authorization gate is still outstanding.
+
+## 8. What to inspect on GitHub
+
+- [Repository](https://github.com/Umakshi12/ai-support-intelligence)
+- [Milestone tracker](MILESTONE_TRACKER.md) - done, pending and future work.
+- [Engineering master document](ENGINEERING_MASTER_DOCUMENT.md) - architecture and implementation decisions.
+- [Architecture](ARCHITECTURE.md)
+- [Evaluation record](EVALUATION.md)
+- [Changelog](CHANGELOG.md)
+- [Project log](PROJECT_LOG.md)
+- [GitHub Actions](https://github.com/Umakshi12/ai-support-intelligence/actions) - tests and benchmark runs.
+
+For a milestone, verify the Actions run is for the commit containing that milestone's code and has conclusion `success`. Do not use an older green run to claim a newer code change passed.
+
+## Current limitations
+
+This project is not production-ready. It has no actual customer messaging integration, no backend send gate yet, no Alembic migrations, no PostgreSQL RLS, no MFA, no rate limiting, no token revocation/session management, and no production deployment. Audit records are append-only through current API behavior, but are not tamper-proof against database administrators. Use synthetic data only.
