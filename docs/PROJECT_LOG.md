@@ -163,7 +163,7 @@ Next: implement persistent draft records and reviewer edit/approve/reject action
 Status: CI-verified. GitHub Actions run [51022466857](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51022466857) completed successfully, including dependency installation and the test step.
 
 ## Milestone 8C2: Persistent drafts and human review (v0.9.0)
-Status: Implemented in code; CI validation pending for the current code commit.
+Status: Implemented and CI-verified. GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269) passed, including dependency installation and the full test step.
 
 Changes:
 - Persist draft, original answer, editable answer, citations and retrieved evidence snapshot.
