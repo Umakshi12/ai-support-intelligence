@@ -181,3 +181,20 @@ Limitations:
 - Current database startup uses create_all; test with a fresh SQLite database or migrate existing DBs before deployment.
 
 Next: verify current CI, then implement the centralized exact-content send authorization gate without connecting an external messaging provider.
+
+
+## Milestone 8C3: Server-side approval gate
+Status: Implementation committed; GitHub Actions validation pending for code commit `0d414c35708a285884dee647a65726f72c2f5ade`.
+
+Changes:
+- Added a centralized authorization service for exact approved draft content.
+- The gate checks tenant-scoped draft lookup, approved state, supported evidence, no escalation, citations, approving reviewer identity, current active reviewer/admin status, exact current-content SHA-256, exact requested-text equality and a matching latest approval audit event.
+- Added `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`.
+- The endpoint returns a policy decision only. It explicitly reports `message_delivery_enabled=false` and `message_sent=false`; no message is sent or enqueued.
+- Added integration tests for allowed exact text and denials for changed text, wrong tenant, pending/rejected/insufficient drafts, post-approval content tampering and inactive approver.
+
+Limitations:
+- The audit event table remains vulnerable to privileged direct database changes; this milestone verifies the current approval event but does not create a tamper-proof hash chain.
+- No messaging adapter, migrations, PostgreSQL RLS, reviewer frontend or production deployment.
+
+Next: confirm CI on the final code commit, then implement tamper-evident audit controls before considering a messaging integration.
