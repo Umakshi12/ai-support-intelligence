@@ -148,5 +148,5 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Connected the UI to existing FastAPI auth and review endpoints. Access tokens are held in sessionStorage; sign-out calls POST /api/v1/auth/logout.
 - Added configurable FastAPI CORS allowlist through CORS_ALLOWED_ORIGINS (default http://localhost:3000) and a preflight test.
 - Added a GitHub Actions frontend build workflow.
-- No customer messaging is sent. Frontend build and backend CORS test validation are pending at this point in the changelog.
+- No customer messaging is sent. Frontend build passed in GitHub Actions run 51065945807; backend CORS and regression tests passed 55 tests in run 51065945832.
 - Remaining: admin member-management UI, component tests, accessibility review, production session strategy and deployment.
