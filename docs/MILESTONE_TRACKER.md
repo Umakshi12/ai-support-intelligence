@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend MVP and Alembic baseline are implemented. PostgreSQL RLS foundation M9D has been committed; its dedicated PostgreSQL CI run is pending. Latest known backend tests, frontend build and dependency audit passed in runs 51068791254, 51068673689 and 51068791411 respectively. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51076289651; backend tests passed in run 51076289694. M10 BFF/httpOnly-cookie session implementation is committed; frontend build validation is pending. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -21,7 +21,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer/admin workspace | [x] | Initial Next.js MVP and admin member workspace; browser E2E and production session design remain |
+| Frontend reviewer/admin workspace | [~] | Initial Next.js MVP, admin member workspace and BFF/httpOnly cookie session committed; current build and browser E2E validation pending |
 | Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
@@ -182,7 +182,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Add role changes and account activation/deactivation using existing admin-only APIs.
 - [x] Keep backend safeguards authoritative for last-admin retention and self-deactivation.
 - [ ] Browser integration tests for invitation, role and status flows.
-- [ ] Replace sessionStorage bearer token with a production BFF/httpOnly-cookie session.
+- [x] Replace sessionStorage bearer token with same-origin Next.js BFF and httpOnly/SameSite cookie session; frontend CI validation pending.
 - [ ] Complete accessibility review and deployment validation.
 
 The admin UI has been committed, but do not mark the milestone fully verified until the frontend build and browser flows pass against a running backend. Invitation emails are not sent.
@@ -213,3 +213,13 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 
 **Important operational requirement:** PostgreSQL app connections must use a role that is not a superuser, does not have BYPASSRLS, and is not the table owner. Use separate migration and runtime credentials. Identity/invitation tables are not RLS-protected because unauthenticated bootstrap/login/invitation acceptance need access before a tenant context exists; application-level controls remain mandatory there.
 \n\n### M9D validation result\n- [x] PostgreSQL 16 service started successfully, Alembic upgrade completed, and RLS integration passed in run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- [x] Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- [ ] Production database role/grants review and deployment validation remain outstanding.\n
+
+### M10C - BFF/httpOnly-cookie session (implementation committed; frontend CI pending)
+- [x] Add server-side login route that receives the backend bearer token and stores it in an httpOnly, SameSite=Lax cookie.
+- [x] Add session validation and logout routes; logout revokes the backend token and clears the cookie.
+- [x] Add same-origin backend proxy routes that attach Authorization server-side; browser JavaScript no longer receives or stores the bearer token.
+- [x] Require a matching Origin header for mutating BFF requests.
+- [x] Replace public backend URL configuration with server-only `BACKEND_API_URL`.
+- [ ] Verify the Next.js build on the latest commit.
+- [ ] Add browser end-to-end tests for login, refresh, expired session, logout, reviewer actions and admin member management.
+- [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
