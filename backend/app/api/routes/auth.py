@@ -16,6 +16,8 @@ def bootstrap_first_user(request: BootstrapRequest, db: Session = Depends(get_db
         raise HTTPException(status_code=403, detail="Valid AUTH_BOOTSTRAP_TOKEN required.")
     if db.scalar(select(UserAccount).where(UserAccount.email == request.email.lower())):
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
+    if db.scalar(select(UserAccount).where(UserAccount.tenant_id == request.tenant_id)):
+        raise HTTPException(status_code=409, detail="This tenant has already been bootstrapped. Use the future invitation workflow for additional users.")
     user = UserAccount(id=str(uuid.uuid4()), tenant_id=request.tenant_id, email=request.email.lower(), password_hash=hash_password(request.password), role=request.role, is_active=True)
     db.add(user); db.commit(); db.refresh(user)
     return _user_response(user)
