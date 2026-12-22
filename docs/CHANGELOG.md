@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 - Retrieval quality baseline
+- Added dependency-free BM25 lexical retrieval.
+- Added explicit semantic, lexical and hybrid search strategies; hybrid is the default.
+- Added reciprocal-rank fusion (RRF) to combine semantic and lexical rank lists.
+- Expanded the synthetic relevance fixture to 12 support queries with six candidate documents each.
+- Updated the evaluation script to compare Precision@3, Recall@3 and MRR@3 across all three strategies.
+- Added tests for lexical search before embedding indexing, hybrid retrieval, strategy validation and tenant isolation.
+- Updated README, architecture and engineering records.
+
+Known limitations:
+- Caller-supplied tenant_id is not authentication or authorization.
+- Embeddings use JSON storage and exact in-memory scoring; pgvector is not implemented.
+- First real embedding run downloads model artifacts.
+- The 12-query fixture is hand-labelled synthetic data and is not production quality evidence.
+- BM25 has not been load or performance tested; no learned reranker.
+- No OCR, LLM generation, reviewer workflow or deployment.
+
 ## 0.4.0 - Retrieval foundation
 - Added FastEmbed local embedding integration with a configurable model and BAAI/bge-small-en-v1.5 default.
 - Added SQLAlchemy embedding records with tenant, model and vector metadata.
@@ -15,18 +32,3 @@ Known limitations:
 - First real embedding run downloads model artifacts.
 - Evaluation fixture is intentionally small and synthetic; no production quality claims.
 - No OCR, hybrid search, reranking, LLM generation, reviewer workflow or deployment.
-
-## 0.3.0 - Knowledge persistence and lifecycle
-- Added SQLAlchemy source and chunk models.
-- Added SQLite local database default and PostgreSQL connection support.
-- Added persistent source upload and tenant-scoped list/read operations.
-- Added content-hash idempotency and filename-based version increments.
-- Added soft deletion and reactivation for identical content.
-- Scoped chunk identifiers by tenant.
-- Added persistence lifecycle tests.
-- Updated README, architecture and engineering records.
-
-Known limitations:
-- Tenant ID is supplied by the caller until authentication is implemented; it is not a security boundary.
-- No Alembic migrations, retention policy, backups, OCR, embeddings or vector retrieval.
-- Tests for that GitHub revision were not independently verified.
