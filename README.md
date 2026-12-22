@@ -2,7 +2,12 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 8C1 (tenant user management), app version 0.8.2.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Implemented in Milestone 8A: initial tenant-admin bootstrap, password hashing, signed one-hour bearer tokens, account lookup and reviewer/agent roles. Authentication tests passed in GitHub Actions run [51019624973](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51019624973). Milestone 8B now derives tenant scope from authenticated users across knowledge and ticket APIs. Milestone 8C1 adds tenant member listing, expiring one-time invitations, role changes and account deactivation. Still not implemented: persistent answer drafts/review records, approve/edit/reject workflow, immutable audit events, server-side send gate, pgvector, learned reranking or deployment.
+> **Current status: Milestone 8C2 (persistent drafts and human review), app version 0.9.0.** Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, authenticated tenant isolation, tenant user administration, persistent answer drafts, evidence snapshots, reviewer edit/approve/reject actions and review-event history. Milestone 8C2 automated validation is pending for the latest code commit. The exact-content send gate, messaging integration, pgvector, learned reranking and deployment remain outstanding.
+
+## Project control documents
+- [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
+- [Local testing guide](docs/TESTING_GUIDE.md): run tests and exercise the APIs yourself.
+- [Engineering master document](docs/ENGINEERING_MASTER_DOCUMENT.md): canonical technical record.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -68,7 +73,7 @@ The generator creates 1,000 fictional tickets and 700/150/150 train/validation/t
 - `POST /api/v1/knowledge/draft`: generate an evidence-grounded response draft for the authenticated tenant; never sends it
 
 ### Index and search
-Upload a document using multipart fields `tenant_id` and `file`, then index the tenant's active chunks:
+Upload a document using multipart field `file` and a bearer token. Tenant scope is derived from the authenticated account.
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/index?tenant_id=demo"
@@ -128,7 +133,7 @@ The response contains:
 
 The backend fails closed if the provider returns malformed citations or cites a chunk that was not in the retrieved evidence set. Empty retrieval skips the LLM call and returns a deterministic escalation draft. The default provider is local Ollama; no hosted generation API is called. The first model pull requires network access and local disk space.
 
-**Important:** citation allow-listing proves that a cited chunk was retrieved; it does not prove that every generated statement is entailed by that chunk. The model's supported/insufficient decision is not independently verified. A human must review every draft. There is no approval UI, persistent review audit, send integration or server-side send action in this milestone. The current caller-supplied `tenant_id` is still a development partition key, not authentication.
+**Important:** citation allow-listing proves that a cited chunk was retrieved; it does not prove that every generated statement is entailed by that chunk. The model's supported/insufficient decision is not independently verified. Human review is mandatory. Review actions are persisted, but audit events are not tamper-proof against a database administrator. No customer message is sent; `send_allowed` remains false even after approval until the separate send gate is implemented.
 
 ## Real-model retrieval benchmark
 
@@ -156,7 +161,7 @@ To reproduce on GitHub-hosted infrastructure, open **Actions → Real embedding 
 - Chunk identifiers are tenant-scoped to prevent cross-tenant primary-key collisions.
 
 ## Security boundary warning
-Authentication and authorization are not implemented yet. The current `tenant_id` form/query parameter is caller-supplied and is only a development partitioning mechanism. It is not proof of identity and must not be exposed to untrusted users or used for real customer data. A later auth milestone must derive tenant identity from a verified principal, not trust request parameters.
+Authentication and application-level tenant authorization were added in Milestones 8A and 8B. Knowledge and ticket routes derive tenant scope from the authenticated database-backed user. This is not a completed production security audit: PostgreSQL RLS, Alembic migrations, rate limiting, MFA, token revocation and production deployment are still outstanding.
 
 ## Safety and limitations
 The draft API can call a locally hosted Ollama model but does not send messages to customers. A full approve/edit/reject workflow, persistent audit trail and server-side send gate are future work. Scanned/image-only PDFs may return no text; OCR is not included. Embeddings are stored as JSON vectors and compared in application memory; pgvector indexing, approximate nearest-neighbour search, learned reranking and background indexing are not included. BM25 is a small-corpus implementation and has not been performance-tested. Schema migrations, backups, retention controls, authentication, production hardening and deployment are also not included.
@@ -257,4 +262,21 @@ curl -X POST http://127.0.0.1:8000/api/v1/users/invitations \\
   -d '{"email":"agent@example.com","role":"agent"}'
 ```
 
-Security limitations remain: no email delivery, invitation rate limiting, MFA, password reset, token revocation, Alembic migrations, PostgreSQL RLS, or production security audit. The one-time invitation check is application-level and has not undergone concurrent redemption/load testing. Persistent answer review and approval are the next milestone; customer messaging remains disabled.
+Security limitations remain: no email delivery, invitation rate limiting, MFA, password reset, token revocation, Alembic migrations, PostgreSQL RLS, or production security audit. Persistent drafts and reviewer actions are now implemented in Milestone 8C2. Customer messaging remains disabled.
+
+
+## Persistent drafts and human review (Milestone 8C2, v0.9.0)
+
+Draft creation now stores the original AI answer, current answer, tenant and creator IDs, citations, retrieved evidence snapshot, model/provider metadata and review state. It also creates an initial review audit event.
+
+Reviewer/admin routes:
+- `GET /api/v1/reviews/drafts`: list drafts in the authenticated tenant.
+- `GET /api/v1/reviews/drafts/{draft_id}`: inspect original/current answer and evidence snapshot.
+- `PATCH /api/v1/reviews/drafts/{draft_id}`: edit a pending draft.
+- `POST /api/v1/reviews/drafts/{draft_id}/approve`: approve supported, non-escalated draft text.
+- `POST /api/v1/reviews/drafts/{draft_id}/reject`: reject a pending draft.
+- `GET /api/v1/reviews/drafts/{draft_id}/events`: read create/edit/approve/reject history.
+
+The approval stores a SHA-256 hash of the exact final answer text. Approved/rejected drafts cannot be edited or decided again. Insufficient-evidence drafts cannot be approved. Review events include actor ID, timestamp, content snapshot and content hashes.
+
+**Still outstanding:** a centralized server-side send authorization gate, cryptographically tamper-evident audit storage, DB migrations, PostgreSQL RLS, reviewer frontend and messaging integration. `send_allowed` remains false for every draft, including approved drafts. Check [docs/MILESTONE_TRACKER.md](docs/MILESTONE_TRACKER.md) for the complete remaining-work list and [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for hands-on verification.
