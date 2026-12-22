@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** Milestone 8C2 - persistent drafts and human review workflow (CI-verified)  
+**Current stage:** Milestone 8C3 - exact-content server-side approval gate (implementation committed; CI validation pending)  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -17,10 +17,10 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Grounded AI draft generation | [x] | Ollama adapter; tests use fake provider, live model quality still unvalidated |
 | Authentication and tenant isolation | [x] | App-level bearer-auth tenant scope |
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
-| Persistent drafts and evidence snapshots | [~] | Code and tests committed; latest CI result pending |
-| Human edit/approve/reject workflow | [~] | Code and tests committed; latest CI result pending |
+| Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
+| Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
-| Exact-content approval / send enforcement | [ ] | Approval hash stored; separate backend send gate still to implement |
+| Exact-content approval / send authorization | [~] | Central gate and API committed; CI validation pending; delivery remains disabled |
 | Frontend reviewer workspace | [ ] | Planned |
 | Production database migrations and RLS | [ ] | Alembic and PostgreSQL RLS not implemented |
 | Messaging integrations | [ ] | No customer messages are sent |
@@ -131,12 +131,16 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Automated tests passed in GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269), including dependency installation and the test step.
 - Important limitation: audit events are append-only through the application API, not cryptographically tamper-evident; a database administrator could still alter rows. No DB trigger/permissions or hash chain yet.
 
-### M8C3 - Server-side approval gate (next)
-- [ ] Add one central authorization function that verifies tenant, approved state, reviewer identity and current content hash.
-- [ ] Add a send-authorization endpoint/service that returns permission only for exact approved content.
-- [ ] Prove changed text, wrong tenant, pending draft, rejected draft and insufficient-evidence draft are denied.
-- [ ] Keep actual messaging adapter disabled until this gate is tested and security-reviewed.
-- [ ] Add immutable/tamper-evident audit strategy (e.g. hash chain and restricted DB permissions).
+### M8C3 - Server-side approval gate (implementation committed; CI validation pending)
+- [x] Add a central authorization function that verifies tenant, approved state, approving reviewer identity and active reviewer role.
+- [x] Verify current draft text SHA-256 matches the stored approved hash.
+- [x] Verify requested content is byte-for-byte identical to the approved current response.
+- [x] Verify the latest approval audit event matches reviewer, content snapshot and approved hash.
+- [x] Add `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`; this returns a policy decision only and never sends/enqueues a message.
+- [x] Add tests for changed text, wrong tenant, pending, rejected, insufficient evidence, tampered content and inactive approver.
+- [x] Keep message delivery explicitly disabled (`message_delivery_enabled=false`, `message_sent=false`).
+- [ ] Record successful CI validation for the final code commit.
+- [ ] Add cryptographically tamper-evident audit strategy (e.g. hash chain and restricted DB permissions/triggers).
 
 ### M9 - Evaluation and security hardening
 - [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
