@@ -2,9 +2,11 @@ import base64, hashlib, hmac, json, os, secrets, time
 from typing import Any
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.models.identity import UserAccount
+from app.models.identity import RevokedAccessToken, UserAccount
 bearer_scheme = HTTPBearer(auto_error=False)
 PBKDF2_ITERATIONS = 310_000
 TOKEN_TTL_SECONDS = 3600
@@ -31,7 +33,7 @@ def verify_password(password: str, encoded: str) -> bool:
 def create_access_token(user: UserAccount) -> str:
     now = int(time.time())
     header = _b64encode(json.dumps({"alg":"HS256","typ":"JWT"}, separators=(",",":")).encode())
-    payload = _b64encode(json.dumps({"sub":user.id,"tenant_id":user.tenant_id,"role":user.role,"iat":now,"exp":now+TOKEN_TTL_SECONDS}, separators=(",",":")).encode())
+    payload = _b64encode(json.dumps({"sub":user.id,"tenant_id":user.tenant_id,"role":user.role,"jti":secrets.token_urlsafe(32),"iat":now,"exp":now+TOKEN_TTL_SECONDS}, separators=(",",":")).encode())
     signing_input = (header+"."+payload).encode("ascii")
     signature = hmac.new(_secret().encode(), signing_input, hashlib.sha256).digest()
     return header+"."+payload+"."+_b64encode(signature)
@@ -44,7 +46,7 @@ def decode_access_token(token: str) -> dict[str, Any]:
         expected = hmac.new(_secret().encode(), signing_input, hashlib.sha256).digest()
         if not hmac.compare_digest(expected, _b64decode(signature_text)): raise ValueError("Invalid signature.")
         if not isinstance(payload.get("exp"), int) or payload["exp"] <= int(time.time()): raise ValueError("Expired token.")
-        if not all(isinstance(payload.get(k), str) and payload[k] for k in ("sub","tenant_id","role")): raise ValueError("Invalid claims.")
+        if not all(isinstance(payload.get(k), str) and payload[k] for k in ("sub","tenant_id","role","jti")): raise ValueError("Invalid claims.")
         return payload
     except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=401, detail="Invalid or expired access token.") from exc
