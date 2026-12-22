@@ -2,12 +2,12 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 8C3 server-side approval gate implemented and CI-verified.** App version remains 0.9.0. Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, tenant isolation, tenant user administration, persistent drafts, reviewer actions, audit history and a centralized exact-content send-authorization gate. The gate checks tenant ownership, approval state, supported evidence, escalation state, active approving reviewer, exact SHA-256 content and the matching approval audit event. The 51-test suite passed in GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) for code commit `8266d8f69629aaf742503d873bb90b2425333b6b`. Messaging is still disabled. Reviewer frontend, tamper-evident audit storage, migrations, PostgreSQL RLS, pgvector, learned reranking and deployment remain outstanding.
+> **Current status: Milestone 8C3 server-side approval gate implemented and CI-verified.** App version remains 0.9.0. Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, tenant isolation, tenant user administration, persistent drafts, reviewer actions, audit history and a centralized exact-content send-authorization gate. The gate checks tenant ownership, approval state, supported evidence, escalation state, active approving reviewer, exact SHA-256 content and the matching approval audit event. The 51-test suite passed in GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) for code commit `8266d8f69629aaf742503d873bb90b2425333b6b`. Messaging is still disabled. Reviewer frontend, tamper-evident audit storage, migrations, PostgreSQL RLS, pgvector, learned reranking and deployment remain outstanding. M9A has now added a threat-model baseline and an automated pip-audit workflow; its first scan still needs review.
 
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
 - [Local testing guide](docs/TESTING_GUIDE.md): run tests and exercise the APIs yourself.
-- [Engineering master document](docs/ENGINEERING_MASTER_DOCUMENT.md): canonical technical record.
+- [Engineering master document](docs/ENGINEERING_MASTER_DOCUMENT.md): canonical technical record.\n- [Security threat model](docs/THREAT_MODEL.md): assets, trust boundaries, threat register and release-blocking gaps.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
