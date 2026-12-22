@@ -2,8 +2,6 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
-
 type User = { id: string; email: string; role: string; tenant_id: string };
 type Member = { id: string; email: string; role: "admin" | "reviewer" | "agent"; is_active: boolean; created_at: string };
 type Invitation = { id: string; email: string; role: string; expires_at: string; invitation_token: string; delivery_status: "not_sent" };
@@ -30,12 +28,13 @@ type DraftDetail = Draft & {
 };
 type AuditEvent = { id: string; event_type: string; actor_user_id: string; created_at: string; content_snapshot: string; metadata?: Record<string, unknown> };
 
-async function request<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+async function request<T>(path: string, _sessionMarker: string, init: RequestInit = {}): Promise<T> {
+  const target = path.startsWith("/api/v1/") ? `/api/backend${path}` : path;
+  const response = await fetch(target, {
     ...init,
+    credentials: "same-origin",
     headers: {
       ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
     cache: "no-store",
@@ -93,7 +92,7 @@ export default function Home() {
   }, []);
 
   const establishSession = useCallback(async (activeToken: string) => {
-    const current = await request<User>("/api/v1/auth/me", activeToken);
+    const current = await request<User>("/api/session/me", activeToken);
     if (current.role === "agent") throw new Error("Reviewer or administrator access is required.");
     setToken(activeToken);
     setUser(current);
@@ -102,10 +101,7 @@ export default function Home() {
   }, [loadDrafts, openDraft]);
 
   useEffect(() => {
-    const saved = window.sessionStorage.getItem("support_access_token");
-    if (!saved) return;
-    void establishSession(saved).catch(() => {
-      window.sessionStorage.removeItem("support_access_token");
+    void establishSession("cookie-session").catch(() => {
       setToken("");
       setUser(null);
     });
@@ -127,12 +123,11 @@ export default function Home() {
     setBusy(true);
     setError("");
     try {
-      const result = await request<{ access_token: string }>("/api/v1/auth/login", "", {
+      await request<{ user: User }>("/api/session/login", "", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      window.sessionStorage.setItem("support_access_token", result.access_token);
-      await establishSession(result.access_token);
+      await establishSession("cookie-session");
       setPassword("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
@@ -196,8 +191,7 @@ export default function Home() {
   }
 
   function signOut() {
-    void request("/api/v1/auth/logout", token, { method: "POST" }).catch(() => undefined);
-    window.sessionStorage.removeItem("support_access_token");
+    void request("/api/session/logout", token, { method: "POST" }).catch(() => undefined);
     setToken(""); setUser(null); setDrafts([]); setDetail(null); setEvents([]); setSelectedId("");
   }
 
