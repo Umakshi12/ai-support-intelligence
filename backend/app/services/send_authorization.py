@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -19,12 +20,7 @@ def authorize_exact_approved_draft(
     draft_id: str,
     requested_content: str,
 ) -> dict:
-    """
-    Authorize only the exact text approved by an active reviewer in this tenant.
-
-    This function does not send or enqueue a message. It is a policy gate for a
-    future delivery adapter.
-    """
+    """Authorize exact approved text. This function never sends or enqueues a message."""
     draft = db.scalar(
         select(AnswerDraftRecord).where(
             AnswerDraftRecord.id == draft_id,
@@ -33,13 +29,10 @@ def authorize_exact_approved_draft(
     )
     if draft is None:
         raise HTTPException(status_code=404, detail="Draft not found.")
-
     if draft.review_status != "approved":
         raise HTTPException(status_code=409, detail="Only approved drafts can pass the send authorization gate.")
-
     if draft.evidence_status != "supported" or draft.escalation_required or not draft.citations:
         raise HTTPException(status_code=409, detail="Draft does not satisfy the evidence policy.")
-
     if not draft.reviewed_by_user_id or not draft.reviewed_at:
         raise HTTPException(status_code=409, detail="Approval reviewer identity is missing.")
 
@@ -48,20 +41,20 @@ def authorize_exact_approved_draft(
             UserAccount.id == draft.reviewed_by_user_id,
             UserAccount.tenant_id == tenant_id,
             UserAccount.is_active.is_(True),
-            UserAccount.role.in_([ "admin", "reviewer" ]),
+            UserAccount.role.in_(["admin", "reviewer"]),
         )
     )
     if reviewer is None:
         raise HTTPException(status_code=409, detail="The approving reviewer is no longer active or authorized.")
 
     current_digest = sha256_text(draft.current_answer)
-    if not draft.approved_content_sha256 or not hashlib.compare_digest(
+    if not draft.approved_content_sha256 or not hmac.compare_digest(
         current_digest, draft.approved_content_sha256
     ):
         raise HTTPException(status_code=409, detail="Current draft content no longer matches the approved content hash.")
 
     requested_digest = sha256_text(requested_content)
-    if not hashlib.compare_digest(requested_digest, current_digest) or requested_content != draft.current_answer:
+    if not hmac.compare_digest(requested_digest, current_digest) or requested_content != draft.current_answer:
         raise HTTPException(status_code=409, detail="Requested content differs from the exact approved response.")
 
     latest_event = db.scalar(
