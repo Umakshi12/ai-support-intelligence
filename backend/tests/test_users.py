@@ -35,10 +35,11 @@ def test_admin_can_invite_and_invitation_is_one_time(auth_context):
 def test_member_listing_and_role_management_are_admin_only(auth_context):
     client = auth_context["client"]
     headers = auth_context["headers"]
+    reviewer_email = f"reviewer-{auth_context['tenant_id']}@example.com"
     invitation = client.post(
         "/api/v1/users/invitations",
         headers=headers,
-        json={"email": "reviewer@example.com", "role": "agent"},
+        json={"email": reviewer_email, "role": "agent"},
     )
     assert invitation.status_code == 201
     accepted = client.post(
@@ -53,9 +54,7 @@ def test_member_listing_and_role_management_are_admin_only(auth_context):
 
     listing = client.get("/api/v1/users", headers=headers)
     assert listing.status_code == 200
-    assert {item["email"] for item in listing.json()} >= {
-        "reviewer@example.com"
-    }
+    assert reviewer_email in {item["email"] for item in listing.json()}
 
     changed = client.patch(
         f"/api/v1/users/{member_id}/role",
@@ -67,7 +66,7 @@ def test_member_listing_and_role_management_are_admin_only(auth_context):
 
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "reviewer@example.com", "password": "reviewer-password-long"},
+        json={"email": reviewer_email, "password": "reviewer-password-long"},
     )
     reviewer_headers = {"Authorization": "Bearer " + login.json()["access_token"]}
     forbidden = client.get("/api/v1/users", headers=reviewer_headers)
