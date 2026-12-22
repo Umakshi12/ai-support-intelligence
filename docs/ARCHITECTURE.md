@@ -112,3 +112,16 @@ The `user_accounts` table remains the source of truth for tenant membership and 
 Only an authenticated `admin` can list tenant members, create invitations, change member roles or activate/deactivate accounts. Invitation acceptance is public but requires the high-entropy invitation token and a new password. The invitation is tenant-bound and role-bound. Existing authentication continues to reload the account from the database, so changed roles or deactivated accounts invalidate existing access tokens.
 
 The API does not send invitation email. The create response marks delivery as `not_sent`. The current last-admin guard is implemented in application logic; concurrent admin role/deactivation changes have not been stress-tested. PostgreSQL RLS, migrations, rate limiting, MFA and production security review remain outstanding.
+
+
+## Persistent review workflow (Milestone 8C2)
+
+Two tables are added:
+- `answer_drafts`: tenant/creator ownership, query, immutable original answer, editable current answer, evidence status, citations, retrieved evidence snapshot, provider/model metadata, escalation state, review state, reviewer identity/time and approved-content hash.
+- `review_audit_events`: tenant/draft/actor, event type, status transition, before/after content hashes, exact content snapshot, event metadata and timestamp.
+
+Draft generation creates the draft and its initial audit event. Reviewer/admin routes are tenant-scoped. Pending drafts may be edited; edits preserve the original answer and append an event. Approval is blocked unless evidence is marked supported, escalation is false and citations exist. Approval stores SHA-256 of the exact final text. Rejected and approved drafts are locked against further edits/decisions. Insufficient evidence cannot be approved.
+
+Audit immutability is currently an application-level convention: there are no update/delete endpoints for audit events, but privileged direct database access can alter them. A cryptographic hash chain, database permissions/triggers and tamper-evidence verification remain future hardening.
+
+No send endpoint is enabled. Even approved drafts return `send_allowed=false`; a separate server-side send gate must verify tenant, approval state and exact content hash before any future messaging adapter is considered.
