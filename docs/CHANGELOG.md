@@ -104,7 +104,7 @@ Known limitations:
 - Store the SHA-256 hash of the exact approved final response.
 - Record create/edit/approve/reject events with actor IDs, timestamps, content snapshots and hashes.
 - Lock approved/rejected drafts against later changes.
-- Added automated workflow tests; current CI run is pending.
+- Added automated workflow tests; GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269) passed.
 - Sending remains disabled, including after approval.
 
 Known limitations: audit rows are not tamper-proof against privileged database access; no send gate, messaging adapter, migrations, PostgreSQL RLS or reviewer frontend.
