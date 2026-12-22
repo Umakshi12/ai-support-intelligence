@@ -3,7 +3,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.schemas.answer import AnswerDraftRequest, AnswerDraftResponse
 from app.schemas.knowledge import KnowledgePreviewResponse
+from app.services.answer_generation import create_answer_draft
 from app.services.knowledge_ingestion import ingest_upload
 from app.services.knowledge_repository import create_source, get_source, list_sources, soft_delete_source
 from app.services.retrieval import index_knowledge, search_knowledge
@@ -62,3 +64,20 @@ def search_knowledge_sources(
 ):
     """Search active tenant chunks using semantic, lexical or hybrid ranking."""
     return search_knowledge(db, tenant_id, request.query, request.top_k, request.strategy)
+
+
+
+@router.post("/draft", response_model=AnswerDraftResponse)
+def draft_knowledge_answer(
+    request: AnswerDraftRequest,
+    tenant_id: str,
+    db: Session = Depends(get_db),
+):
+    """Create an evidence-grounded draft. This endpoint never sends customer messages."""
+    return create_answer_draft(
+        db,
+        tenant_id,
+        request.query,
+        request.top_k,
+        request.strategy,
+    )
