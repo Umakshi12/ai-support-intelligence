@@ -10,6 +10,18 @@ from time import monotonic
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
+_EVENTS = defaultdict(deque)
+_LOCK = Lock()
+_LAST_CLEANUP = monotonic()
+
+
+def reset_rate_limit_state() -> None:
+    """Clear in-memory buckets; intended for isolated automated tests."""
+    global _LAST_CLEANUP
+    with _LOCK:
+        _EVENTS.clear()
+        _LAST_CLEANUP = monotonic()
+
 
 class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
     LIMITS = {
@@ -19,13 +31,8 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
         "/api/v1/users/invitations": (10, 60),
     }
 
-    def __init__(self, app):
-        super().__init__(app)
-        self._events = defaultdict(deque)
-        self._lock = Lock()
-        self._last_cleanup = monotonic()
-
     async def dispatch(self, request, call_next):
+        global _LAST_CLEANUP
         policy = self.LIMITS.get(request.url.path)
         if policy is None or request.method != "POST":
             return await call_next(request)
@@ -37,8 +44,8 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
         key = (peer, request.url.path)
         now = monotonic()
 
-        with self._lock:
-            events = self._events[key]
+        with _LOCK:
+            events = _EVENTS[key]
             cutoff = now - window_seconds
             while events and events[0] <= cutoff:
                 events.popleft()
@@ -52,15 +59,14 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
                 )
 
             events.append(now)
-            # Bound memory growth from many distinct peer addresses.
-            if now - self._last_cleanup > 300:
+            if now - _LAST_CLEANUP > 300:
                 stale_cutoff = now - max(window for _, window in self.LIMITS.values())
                 stale_keys = [
-                    item_key for item_key, item_events in self._events.items()
+                    item_key for item_key, item_events in _EVENTS.items()
                     if not item_events or item_events[-1] <= stale_cutoff
                 ]
                 for item_key in stale_keys:
-                    self._events.pop(item_key, None)
-                self._last_cleanup = now
+                    _EVENTS.pop(item_key, None)
+                _LAST_CLEANUP = now
 
         return await call_next(request)
