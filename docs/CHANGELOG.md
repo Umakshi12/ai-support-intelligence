@@ -108,3 +108,12 @@ Known limitations:
 - Sending remains disabled, including after approval.
 
 Known limitations: audit rows are not tamper-proof against privileged database access; no send gate, messaging adapter, migrations, PostgreSQL RLS or reviewer frontend.
+
+
+## Unreleased - Milestone 8C3 server-side approval gate
+- Added a centralized send-authorization service that verifies tenant ownership, approved state, supported evidence, escalation state, active approving reviewer, exact current-content SHA-256 and the latest matching approval audit event.
+- Added `POST /api/v1/reviews/drafts/{draft_id}/send-authorization` for a policy decision on exact approved content.
+- The endpoint explicitly returns `message_delivery_enabled: false` and `message_sent: false`; no messaging adapter is connected and no customer message is sent.
+- Added integration tests for exact-content authorization and denial of changed text, wrong tenant, pending, rejected, insufficient-evidence, tampered content and inactive approver cases.
+- CI validation for the final code commit is pending.
+- Remaining: tamper-evident audit chain/DB controls, migrations, PostgreSQL RLS, reviewer frontend and messaging integration.
