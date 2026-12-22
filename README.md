@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 8B (authenticated tenant isolation), app version 0.8.1.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Implemented in Milestone 8A: initial tenant-admin bootstrap, password hashing, signed one-hour bearer tokens, account lookup and reviewer/agent roles. Authentication tests passed in GitHub Actions run [51019624973](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51019624973). Still not implemented: authenticated tenant enforcement on the legacy knowledge/ticket routes, additional-user invitation and role administration, persistent review/audit records, approve/edit/reject workflow, server-side send gate, pgvector, learned reranking or deployment.
+> **Current status: Milestone 8C1 (tenant user management), app version 0.8.2.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Implemented in Milestone 8A: initial tenant-admin bootstrap, password hashing, signed one-hour bearer tokens, account lookup and reviewer/agent roles. Authentication tests passed in GitHub Actions run [51019624973](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51019624973). Milestone 8B now derives tenant scope from authenticated users across knowledge and ticket APIs. Milestone 8C1 adds tenant member listing, expiring one-time invitations, role changes and account deactivation. Still not implemented: persistent answer drafts/review records, approve/edit/reject workflow, immutable audit events, server-side send gate, pgvector, learned reranking or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -60,12 +60,12 @@ The generator creates 1,000 fictional tickets and 700/150/150 train/validation/t
 ## Knowledge API
 - `POST /api/v1/knowledge/preview`: parse a document without persisting it
 - `POST /api/v1/knowledge/sources`: persist a PDF, DOCX or UTF-8 TXT source and its chunks
-- `GET /api/v1/knowledge/sources?tenant_id=...`: list active sources for a tenant
-- `GET /api/v1/knowledge/sources/{source_id}?tenant_id=...`: fetch a source and its chunks
-- `DELETE /api/v1/knowledge/sources/{source_id}?tenant_id=...`: soft-delete a source
-- `POST /api/v1/knowledge/index?tenant_id=...`: create missing embeddings for active tenant chunks
-- `POST /api/v1/knowledge/search?tenant_id=...`: search using semantic, lexical or hybrid ranking
-- `POST /api/v1/knowledge/draft?tenant_id=...`: generate an evidence-grounded response draft; never sends it
+- `GET /api/v1/knowledge/sources`: list active sources for the authenticated tenant
+- `GET /api/v1/knowledge/sources/{source_id}`: fetch a source and its chunks within the authenticated tenant
+- `DELETE /api/v1/knowledge/sources/{source_id}`: soft-delete a source within the authenticated tenant
+- `POST /api/v1/knowledge/index`: create missing embeddings for the authenticated tenant
+- `POST /api/v1/knowledge/search`: search within the authenticated tenant
+- `POST /api/v1/knowledge/draft`: generate an evidence-grounded response draft for the authenticated tenant; never sends it
 
 ### Index and search
 Upload a document using multipart fields `tenant_id` and `file`, then index the tenant's active chunks:
@@ -235,3 +235,26 @@ curl -H "Authorization: Bearer $ACCESS_TOKEN" http://127.0.0.1:8000/api/v1/knowl
 ```
 
 **Current security boundary:** tenant checks are enforced in the application layer. PostgreSQL row-level security policies and Alembic migrations are not implemented. Ticket storage remains in-memory and is not durable. Member invitations/role management and the persistent reviewer workflow are still pending. Do not treat this as a completed production security audit.
+
+
+## Tenant user management (Milestone 8C1, v0.8.2)
+
+All routes below are tenant-scoped from the authenticated account. Only users with the `admin` role can list members, create invitations, change roles or deactivate accounts.
+
+- `GET /api/v1/users`: list members in the administrator's tenant.
+- `POST /api/v1/users/invitations`: create an invitation for an email and role (`admin`, `reviewer` or `agent`). The response contains a raw invitation token once, expires after 48 hours, and reports `delivery_status: "not_sent"`.
+- `POST /api/v1/users/invitations/accept`: accept the token and set a password (minimum 12 characters). This endpoint is public by design; the token is the invitation credential.
+- `PATCH /api/v1/users/{user_id}/role`: update a tenant member's role.
+- `PATCH /api/v1/users/{user_id}/status`: activate or deactivate a tenant member.
+
+The database stores only a SHA-256 hash of each invitation token. Accepted or expired invitations cannot be used again. The API does not send email; an administrator must deliver the invitation token through a trusted channel. A tenant must retain at least one active administrator, and an administrator cannot deactivate their own account.
+
+Example invitation request (requires an admin bearer token):
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/users/invitations \\
+  -H "Authorization: Bearer $ACCESS_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"agent@example.com","role":"agent"}'
+```
+
+Security limitations remain: no email delivery, invitation rate limiting, MFA, password reset, token revocation, Alembic migrations, PostgreSQL RLS, or production security audit. The one-time invitation check is application-level and has not undergone concurrent redemption/load testing. Persistent answer review and approval are the next milestone; customer messaging remains disabled.
