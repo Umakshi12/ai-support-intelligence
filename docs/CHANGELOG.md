@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## 0.6.0 - Retrieval evaluation hardening\n- Expanded the synthetic fixture from 12 to 20 queries, including hard near-miss negatives, one multi-relevant query and one unanswerable query.\n- Added per-query top-K rankings and answerable/unanswerable counts to the evaluator output.\n- Added HitRate@3 alongside Precision@3, Recall@3 and MRR@3.\n- Added metric unit tests for multiple relevant documents, unanswerable cases and misses.\n- Explicitly documented that the benchmark is synthetic and does not evaluate abstention classification.\n\n# Changelog
 
 ## 0.5.0 - Retrieval quality baseline
 - Added dependency-free BM25 lexical retrieval.
