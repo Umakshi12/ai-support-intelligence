@@ -141,7 +141,27 @@ export default function Home() {
     }
   }
 
-  async function createInvitation(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault(); setBusy(true); setError(""); setNotice(""); setCreatedInvite(null);\n    try {\n      const result = await request<Invitation>("/api/v1/users/invitations", token, { method: "POST", body: JSON.stringify({ email: inviteEmail, role: inviteRole }) });\n      setCreatedInvite(result); setInviteEmail(""); await loadMembers(token);\n      setNotice("Invitation created. Delivery is not configured; share the token securely.");\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not create invitation."); }\n    finally { setBusy(false); }\n  }\n\n  async function updateMember(member: Member, patch: { role?: Member["role"]; is_active?: boolean }) {\n    setBusy(true); setError(""); setNotice("");\n    try {\n      const path = patch.role ? `/api/v1/users/${member.id}/role` : `/api/v1/users/${member.id}/status`;\n      await request<Member>(path, token, { method: "PATCH", body: JSON.stringify(patch.role ? { role: patch.role } : { is_active: patch.is_active }) });\n      await loadMembers(token); setNotice(`Updated ${member.email}.`);\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Member update failed."); }\n    finally { setBusy(false); }\n  }\n\n  async function refreshSelected() {
+  async function createInvitation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice(""); setCreatedInvite(null);
+    try {
+      const result = await request<Invitation>("/api/v1/users/invitations", token, { method: "POST", body: JSON.stringify({ email: inviteEmail, role: inviteRole }) });
+      setCreatedInvite(result); setInviteEmail(""); await loadMembers(token);
+      setNotice("Invitation created. Delivery is not configured; share the token securely.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not create invitation."); }
+    finally { setBusy(false); }
+  }
+
+  async function updateMember(member: Member, patch: { role?: Member["role"]; is_active?: boolean }) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const path = patch.role ? `/api/v1/users/${member.id}/role` : `/api/v1/users/${member.id}/status`;
+      await request<Member>(path, token, { method: "PATCH", body: JSON.stringify(patch.role ? { role: patch.role } : { is_active: patch.is_active }) });
+      await loadMembers(token); setNotice(`Updated ${member.email}.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Member update failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function refreshSelected() {
     if (!token || !selectedId) return;
     await loadDrafts(token);
     await openDraft(selectedId, token);
