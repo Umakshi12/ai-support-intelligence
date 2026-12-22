@@ -222,7 +222,7 @@ Open http://localhost:3000 and sign in with an existing admin or reviewer accoun
 
 Configuration: NEXT_PUBLIC_API_BASE_URL controls the API origin. The backend CORS allowlist is configured with CORS_ALLOWED_ORIGINS (comma-separated exact origins; default http://localhost:3000). Never configure wildcard CORS for this authenticated UI.
 
-The frontend build passed in GitHub Actions run 51065945807. The backend CORS preflight and regression suite passed 55 tests in run 51065945832. The current MVP does not yet include admin member-management screens, component-level automated tests or production cookie-based authentication.
+The frontend build passed in GitHub Actions run 51065945807. The backend CORS preflight and regression suite passed 55 tests in run 51065945832. At the time of this original run, admin member-management screens, component-level tests and production cookie-based authentication were not yet implemented; see the later M10 extension entries below.
 
 
 ## Admin team management UI (M10 extension)
@@ -272,3 +272,17 @@ To run it locally with a disposable PostgreSQL database:
 The integration test creates a temporary-purpose runtime role named `ai_support_rls_test` with NOBYPASSRLS, grants table access, verifies that all five tenant tables have RLS enabled and forced, and checks that tenant A can only read its own knowledge source and cannot insert a tenant B row. Use only a disposable test database: the test creates role state and test rows. Do not use production credentials.
 
 For deployments, the API must use a non-superuser, non-owner role without BYPASSRLS; migrations should run with a separate schema-owner/migration role. The ordinary SQLite suite does not prove PostgreSQL RLS enforcement.
+
+
+## Frontend BFF session configuration and smoke test
+
+Set `BACKEND_API_URL=http://localhost:8000` in `frontend/.env.local` (server-only; do not use `NEXT_PUBLIC_`). Start FastAPI on port 8000 and the Next.js app from `frontend/` using `npm run dev`.
+
+Verify:
+1. Sign in from the browser. The login response should contain user information but no access token.
+2. In browser storage/devtools, confirm there is no `support_access_token` in localStorage or sessionStorage. The `support_session` cookie should be httpOnly and SameSite=Lax; it should be Secure in production.
+3. Refresh the page. The app should call `/api/session/me` and restore the session without JavaScript reading the cookie.
+4. Review inbox, detail, save, approve/reject and admin member calls should go through same-origin `/api/backend/*` routes.
+5. Sign out. The BFF calls backend token revocation and expires the cookie.
+
+The Next.js build workflow validates compilation, not these browser behaviors. Browser E2E coverage remains outstanding. Mutating BFF routes reject missing or mismatched Origin headers; verify the deployed reverse-proxy preserves the expected public origin.
