@@ -57,3 +57,14 @@ Known limitations:
 - First real embedding run downloads model artifacts.
 - Evaluation fixture is intentionally small and synthetic; no production quality claims.
 - No OCR, learned reranking, reviewer workflow or deployment.
+
+
+## Milestone 8A - Authentication foundation (v0.8.0)
+- Added a SQLAlchemy user identity model with tenant association, unique email, role and active status.
+- Added salted PBKDF2-HMAC-SHA256 password hashing and constant-time verification.
+- Added signed HS256 bearer tokens with one-hour expiry and database-backed account validation.
+- Added secret-protected initial tenant bootstrap, login and current-account endpoints.
+- Added admin, reviewer and agent role values plus a reviewer authorization dependency for the upcoming review API.
+- Added automated tests for password hashing, bootstrap secret rejection, login and authenticated identity lookup.
+- Added email-validator for validated account email fields.
+- Security limitation: existing ticket and knowledge routes still accept caller-supplied tenant IDs and have not yet been migrated to authenticated tenant context. This release is not safe for public exposure or customer data; no review or send action exists.
