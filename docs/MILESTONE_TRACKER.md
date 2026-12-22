@@ -194,7 +194,7 @@ The admin UI has been committed, but do not mark the milestone fully verified un
 - [x] Add initial schema baseline covering knowledge, embeddings, identity, revocation, drafts and audit tables.
 - [x] Add `AUTO_CREATE_SCHEMA` switch; production can disable implicit startup schema creation.
 - [x] Add automated upgrade, schema-diff check and downgrade test against an isolated SQLite database.
-- [ ] Run the migration workflow successfully in GitHub Actions before marking CI verified.
++ [x] Run the migration workflow successfully in GitHub Actions (56 backend tests passed, including isolated upgrade/check/downgrade) in run [51068482597](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482597).
 - [ ] Validate migration against a real PostgreSQL instance and a backed-up copy of any existing database before production use.
 - [ ] Add explicit follow-on revisions for all future schema changes; add PostgreSQL RLS separately.
 
