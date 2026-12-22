@@ -286,3 +286,18 @@ The Next.js frontend build passed in GitHub Actions run [51065945807](https://gi
 
 ## Frontend administrator team management
 The admin-only Team members view consumes the existing tenant user management API. It supports member listing, invitation creation, role changes and activation/deactivation. The invitation token is displayed once in the current browser state with expiry information; the product has no email delivery integration and reports `not_sent`. The UI does not bypass backend RBAC or tenant scoping. Last-active-admin retention and self-deactivation prevention are enforced server-side. This interface uses the same current session token stored in browser `sessionStorage`, which remains a production security limitation; move authentication to a same-origin BFF with httpOnly, Secure, SameSite cookies before deployment. Browser-level end-to-end validation is outstanding.
+
+
+## Database schema lifecycle and Alembic
+Alembic is configured in `backend/alembic.ini`; migration scripts live in `backend/alembic/`. The environment imports all SQLAlchemy model modules into `Base.metadata`, reads `DATABASE_URL`, and supports offline/online migration execution. The initial revision `0001_initial_schema` establishes the current tables via `Base.metadata.create_all`; downgrade drops the metadata-managed tables. This is a first baseline, not a column-alteration migration. Future schema changes must use explicit Alembic `op.*` operations and must not edit the initial revision after it has been applied.
+
+Commands from `backend/`:
+
+```bash
+alembic upgrade head
+alembic current
+alembic check
+alembic history
+```
+
+`AUTO_CREATE_SCHEMA=true` (default) retains implicit create_all for local development and tests. Set `AUTO_CREATE_SCHEMA=false` in deployed environments and run migrations as a controlled release step before API startup. Back up and inspect existing databases first: create_all can create missing tables but cannot reconcile changed columns, constraints or indexes. PostgreSQL migration execution has not yet been validated against a live PostgreSQL service, and PostgreSQL RLS remains unimplemented.
