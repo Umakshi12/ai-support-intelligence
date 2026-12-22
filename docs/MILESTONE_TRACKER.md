@@ -24,7 +24,9 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; core BFF browser flows passed in run 51078193262; broader reviewer decision and invitation coverage remain open |
 | Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
 | Messaging integrations | [ ] | No customer messages are sent |
-| Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
+| Production deployment/observability | [ ] | Not implemented |
+| Threat model | [~] | M9A baseline documented; review and technical controls remain |
+| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
 
 ## Milestone-by-milestone checklist
 
@@ -146,8 +148,10 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
 - [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
-- [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).\n- [ ] Add distributed gateway rate limiting, password reset, MFA decision and all-session revocation controls.
-- [x] Add Alembic baseline and PostgreSQL RLS migration; PostgreSQL integration passed in run 51076289651.\n- [ ] Add backup/restore and retention policy.
+- [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).
+- [ ] Add distributed gateway rate limiting, password reset, MFA decision and all-session revocation controls.
+- [x] Add Alembic baseline and PostgreSQL RLS migration; PostgreSQL integration passed in run 51076289651.
+- [ ] Add backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
 - [ ] Run dependency/security scans and a documented threat-model review.
 
@@ -185,7 +189,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Replace sessionStorage bearer token with same-origin Next.js BFF and httpOnly/SameSite cookie session; frontend CI validation pending.
 - [ ] Complete accessibility review and deployment validation.
 
-The admin UI has been committed, but do not mark the milestone fully verified until the frontend build and browser flows pass against a running backend. Invitation emails are not sent.
+The frontend production build and core BFF browser flows have now passed against a running local backend. Broader reviewer decision and invitation browser coverage remain open. Invitation emails are not sent.
 
 
 ## M9D - Alembic migration foundation
@@ -194,9 +198,9 @@ The admin UI has been committed, but do not mark the milestone fully verified un
 - [x] Add initial schema baseline covering knowledge, embeddings, identity, revocation, drafts and audit tables.
 - [x] Add `AUTO_CREATE_SCHEMA` switch; production can disable implicit startup schema creation.
 - [x] Add automated upgrade, schema-diff check and downgrade test against an isolated SQLite database.
-+ [x] Run the migration workflow successfully in GitHub Actions (56 backend tests passed, including isolated upgrade/check/downgrade) in run [51068482597](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482597).
-- [ ] Validate migration against a real PostgreSQL instance and a backed-up copy of any existing database before production use.
-- [ ] Add explicit follow-on revisions for all future schema changes; add PostgreSQL RLS separately.
+- [x] Run the migration workflow successfully in GitHub Actions (56 backend tests passed, including isolated upgrade/check/downgrade) in run [51068482597](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482597).
+- [x] Validate Alembic upgrade against PostgreSQL 16 in the RLS integration workflow.\n- [ ] Validate against a backed-up copy of any existing database before production use.
+- [x] Add explicit follow-on Alembic revision for PostgreSQL RLS.\n- [ ] Use explicit Alembic operations for future schema changes.
 
 Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all` to establish the first versioned schema. It does not alter existing columns or reconcile arbitrary schema drift. Existing databases must be backed up and inspected before applying it.
 
@@ -212,7 +216,13 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [ ] Add tenant-aware RLS for future durable ticket storage when tickets move out of process memory.
 
 **Important operational requirement:** PostgreSQL app connections must use a role that is not a superuser, does not have BYPASSRLS, and is not the table owner. Use separate migration and runtime credentials. Identity/invitation tables are not RLS-protected because unauthenticated bootstrap/login/invitation acceptance need access before a tenant context exists; application-level controls remain mandatory there.
-\n\n### M9D validation result\n- [x] PostgreSQL 16 service started successfully, Alembic upgrade completed, and RLS integration passed in run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- [x] Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- [ ] Production database role/grants review and deployment validation remain outstanding.\n
+
+
+### M9D validation result
+- [x] PostgreSQL 16 service started successfully, Alembic upgrade completed, and RLS integration passed in run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).
+- [x] Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).
+- [ ] Production database role/grants review and deployment validation remain outstanding.
+
 
 ### M10C - BFF/httpOnly-cookie session (frontend build CI-verified)
 - [x] Add server-side login route that receives the backend bearer token and stores it in an httpOnly, SameSite=Lax cookie.
@@ -221,9 +231,15 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Require a matching Origin header for mutating BFF requests.
 - [x] Replace public backend URL configuration with server-only `BACKEND_API_URL`.
 - [x] Next.js build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911).
-- [~] Add Playwright browser tests for login, refresh, logout, admin member access, unauthenticated proxy denial and cross-origin mutation rejection; workflow added, CI pending.\n- [ ] Expand browser coverage to reviewer edit/approve/reject, expired token and invitation flows.
+- [x] Core Playwright browser tests passed in M10D run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262).
+- [ ] Expand browser coverage to reviewer edit/approve/reject, expired token and invitation flows.
 - [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
-\n\n### M10C build validation result\n- [x] Next.js build completed successfully in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911), including dependency installation and production build.\n- [ ] Browser E2E and security behavior tests remain outstanding.\n
+
+
+### M10C build validation result
+- [x] Next.js build completed successfully in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911), including dependency installation and production build.
+- [x] Core cookie/session browser checks passed in M10D; broader reviewer and invitation flows remain outstanding.
+
 
 ### M10D - BFF browser integration tests (core suite CI-verified)
 - [x] Add Playwright configuration and Chromium test suite.
@@ -232,5 +248,10 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Test admin member workspace access and logout cookie clearing.
 - [x] Test unauthenticated proxy rejection and cross-origin mutation rejection.
 - [x] Add GitHub Actions workflow that starts disposable SQLite FastAPI and Next.js services.
-- [x] Playwright browser workflow passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests passed).\n- [ ] Add coverage for reviewer decisions, expired token and invitations.
-\n\n### M10D validation result\n- [x] Chromium browser tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): login token secrecy, httpOnly/SameSite cookie, reload restoration, admin members, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.\n- [ ] Expand coverage to review decision flows, invitation lifecycle and expired/revoked session UX.\n
+- [x] Playwright browser workflow passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests passed).
+- [ ] Add coverage for reviewer decisions, expired token and invitations.
+
+
+### M10D validation result
+- [x] Chromium browser tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): login token secrecy, httpOnly/SameSite cookie, reload restoration, admin members, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.
+- [ ] Expand coverage to review decision flows, invitation lifecycle and expired/revoked session UX.
