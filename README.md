@@ -290,3 +290,28 @@ The approval stores a SHA-256 hash of the exact final answer text. Approved/reje
 Each newly issued bearer token contains a unique session identifier (jti). The backend persists a revocation record when the authenticated caller posts to POST /api/v1/auth/logout. Subsequent requests using that exact token receive HTTP 401, while other tokens issued to the same account remain valid. Revocation records include the token expiry so a later cleanup policy can remove expired entries.
 
 This is per-token logout, not a full account-wide log out all devices feature. The database lookup is performed on authenticated requests, so revocation is effective across backend workers sharing the same database. The new revoked_access_tokens table is created by development create_all; existing deployments still need a proper Alembic migration before rollout. CI validation passed in run 51065153123 (54 tests).
+
+
+## Reviewer frontend (M10 initial implementation)
+
+A Next.js reviewer workspace now lives in frontend/. It includes sign-in, a tenant-scoped review inbox, draft detail, evidence snapshot display, editable pending answers, approve/reject actions and review event history. The UI calls the existing FastAPI endpoints; it does not send customer messages. Access tokens are held in browser sessionStorage and the logout action calls the backend revocation endpoint.
+
+Run locally in two terminals:
+
+Backend:
+```bash
+cd backend
+uvicorn app.main:app --reload
+```
+
+Frontend:
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. Set NEXT_PUBLIC_API_BASE_URL in frontend/.env.local if the API is hosted elsewhere. The backend defaults CORS_ALLOWED_ORIGINS to http://localhost:3000; set it to a comma-separated allowlist of exact frontend origins when deploying. Do not use a wildcard origin for an authenticated application.
+
+The initial frontend is a functional reviewer MVP, not a finished product. Admin member-management screens, responsive/accessibility review, frontend component tests, deployment and production cookie-based session handling remain outstanding. The frontend build workflow is running; see GitHub Actions before treating this UI as build-verified.
