@@ -75,7 +75,7 @@ Deliverables committed:
 - Empty retrieval returns deterministic abstention without invoking the generation provider.
 - Added tests for a supported answer, fabricated citation rejection and no-evidence abstention.
 
-Validation status: tests are committed but the GitHub Actions run for the latest code has not yet been checked. No live Ollama generation benchmark has been run. Do not describe this milestone as CI-verified until the workflow completes.
+Validation: GitHub Actions run 51018419826 passed on commit 354aa41f3485398a50e20142b5bad625a8e25e47. No live Ollama generation benchmark has been run; automated tests use a deterministic fake provider.
 
 Known limitations:
 - Citation membership confirms only that a chunk was retrieved, not that its content entails every answer claim.
