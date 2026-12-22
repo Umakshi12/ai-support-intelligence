@@ -27,7 +27,7 @@ Deliverables: FastEmbed local embedding adapter; persisted JSON vectors; idempot
 Limitations: Exact in-memory scoring, no pgvector, caller-supplied tenant ID is not a security boundary.
 
 ## Milestone 5: Retrieval quality baseline (v0.5.0)
-Status: Code and tests committed; GitHub Actions result pending verification.
+Status: Code and tests committed. GitHub Actions run 51012410255 completed successfully on commit 48024c2a6b3dcd12b187b80fac05ac59030a7b5d, including dependency installation and pytest.
 Deliverables:
 - Dependency-free BM25 lexical ranking.
 - Semantic ranking retained as a separate strategy.
