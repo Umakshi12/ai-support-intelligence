@@ -282,3 +282,7 @@ Current gaps: admin member management UI, component tests, accessibility review,
 
 ### M10 initial CI verification
 The Next.js frontend build passed in GitHub Actions run [51065945807](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945807). Backend tests including the frontend CORS preflight passed 55 tests in run [51065945832](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945832). This verifies compilation/build and API regression tests, not end-to-end browser behavior against a deployed service. Admin screens, component tests, accessibility review, production session design and deployment remain outstanding.
+
+
+## Frontend administrator team management
+The admin-only Team members view consumes the existing tenant user management API. It supports member listing, invitation creation, role changes and activation/deactivation. The invitation token is displayed once in the current browser state with expiry information; the product has no email delivery integration and reports `not_sent`. The UI does not bypass backend RBAC or tenant scoping. Last-active-admin retention and self-deactivation prevention are enforced server-side. This interface uses the same current session token stored in browser `sessionStorage`, which remains a production security limitation; move authentication to a same-origin BFF with httpOnly, Secure, SameSite cookies before deployment. Browser-level end-to-end validation is outstanding.
