@@ -178,3 +178,30 @@ Security boundary:
 - Rate limiting, MFA, token revocation, password reset, invitation lifecycle and production secret management remain outstanding.
 
 Before external production use, add migration-managed schema evolution, PostgreSQL RLS as defense in depth, rate limiting and security review. Do not describe this as a completed production security audit.
+
+
+## Milestone 8C1 - Tenant user management (v0.8.2)
+
+Implemented:
+- Added a tenant-scoped invitation record with a SHA-256 token hash, invited role, inviter identity, creation time, 48-hour expiry and accepted timestamp.
+- Added admin-only tenant member listing and invitation creation.
+- Added public invitation acceptance using the one-time token and a new password (12-128 characters); accepted invitations cannot be reused.
+- Added admin-only role changes and account activation/deactivation.
+- Prevented an administrator from deactivating their own account and prevented removal/deactivation of the last active tenant administrator.
+- Added tests for invitation acceptance/reuse, admin-only access, role updates, last-admin protection and agent denial.
+- Bumped application version to 0.8.2.
+
+API:
+- GET /api/v1/users
+- POST /api/v1/users/invitations
+- POST /api/v1/users/invitations/accept
+- PATCH /api/v1/users/{user_id}/role
+- PATCH /api/v1/users/{user_id}/status
+
+Important delivery/security details:
+- The raw invitation token is returned once by the create endpoint; only its SHA-256 hash is persisted.
+- No email provider is connected. The response explicitly says delivery_status=not_sent; admins must deliver the token through a trusted channel.
+- Invitation expiry is 48 hours.
+- This implementation has not been tested for concurrent token redemption, rate limiting, or production abuse. No Alembic migration framework exists; create_all only creates missing tables and does not migrate existing schemas.
+- User role claims are checked against the current database account on every authenticated request, so role changes invalidate existing tokens on their next use.
+- Persistent answer drafts, evidence snapshots, reviewer actions, append-only audit events and the server-side send gate are not yet implemented. No customer message can be sent by this application.
