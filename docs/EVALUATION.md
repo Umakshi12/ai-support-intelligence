@@ -128,7 +128,7 @@ New automated tests cover:
 - Agent role cannot access reviewer endpoints.
 
 Pending evaluation:
-- Current CI run must pass before this milestone is marked verified.
+- CI passed in GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269).
 - Concurrency/race tests for simultaneous edit/approve/reject.
 - Audit tamper-evidence and database privilege tests.
 - PostgreSQL integration and schema migration tests.
