@@ -297,3 +297,25 @@ Added an admin-only Team members section to the Next.js reviewer workspace. It l
 
 ## 2026-12-22 - M9D Alembic migration foundation
 Added Alembic to backend dependencies, created `backend/alembic.ini`, an environment that loads all SQLAlchemy models and reads `DATABASE_URL`, and the initial `0001_initial_schema` baseline. Added a migration test that upgrades a temporary SQLite database, verifies expected tables, runs `alembic check`, and downgrades to base. API startup now gates `Base.metadata.create_all` behind `AUTO_CREATE_SCHEMA` (default true for development/tests); deployments should set it to false and apply migrations before starting workers. The baseline uses metadata create_all/drop_all and is not capable of altering columns in an arbitrary pre-existing schema. GitHub Actions backend run [51068482597](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482597) passed with 56 tests, including the isolated SQLite migration upgrade/check/downgrade test. The dependency audit run [51068482672](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482672) also passed. PostgreSQL live validation remains outstanding.
+
+
+## M9D: PostgreSQL row-level security foundation
+Date: 2026-12-22
+
+Implementation committed:
+- Added Alembic revision `0002_postgresql_rls` with forced PostgreSQL RLS policies on knowledge_sources, knowledge_chunks, knowledge_embeddings, answer_drafts and review_audit_events.
+- Added transaction-local tenant context to the database session after authentication resolves the active user. SQLite remains unchanged.
+- Added unit coverage for PostgreSQL context setup and SQLite no-op behavior.
+- Added a dedicated PostgreSQL 16 CI workflow. It applies migrations and runs a live integration test with a non-superuser, non-owner, NOBYPASSRLS role.
+- Updated README, milestone tracker, engineering master document, testing guide, threat model and changelog.
+
+Security design notes:
+- The database setting is transaction-local, so it is cleared at transaction end and does not leak across pooled requests.
+- Policies fail closed when no tenant setting exists.
+- Identity/invitation tables are intentionally not covered because bootstrap/login/invitation acceptance run before tenant authentication. They remain protected by application-level logic.
+- Ticket records are in-memory and are not covered by RLS.
+- Runtime credentials must not be superuser, table owner or BYPASSRLS. Migration and application roles must be separate.
+
+Validation:
+- The dedicated PostgreSQL workflow was added; inspect its latest run before claiming success.
+- No live production database has been tested.
