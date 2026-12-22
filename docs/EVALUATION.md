@@ -112,3 +112,25 @@ Not yet evaluated:
 - Invitation abuse/rate limiting and email-delivery security.
 - Concurrent last-admin role/deactivation changes.
 - PostgreSQL integration and migration behavior on existing databases.
+
+
+## Persistent review workflow test coverage (Milestone 8C2)
+
+New automated tests cover:
+- Persisted draft ID, original answer and retrieved evidence snapshot.
+- Initial `created` event and event-history retrieval.
+- Reviewer edit followed by approval of the exact final text.
+- SHA-256 approval hash matching the approved text's event hash.
+- Approved draft cannot be edited again.
+- Rejected draft cannot receive a second decision.
+- Insufficient-evidence draft cannot be approved.
+- Cross-tenant draft reads return not found.
+- Agent role cannot access reviewer endpoints.
+
+Pending evaluation:
+- Current CI run must pass before this milestone is marked verified.
+- Concurrency/race tests for simultaneous edit/approve/reject.
+- Audit tamper-evidence and database privilege tests.
+- PostgreSQL integration and schema migration tests.
+- Human reviewer usability, override rates and review latency.
+- Live LLM factuality, citation entailment and escalation performance.
