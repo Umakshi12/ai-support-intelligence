@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: v0.5.0 retrieval quality baseline.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local embedding generation through FastEmbed, BM25 lexical retrieval, semantic retrieval, reciprocal-rank-fusion hybrid retrieval, tenant-filtered top-K results, and a 12-query synthetic comparison benchmark. Not yet implemented: authentication, pgvector, learned reranking, LLM answer generation, reviewer UI or deployment.
+> **Current status: v0.6.0 retrieval evaluation hardening.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local embedding generation through FastEmbed, BM25 lexical retrieval, semantic retrieval, reciprocal-rank-fusion hybrid retrieval, tenant-filtered top-K results, and a 20-query synthetic comparison benchmark with adversarial near-miss and unanswerable cases. Not yet implemented: authentication, pgvector, learned reranking, LLM answer generation, reviewer UI or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -98,7 +98,7 @@ The response includes chunk/source metadata and ranking scores. `top_k` is limit
 python scripts/evaluate_retrieval.py
 ```
 
-The evaluator compares semantic, BM25 lexical and hybrid RRF ranking using Precision@3, Recall@3 and MRR@3 over 12 hand-labelled synthetic support questions, each with six candidate documents. The first run downloads the embedding model. The fixture is a controlled smoke benchmark, not representative production evidence; labels are hand-authored and need independent review plus harder negatives before drawing quality conclusions.
+The evaluator compares semantic, BM25 lexical and hybrid RRF ranking using Precision@3, Recall@3, MRR@3 and HitRate@3 over 20 hand-labelled synthetic support questions. The fixture includes near-miss negatives, one query with multiple relevant documents, and an unanswerable query. The report includes per-query top-K IDs and answerable/unanswerable counts. The first run downloads the embedding model. The fixture is a controlled regression benchmark, not representative production evidence; labels are hand-authored and need independent review. The unanswerable case does not implement or evaluate an abstention classifier.
 
 ## Source lifecycle
 - Re-uploading identical content for the same tenant is idempotent and returns the existing source.
