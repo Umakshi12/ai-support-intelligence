@@ -16,8 +16,10 @@ from app.api.routes.knowledge import router as knowledge_router
 from app.api.routes.users import router as users_router
 from app.api.routes.reviews import router as reviews_router
 
-# Ensure the local development schema exists even when the app is imported by test clients.
-Base.metadata.create_all(bind=engine)
+# Keep create_all only as a local/test convenience. Deployments should set AUTO_CREATE_SCHEMA=false
+# and apply versioned Alembic migrations before starting the API.
+if os.getenv("AUTO_CREATE_SCHEMA", "true").strip().lower() in {"1", "true", "yes"}:
+    Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.app_name,
