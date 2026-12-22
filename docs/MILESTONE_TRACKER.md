@@ -256,3 +256,10 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Chromium browser tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): login token secrecy, httpOnly/SameSite cookie, reload restoration, admin members, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.
 - [ ] Expand coverage to review decision flows, invitation lifecycle and expired/revoked session UX.
 \n\n### Latest combined CI evidence (code commit `d1c7a81`)\n- [x] Backend: 58 passed, 1 skipped in [run 51078033269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033269).\n- [x] PostgreSQL RLS: migration and integration passed in [run 51078033113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033113).\n- [x] Dependency audit workflow passed in [run 51078033322](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033322).\n- [x] Frontend production build passed in [run 51078193178](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193178).\n- [x] BFF Playwright suite passed 2 tests in [run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262).\n
+
+### M10E - Reviewer workflow browser coverage (implementation committed; CI pending)
+- [x] Add deterministic synthetic pending-draft seed script for the browser test environment.
+- [x] Add Playwright test that opens the pending draft, edits the answer, saves, approves and verifies the audit timeline.
+- [x] Assert the UI explicitly reports that approval did not send a customer message.
+- [x] Extend the E2E workflow to seed the fixture after bootstrapping the disposable administrator.
+- [ ] Verify the extended browser workflow passes; add reject, insufficient-evidence, invitation and expired-session cases.
