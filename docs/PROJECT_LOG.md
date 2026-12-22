@@ -355,3 +355,12 @@ Combined CI result for code commit d1c7a81:
 - Dependency audit workflow: passed (run 51078033322).
 - Frontend build: passed (run 51078193178).
 - BFF browser tests: 2 passed (run 51078193262).
+
+
+## M10E: reviewer workflow browser coverage
+Date: 2026-12-22
+
+- Added `backend/scripts/seed_browser_e2e.py` to insert a deterministic pending draft, citation, evidence snapshot and created audit event into the disposable browser-test database.
+- Added `frontend/e2e/review.spec.ts` to exercise draft selection, answer edit/save, approval, audit timeline and the explicit no-customer-message-sent result.
+- Updated `.github/workflows/frontend-e2e.yml` to seed the fixture before Chromium tests.
+- CI is pending. Next browser cases: reject, insufficient evidence, invitation lifecycle and expired/revoked session.
