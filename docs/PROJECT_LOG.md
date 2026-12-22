@@ -51,3 +51,10 @@ For every milestone, record date, commit, problem, hypothesis, implementation, t
 ## Metric integrity
 Only measured values from recorded test runs may be presented as achievements on a CV. Synthetic benchmark results must be identified as synthetic.
 \n\n## Milestone 6: Retrieval evaluation hardening (v0.6.0)\nStatus: Implementation committed; GitHub Actions verification pending.\nDeliverables:\n- Expanded the labelled synthetic retrieval fixture to 20 queries with hard near-miss candidates, a multi-relevant query and an unanswerable query.\n- Evaluator reports Precision@3, Recall@3, MRR@3 and HitRate@3, plus per-query top-K IDs and answerability counts.\n- Added metric tests for multiple relevant documents, unanswerable queries and missed relevant documents.\nLimitations:\n- Labels remain hand-authored synthetic judgments and have not been independently adjudicated.\n- Real local embedding-model evaluation has not been run in this environment; no ranking metrics are claimed.\n- The unanswerable case is a fixture only; no abstention classifier or answer-generation gate exists yet.\n- pgvector remains deferred until representative latency and corpus-size measurements exist.\nNext: review labels, run the actual model benchmark, record results, then begin grounded answer generation only after retrieval behavior has been reviewed.\n
+
+## Milestone 6 verification update
+- GitHub Actions run 51013675776 completed successfully; the test job and all listed steps have conclusion `success`.
+- Added `.github/workflows/retrieval-benchmark.yml`, a manually triggered real-model evaluation workflow. It installs backend dependencies, runs the 20-query evaluator using FastEmbed, and uploads `retrieval-evaluation.json` for 30 days.
+- Updated README, architecture, changelog and engineering master document with run instructions and the benchmark's current unexecuted status.
+- The real-model workflow has not yet been triggered. No actual-model retrieval metrics are available or claimed.
+- Next: trigger the workflow from GitHub Actions, inspect the artifact, review relevance labels, then decide whether grounded drafting should begin.
