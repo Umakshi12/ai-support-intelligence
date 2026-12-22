@@ -21,3 +21,39 @@ The current split is deterministic but not stratified. Category counts: account_
 - Report dataset version, code commit, model version and configuration with each run.
 - Do not invent or round metrics to make results look better.
 - Synthetic benchmark scores do not establish real-world production performance.
+
+
+## Grounded answer-draft evaluation (Milestone 7)
+
+The draft API is implemented with a local Ollama provider, but no live-model quality result has been measured yet. Do not report generation-quality metrics until a reproducible run is recorded with model name, prompt/version, retrieval configuration, code commit and dataset version.
+
+### Automated contract tests
+- Supported response: returned citation IDs must be a subset of the exact retrieved chunk IDs.
+- Fabricated citation: any unknown citation ID must invalidate the model answer and produce an insufficient-evidence escalation.
+- Empty retrieval: must abstain deterministically without invoking the generation provider.
+- Insufficient model response or empty citations: must return a safe escalation draft.
+- Every response must remain `pending_review` with `send_allowed=false`.
+
+### Next evaluation dataset
+Build a manually reviewed support QA set with answerable, unanswerable and adversarial near-miss questions. Each example should include:
+- question and tenant knowledge snapshot/version;
+- answerability label and expected escalation label;
+- relevant source/chunk IDs;
+- reference answer or required answer facts;
+- prohibited unsupported claims and any sensitive/escalation tags.
+
+### Metrics to add
+- Answer correctness against adjudicated reference facts.
+- Citation precision: cited chunks that actually support the associated claims.
+- Claim faithfulness: answer claims entailed by cited evidence.
+- Abstention precision/recall and false-answer rate on unanswerable questions.
+- Escalation precision/recall for requests requiring a human.
+- P50/P95 end-to-end latency and local resource use.
+
+### Evaluation safeguards
+- Separate prompt development, validation and held-out test examples.
+- Have relevance and answer-support labels reviewed independently where practical.
+- Include prompt-injection content in knowledge documents and verify it is treated as untrusted data.
+- Test citations that are retrieved but irrelevant, not only fabricated IDs.
+- Do not treat successful JSON parsing or valid chunk IDs as proof of answer correctness.
+- Keep human approval mandatory; no customer send action is part of this evaluation milestone.
