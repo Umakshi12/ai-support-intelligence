@@ -117,3 +117,10 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Added integration tests for exact-content authorization and denial of changed text, wrong tenant, pending, rejected, insufficient-evidence, tampered content and inactive approver cases.
 - GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) passed all 51 tests on code commit `8266d8f69629aaf742503d873bb90b2425333b6b`.
 - Remaining: tamper-evident audit chain/DB controls, migrations, PostgreSQL RLS, reviewer frontend and messaging integration.
+
+
+## Unreleased - M9A security baseline
+- Added `docs/THREAT_MODEL.md` with assets, trust boundaries, threat register, security invariants, validation plan and release-blocking gaps.
+- Added `.github/workflows/security-audit.yml` to run pip-audit on pushes, pull requests and a weekly schedule, retaining a JSON report artifact.
+- The first audit result is pending; the workflow uses a warning/reporting posture so findings must be reviewed and fixed or explicitly dispositioned before release.
+- No application runtime behavior or version number changed. This is not a completed security audit.
