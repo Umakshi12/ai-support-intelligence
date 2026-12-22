@@ -22,19 +22,27 @@ Deliverables: SQLAlchemy source/chunk records; SQLite default and PostgreSQL URL
 Limitations: Caller-supplied tenant_id is not authentication or authorization. No migrations, OCR, embeddings or vector search in that revision.
 
 ## Milestone 4: Retrieval foundation (v0.4.0)
-Status: Code and tests committed; CI/test outcome must be confirmed before marking validation successful.
+Status: GitHub Actions run 51002496572 completed successfully.
+Deliverables: FastEmbed local embedding adapter; persisted JSON vectors; idempotent tenant indexing; tenant-filtered top-K cosine search; four-query synthetic smoke evaluator.
+Limitations: Exact in-memory scoring, no pgvector, caller-supplied tenant ID is not a security boundary.
+
+## Milestone 5: Retrieval quality baseline (v0.5.0)
+Status: Code and tests committed; GitHub Actions result pending verification.
 Deliverables:
-- FastEmbed local embedding adapter; default model BAAI/bge-small-en-v1.5.
-- Embedding vectors and model metadata persisted as JSON records.
-- Explicit tenant indexing endpoint; repeated indexing skips existing chunk/model pairs.
-- Tenant-filtered top-K exact cosine similarity search endpoint.
-- Synthetic labelled evaluation fixture and Precision@K, Recall@K and MRR script.
-- Deterministic fake embedding model in tests to avoid model downloads in CI.
+- Dependency-free BM25 lexical ranking.
+- Semantic ranking retained as a separate strategy.
+- Hybrid reciprocal-rank fusion (RRF) with k=60.
+- Search API accepts semantic, lexical or hybrid strategy; hybrid is default.
+- Lexical search can run before embedding indexing; semantic and hybrid require at least one indexed vector.
+- Expanded 12-query hand-labelled synthetic fixture with six candidate docs per query.
+- Evaluation script compares Precision@3, Recall@3 and MRR@3 across semantic, lexical and hybrid modes.
+- Tests cover lexical retrieval before indexing, hybrid fusion after indexing, semantic retrieval, top-K validation and tenant partition isolation.
 Trade-offs:
-- Portable JSON vector storage avoids a pgvector dependency for the first baseline.
-- Search currently loads tenant vectors into application memory and computes exact cosine scores; this is not suitable for large corpora without further indexing.
-- First actual model use requires downloading model artifacts.
-- The four-query evaluation fixture is a smoke test only and must not be represented as production retrieval quality.
+- BM25 adds no new dependency or external service.
+- RRF combines ranks rather than adding raw scores with incompatible scales.
+- pgvector is deferred: this small synthetic fixture provides no representative performance evidence to justify its operational cost.
+- No actual-model benchmark numbers have been recorded; the evaluator requires a model download/cache.
+- The benchmark labels are synthetic and need independent review and hard negatives.
 - Tenant ID remains caller supplied and is not a security boundary.
 
 ## Engineering log template
