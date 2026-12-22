@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** Milestone 8C3 - exact-content server-side approval gate (CI-verified; 51 tests passed in run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125))  
+**Current stage:** M9A - security threat model and dependency-audit workflow added; audit execution pending. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -24,7 +24,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Frontend reviewer workspace | [ ] | Planned |
 | Production database migrations and RLS | [ ] | Alembic and PostgreSQL RLS not implemented |
 | Messaging integrations | [ ] | No customer messages are sent |
-| Production deployment/observability | [ ] | Not implemented |
+| Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [~] | Scheduled/push workflow added; first run not yet verified |
 
 ## Milestone-by-milestone checklist
 
