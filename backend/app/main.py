@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from app.core.rate_limit import SensitiveRouteRateLimitMiddleware
+
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.models import KnowledgeChunkRecord, KnowledgeSource
@@ -22,6 +24,8 @@ app = FastAPI(
         "require human approval before sending."
     ),
 )
+app.add_middleware(SensitiveRouteRateLimitMiddleware)
+
 app.include_router(auth_router)
 app.include_router(tickets_router)
 app.include_router(knowledge_router)
