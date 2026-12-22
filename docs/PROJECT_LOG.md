@@ -98,7 +98,7 @@ Only measured values from recorded test runs may be presented as achievements on
 
 
 ## Milestone 8A: Authentication foundation (v0.8.0)
-Status: Implemented in the repository; CI validation pending.
+Status: Implemented in the repository; authentication tests passed in GitHub Actions run 51019624973.
 
 Deliverables:
 - Tenant-scoped user account model with unique email, role and active status.
