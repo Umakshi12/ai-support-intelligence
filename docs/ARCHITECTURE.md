@@ -27,14 +27,14 @@ A modular FastAPI application with Pydantic schemas, SQLAlchemy persistence for 
 3. Lexical retrieval tokenizes text and computes BM25 scores over active chunks; it does not require embeddings.
 4. Hybrid retrieval independently ranks BM25 and semantic candidates, then combines the ranked lists with reciprocal-rank fusion (RRF).
 5. Search returns top-K chunk/source metadata and strategy-specific scores.
-6. Evaluation compares semantic, lexical and hybrid retrieval on a 12-query hand-labelled synthetic dataset using Precision@3, Recall@3 and MRR@3.
+6. Evaluation compares semantic, lexical and hybrid retrieval on a 20-query hand-labelled synthetic dataset using Precision@3, Recall@3, MRR@3 and HitRate@3, with per-query rankings and answerable/unanswerable counts.
 
 ## Ranking details
 - BM25 uses k1=1.5 and b=0.75 with lower-case alphanumeric tokenization.
 - RRF uses reciprocal rank contributions with k=60; it avoids directly adding scores from incomparable ranking systems.
 - Semantic scores are cosine similarity values.
 - Lexical and semantic candidate lists may differ when embeddings are only partially indexed; hybrid fusion includes candidates from either list.
-- The current implementation is exact and in-process. It is a baseline, not a large-scale search engine.
+- The current implementation is exact and in-process. It is a baseline, not a large-scale search engine. The evaluation fixture includes lexical/semantic near-misses, one query with multiple relevant documents and one unanswerable query; its labels are synthetic and not independently adjudicated.
 
 ## Request flow
 Ticket intake -> validation -> classification -> retrieval -> grounded draft -> quality gate -> human review -> approved response record.
