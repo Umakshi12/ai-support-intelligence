@@ -215,3 +215,15 @@ Validation status:
 Next:
 - Inspect the first pip-audit workflow run and disposition findings.
 - Continue M9 with route-level security tests, rate limiting/session controls, migrations/RLS and answer-quality evaluation.
+
+
+## Milestone 9B: sensitive endpoint throttling (implementation added; CI pending)
+Date: 2026-12-22
+
+- Added `backend/app/core/rate_limit.py` and enabled the middleware in the FastAPI app.
+- Applied limits per direct peer IP: login 10/minute, bootstrap 5/minute, invitation acceptance 10/minute, invitation creation 10/minute.
+- Returns 429 with Retry-After when the sliding window is full.
+- Does not trust X-Forwarded-For. A deployment gateway must handle trusted proxy identity and shared rate limits.
+- Added tests in `backend/tests/test_rate_limit.py` and updated README, testing guide and milestone tracker.
+- Validation: GitHub Actions has been triggered by the code commits; inspect the latest run before marking this submilestone CI-verified.
+- Limitations: in-memory state is per worker and resets on restart; no shared Redis/gateway limiter, password reset, MFA or token revocation is implemented.
