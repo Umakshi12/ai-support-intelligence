@@ -1,0 +1,64 @@
+name: Frontend BFF browser tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", "backend/**", ".github/workflows/frontend-e2e.yml"]
+  pull_request:
+    paths: ["frontend/**", "backend/**", ".github/workflows/frontend-e2e.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./e2e.db
+      AUTH_BOOTSTRAP_TOKEN: test-bootstrap-token-value
+      AUTH_SECRET_KEY: test-signing-key-value-longer-than-thirty-two-characters
+      APP_ENV: development
+      AUTO_CREATE_SCHEMA: "true"
+      BACKEND_API_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package.json
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          cd frontend
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Start API and provision test user
+        run: |
+          cd backend
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/health >/dev/null && break; sleep 2; done
+          curl -fsS -X POST http://127.0.0.1:8000/api/v1/auth/bootstrap -H "Content-Type: application/json" -d '{"bootstrap_token":"test-bootstrap-token-value","tenant_id":"e2e-tenant","email":"e2e-admin@example.com","password":"e2e-test-password-2026","role":"admin"}'
+      - name: Start Next.js
+        working-directory: frontend
+        run: |
+          nohup npm run dev -- --hostname 127.0.0.1 > /tmp/web.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000 >/dev/null && break; sleep 2; done
+      - name: Run browser tests
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-e2e-diagnostics
+          path: |
+            /tmp/api.log
+            /tmp/web.log
+            frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
