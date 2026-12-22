@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51076289651; backend tests passed in run 51076289694. M10 BFF/httpOnly-cookie session implementation is committed and frontend build passed in run 51076969911. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51076289651; backend tests passed in run 51076289694. M10 BFF/httpOnly-cookie session and Playwright browser suite passed in run 51078193262; frontend build passed in run 51076969911. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -21,7 +21,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; browser E2E workflow added; latest run pending |
+| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; core BFF browser flows passed in run 51078193262; broader reviewer decision and invitation coverage remain open |
 | Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
@@ -225,11 +225,12 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
 \n\n### M10C build validation result\n- [x] Next.js build completed successfully in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911), including dependency installation and production build.\n- [ ] Browser E2E and security behavior tests remain outstanding.\n
 
-### M10D - BFF browser integration tests (workflow added; CI validation in progress)
+### M10D - BFF browser integration tests (core suite CI-verified)
 - [x] Add Playwright configuration and Chromium test suite.
 - [x] Test login response does not expose access token and cookie is httpOnly/SameSite=Lax.
 - [x] Test session restoration after reload and no bearer token in sessionStorage/localStorage.
 - [x] Test admin member workspace access and logout cookie clearing.
 - [x] Test unauthenticated proxy rejection and cross-origin mutation rejection.
 - [x] Add GitHub Actions workflow that starts disposable SQLite FastAPI and Next.js services.
-- [ ] Verify the new workflow passes; add coverage for reviewer decisions, expired token and invitations.
+- [x] Playwright browser workflow passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests passed).\n- [ ] Add coverage for reviewer decisions, expired token and invitations.
+\n\n### M10D validation result\n- [x] Chromium browser tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): login token secrecy, httpOnly/SameSite cookie, reload restoration, admin members, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.\n- [ ] Expand coverage to review decision flows, invitation lifecycle and expired/revoked session UX.\n
