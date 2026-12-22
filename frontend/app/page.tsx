@@ -190,9 +190,14 @@ export default function Home() {
     } finally { setBusy(false); }
   }
 
-  function signOut() {
-    void request("/api/session/logout", token, { method: "POST" }).catch(() => undefined);
-    setToken(""); setUser(null); setDrafts([]); setDetail(null); setEvents([]); setSelectedId("");
+  async function signOut() {
+    try {
+      await request("/api/session/logout", token, { method: "POST" });
+    } catch {
+      // Clear local UI state even if the backend cannot be reached.
+    } finally {
+      setToken(""); setUser(null); setDrafts([]); setDetail(null); setEvents([]); setSelectedId("");
+    }
   }
 
   if (!user) {
