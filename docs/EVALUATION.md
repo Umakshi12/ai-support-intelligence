@@ -76,3 +76,21 @@ Required next tests before external exposure:
 - brute-force/rate-limit behavior and secret-rotation behavior.
 
 Passing these authentication tests alone does not establish tenant isolation until every data route derives its tenant from the verified principal.
+
+
+## Tenant authorization tests (Milestone 8B)
+
+Integration coverage added:
+- protected knowledge data endpoints reject requests without bearer authentication;
+- a verified user can upload, list, read, delete, index, search and draft within their tenant;
+- an authenticated caller cannot switch tenant scope by supplying a tenant_id query parameter;
+- another tenant cannot read a source by guessing its source ID;
+- ticket create/read is tenant-scoped, and a second tenant receives 404 for the first tenant's ticket;
+- ticket and knowledge routes reject unauthenticated requests.
+
+Remaining security verification:
+- test every protected route and HTTP method in a route inventory;
+- verify disabled accounts, expired/invalid tokens and role changes invalidate access;
+- add property-based tests for tenant query isolation and source/chunk/embedding joins;
+- test concurrent tenant provisioning and uniqueness conflicts;
+- run PostgreSQL integration tests with row-level security policies before production use.
