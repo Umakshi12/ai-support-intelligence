@@ -136,3 +136,24 @@ Limitations:
 - CI outcome will be recorded only after the current run completes.
 
 Next: add member invitations/role management, then persist drafts and evidence snapshots with immutable edit/approve/reject events. Any future send path must require approval of the exact final response.
+
+
+## Milestone 8C1: Tenant user management (v0.8.2)
+Status: Implemented in the repository. Automated test result will be recorded after the current GitHub Actions run completes.
+
+Changes:
+- Added tenant-bound invitations with high-entropy raw tokens, SHA-256 token-hash persistence and a 48-hour expiry.
+- Added invitation acceptance and password setup; accepted invitations are rejected on reuse.
+- Added admin-only tenant member listing, invitation creation, role updates and activation/deactivation.
+- Added last-active-admin protection and self-deactivation prevention.
+- Added automated tests for the invitation lifecycle, RBAC, role changes and administrator safeguards.
+- Added routes under /api/v1/users and bumped app version to 0.8.2.
+
+Trade-offs and limitations:
+- No email connector is configured; invitation token is returned once and delivery_status is not_sent.
+- Invitation redemption concurrency and rate limiting have not been tested.
+- No schema migration framework; deployment to an existing database requires a proper migration before the new table can be relied on.
+- Persistent drafts, evidence snapshots, reviewer approval/rejection and append-only audit events remain next.
+- Customer messaging is still disabled.
+
+Next: implement persistent draft records and reviewer edit/approve/reject actions with append-only audit events; approval must bind to the exact final response content.
