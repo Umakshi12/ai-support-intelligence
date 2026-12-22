@@ -98,6 +98,7 @@ def _insufficient_response(
     provider_name: str,
     model_name: str,
     reason: str,
+    evidence_snapshot: list[dict] | None = None,
 ) -> AnswerDraftResponse:
     return AnswerDraftResponse(
         tenant_id=tenant_id,
@@ -108,6 +109,7 @@ def _insufficient_response(
         ),
         evidence_status="insufficient",
         citations=[],
+        evidence_snapshot=evidence_snapshot or [],
         escalation_required=True,
         escalation_reason=reason,
         review_status="pending_review",
@@ -155,14 +157,14 @@ def create_answer_draft(
     if not isinstance(raw_citations, list) or any(not isinstance(item, str) for item in raw_citations):
         return _insufficient_response(
             tenant_id, query, strategy, len(evidence), provider_name, model_name,
-            "The model returned malformed citations; the draft was blocked.",
+            "The model returned malformed citations; the draft was blocked.", evidence,
         )
 
     # Fail closed: even one fabricated or out-of-context chunk ID invalidates the draft.
     if any(chunk_id not in allowed for chunk_id in raw_citations):
         return _insufficient_response(
             tenant_id, query, strategy, len(evidence), provider_name, model_name,
-            "The model cited a chunk that was not retrieved; the draft was blocked.",
+            "The model cited a chunk that was not retrieved; the draft was blocked.", evidence,
         )
 
     status = generated.get("evidence_status")
@@ -171,7 +173,7 @@ def create_answer_draft(
             or len(answer.strip()) > 5000 or not raw_citations):
         return _insufficient_response(
             tenant_id, query, strategy, len(evidence), provider_name, model_name,
-            str(generated.get("escalation_reason") or "Retrieved evidence was insufficient to support an answer."),
+            str(generated.get("escalation_reason") or "Retrieved evidence was insufficient to support an answer."), evidence,
         )
 
     citations = []
@@ -192,6 +194,7 @@ def create_answer_draft(
         answer=answer.strip(),
         evidence_status="supported",
         citations=citations,
+        evidence_snapshot=[{key: item.get(key) for key in ("chunk_id", "source_id", "source_name", "chunk_index", "char_start", "char_end", "text")} for item in evidence],
         escalation_required=False,
         escalation_reason=None,
         review_status="pending_review",
