@@ -173,3 +173,16 @@ This is the canonical checklist for what is implemented, what has passed automat
 - No live Ollama answer-quality result is claimed.
 - Synthetic retrieval scores are not customer or production metrics.
 - No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting or production deployment is claimed. Individual token revocation is implemented and CI-verified in run 51065153123.
+
+
+### M10 extension - administrator team workspace
+- [x] Add admin-only Team members navigation and tenant member listing.
+- [x] Add invitation creation with role selection and explicit `not_sent` delivery status.
+- [x] Display the one-time invitation token and expiry; provide copy action.
+- [x] Add role changes and account activation/deactivation using existing admin-only APIs.
+- [x] Keep backend safeguards authoritative for last-admin retention and self-deactivation.
+- [ ] Browser integration tests for invitation, role and status flows.
+- [ ] Replace sessionStorage bearer token with a production BFF/httpOnly-cookie session.
+- [ ] Complete accessibility review and deployment validation.
+
+The admin UI has been committed, but do not mark the milestone fully verified until the frontend build and browser flows pass against a running backend. Invitation emails are not sent.
