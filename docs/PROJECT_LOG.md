@@ -348,3 +348,10 @@ Date: 2026-12-22
 - Updated README, milestone tracker, testing guide, engineering master document, threat model and changelog.
 - Validation: the new E2E workflow has been triggered; inspect its result before marking M10D verified. Full reviewer decision and invitation flows remain future coverage.
 \n\nM10D CI validation update:\n- The first browser run identified two defects: the origin comparison used the wrong host source in the Next.js request context, and the UI cleared before logout's Set-Cookie response completed. Both were corrected.\n- Playwright Chromium then passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): 2 tests passed.\n- Covered login response secrecy, httpOnly/SameSite cookie, reload restoration, no Web Storage bearer token, admin member access, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.\n- Remaining: reviewer edit/approve/reject, invitation acceptance, expired/revoked session UX and deployed reverse-proxy checks.\n
+
+Combined CI result for code commit d1c7a81:
+- Backend suite: 58 passed, 1 skipped (run 51078033269).
+- PostgreSQL RLS integration: passed (run 51078033113).
+- Dependency audit workflow: passed (run 51078033322).
+- Frontend build: passed (run 51078193178).
+- BFF browser tests: 2 passed (run 51078193262).
