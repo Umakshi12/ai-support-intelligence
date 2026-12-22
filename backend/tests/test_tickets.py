@@ -1,50 +1,55 @@
 def valid_payload():
-    return {
-        "subject": "Unable to access my account",
-        "description": "I reset my password but I am still unable to log in.",
-        "source": "manual",
-    }
+    return {"subject":"Unable to access my account","description":"I reset my password but I am still unable to log in.","source":"manual"}
 
 
-def test_validate_ticket(client):
-    response = client.post("/api/v1/tickets/validate", json=valid_payload())
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "validated"
-    assert body["human_approval_required"] is True
+def test_validate_ticket(auth_context):
+    response=auth_context["client"].post("/api/v1/tickets/validate",headers=auth_context["headers"],json=valid_payload())
+    assert response.status_code==200
+    body=response.json()
+    assert body["status"]=="validated" and body["human_approval_required"] is True
     assert body["ticket_id"].startswith("TKT-")
 
 
-def test_create_and_get_ticket(client):
-    created = client.post("/api/v1/tickets", json=valid_payload())
-    assert created.status_code == 201
-    ticket_id = created.json()["ticket_id"]
-    fetched = client.get(f"/api/v1/tickets/{ticket_id}")
-    assert fetched.status_code == 200
-    assert fetched.json()["ticket_id"] == ticket_id
+def test_create_and_get_ticket(auth_context):
+    client=auth_context["client"]
+    created=client.post("/api/v1/tickets",headers=auth_context["headers"],json=valid_payload())
+    assert created.status_code==201
+    ticket_id=created.json()["ticket_id"]
+    fetched=client.get(f"/api/v1/tickets/{ticket_id}",headers=auth_context["headers"])
+    assert fetched.status_code==200 and fetched.json()["ticket_id"]==ticket_id
 
 
-def test_invalid_short_subject_returns_422(client):
-    payload = valid_payload()
-    payload["subject"] = "No"
-    response = client.post("/api/v1/tickets/validate", json=payload)
-    assert response.status_code == 422
+def test_ticket_is_not_visible_to_another_tenant(auth_context):
+    client=auth_context["client"]
+    created=client.post("/api/v1/tickets",headers=auth_context["headers"],json=valid_payload())
+    ticket_id=created.json()["ticket_id"]
+    import uuid
+    tenant_b="ticket-other-"+uuid.uuid4().hex
+    email_b="ticket-"+uuid.uuid4().hex+"@example.com"
+    client.post("/api/v1/auth/bootstrap",json={"bootstrap_token":"test-bootstrap-secret-value","tenant_id":tenant_b,"email":email_b,"password":"another-long-password","role":"admin"})
+    token_b=client.post("/api/v1/auth/login",json={"email":email_b,"password":"another-long-password"}).json()["access_token"]
+    response=client.get(f"/api/v1/tickets/{ticket_id}",headers={"Authorization":"Bearer "+token_b})
+    assert response.status_code==404
 
 
-def test_unknown_source_returns_422(client):
-    payload = valid_payload()
-    payload["source"] = "whatsapp"
-    response = client.post("/api/v1/tickets", json=payload)
-    assert response.status_code == 422
+def test_unauthenticated_ticket_access_is_rejected(client):
+    assert client.post("/api/v1/tickets",json=valid_payload()).status_code==401
+    assert client.get("/api/v1/tickets/TKT-DOES-NOT-EXIST").status_code==401
 
 
-def test_extra_fields_are_rejected(client):
-    payload = valid_payload()
-    payload["priority"] = "urgent"
-    response = client.post("/api/v1/tickets/validate", json=payload)
-    assert response.status_code == 422
+def test_invalid_short_subject_returns_422(auth_context):
+    payload=valid_payload(); payload["subject"]="No"
+    response=auth_context["client"].post("/api/v1/tickets/validate",headers=auth_context["headers"],json=payload)
+    assert response.status_code==422
 
 
-def test_unknown_ticket_returns_404(client):
-    response = client.get("/api/v1/tickets/TKT-DOES-NOT-EXIST")
-    assert response.status_code == 404
+def test_unknown_source_returns_422(auth_context):
+    payload=valid_payload(); payload["source"]="whatsapp"
+    response=auth_context["client"].post("/api/v1/tickets",headers=auth_context["headers"],json=payload)
+    assert response.status_code==422
+
+
+def test_extra_fields_are_rejected(auth_context):
+    payload=valid_payload(); payload["priority"]="urgent"
+    response=auth_context["client"].post("/api/v1/tickets/validate",headers=auth_context["headers"],json=payload)
+    assert response.status_code==422
