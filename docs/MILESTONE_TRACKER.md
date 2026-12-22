@@ -22,7 +22,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
 | Frontend reviewer/admin workspace | [x] | Initial Next.js MVP and admin member workspace; browser E2E and production session design remain |
-| Production database migrations and RLS | [~] | Alembic baseline and PostgreSQL RLS revision committed; PostgreSQL CI pending verification |
+| Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
 
@@ -102,7 +102,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Ticket storage key includes tenant ID.
 - Validation: GitHub Actions run 51020528953 passed.
 - [ ] Durable ticket storage.
-- [~] PostgreSQL RLS foundation added in M9D; dedicated PostgreSQL CI pending and additional per-table adversarial coverage remains.
+- [x] PostgreSQL RLS foundation added in M9D; PostgreSQL integration workflow passed. Additional per-table adversarial coverage remains.
 
 ### M8C1 - Tenant user management v0.8.2
 - [x] Admin-only member listing.
@@ -147,7 +147,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
 - [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).\n- [ ] Add distributed gateway rate limiting, password reset, MFA decision and all-session revocation controls.
-- [x] Add Alembic baseline and PostgreSQL RLS migration (M9D implementation committed; CI verification pending).\n- [ ] Add backup/restore and retention policy.
+- [x] Add Alembic baseline and PostgreSQL RLS migration; PostgreSQL integration passed in run 51076289651.\n- [ ] Add backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
 - [ ] Run dependency/security scans and a documented threat-model review.
 
@@ -207,8 +207,9 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Keep SQLite behavior unchanged; the tenant context helper is a no-op on SQLite.
 - [x] Add unit tests for dialect-aware context behavior.
 - [x] Add a dedicated PostgreSQL 16 GitHub Actions service workflow that applies migrations and runs a live RLS integration test with a non-superuser, non-owner, NOBYPASSRLS runtime role.
-- [ ] Verify the PostgreSQL workflow passes on the latest commit before marking this milestone complete.
+- [x] PostgreSQL 16 workflow passed in GitHub Actions run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651); the same workflow also passed in run [51076275350](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076275350).
 - [ ] Test all five protected tables with cross-tenant read/write attempts and verify deployed runtime role grants.
 - [ ] Add tenant-aware RLS for future durable ticket storage when tickets move out of process memory.
 
 **Important operational requirement:** PostgreSQL app connections must use a role that is not a superuser, does not have BYPASSRLS, and is not the table owner. Use separate migration and runtime credentials. Identity/invitation tables are not RLS-protected because unauthenticated bootstrap/login/invitation acceptance need access before a tenant context exists; application-level controls remain mandatory there.
+\n\n### M9D validation result\n- [x] PostgreSQL 16 service started successfully, Alembic upgrade completed, and RLS integration passed in run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- [x] Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- [ ] Production database role/grants review and deployment validation remain outstanding.\n
