@@ -213,3 +213,25 @@ Bootstrap request:
 Login with the same email/password at `/api/v1/auth/login`, then send `Authorization: Bearer <access_token>` to `/api/v1/auth/me`. Tokens expire after one hour. Passwords use salted PBKDF2-HMAC-SHA256 hashes; tokens use HS256. Outside development, the app refuses to sign tokens without an `AUTH_SECRET_KEY` of at least 32 characters.
 
 **Security boundary:** Milestone 8A establishes account identity but does not yet migrate existing knowledge and ticket APIs to authenticated tenant context. Those legacy routes still accept caller-supplied tenant IDs and must remain local/development-only. Do not put customer data into this build or expose it publicly. Next: enforce authenticated tenant scope on data routes, add member invitations, then persist review records and append-only review events. No approval or send endpoint exists yet.
+
+## Authenticated tenant isolation (Milestone 8B)
+
+The knowledge data endpoints now require a bearer token:
+- `POST /api/v1/knowledge/sources` (multipart file upload; no tenant_id form field)
+- `GET /api/v1/knowledge/sources`
+- `GET /api/v1/knowledge/sources/{source_id}`
+- `DELETE /api/v1/knowledge/sources/{source_id}`
+- `POST /api/v1/knowledge/index`
+- `POST /api/v1/knowledge/search`
+- `POST /api/v1/knowledge/draft`
+
+The API derives the tenant from the authenticated database-backed user account. Supplying a different tenant_id query/form parameter does not switch the scope. The stateless `POST /api/v1/knowledge/preview` endpoint remains public because it only parses the uploaded file and does not persist or read tenant data.
+
+Ticket validation, creation and retrieval also require bearer authentication. The local ticket store is partitioned by authenticated tenant and ticket ID.
+
+Example:
+```bash
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://127.0.0.1:8000/api/v1/knowledge/sources
+```
+
+**Current security boundary:** tenant checks are enforced in the application layer. PostgreSQL row-level security policies and Alembic migrations are not implemented. Ticket storage remains in-memory and is not durable. Member invitations/role management and the persistent reviewer workflow are still pending. Do not treat this as a completed production security audit.
