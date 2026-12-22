@@ -6,7 +6,6 @@ The script uses the same local embedding model as the API. Metrics are a
 synthetic smoke benchmark, not a claim about real support traffic.
 """
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -20,19 +19,15 @@ def main():
     dataset_path = ROOT / "data" / "retrieval_eval.json"
     cases = json.loads(dataset_path.read_text(encoding="utf-8"))
     model = get_embedding_model()
-    corpus = []
-    for case in cases:
-        for item in case["corpus"]:
-            corpus.append(item)
-    corpus_texts = [item["text"] for item in corpus]
-    corpus_vectors = [_as_vector(vector) for vector in model.embed(corpus_texts)]
 
     recalls, reciprocal_ranks, precisions = [], [], []
     k = 3
     for case in cases:
+        corpus = case["corpus"]
+        vectors = [_as_vector(vector) for vector in model.embed([item["text"] for item in corpus])]
         query_vector = _as_vector(next(iter(model.query_embed(case["query"]))))
         ranked = sorted(
-            zip(corpus, corpus_vectors),
+            zip(corpus, vectors),
             key=lambda pair: _cosine_similarity(query_vector, pair[1]),
             reverse=True,
         )[:k]
