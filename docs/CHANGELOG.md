@@ -94,3 +94,17 @@ Known limitations:
 - Invitation redemption concurrency and rate limiting are not load-tested.
 - No Alembic migrations, PostgreSQL RLS, MFA, password reset, token revocation or production security audit.
 - Customer-facing message sending remains unavailable.
+
+
+## 0.9.0 - Persistent drafts and human review (Milestone 8C2)
+- Persist generated drafts, original/current answer text, citations and retrieved evidence snapshots.
+- Added tenant-scoped reviewer/admin list and detail endpoints.
+- Added edit, approve and reject transitions for pending drafts.
+- Approval is blocked for insufficient evidence and escalation-required drafts.
+- Store the SHA-256 hash of the exact approved final response.
+- Record create/edit/approve/reject events with actor IDs, timestamps, content snapshots and hashes.
+- Lock approved/rejected drafts against later changes.
+- Added automated workflow tests; current CI run is pending.
+- Sending remains disabled, including after approval.
+
+Known limitations: audit rows are not tamper-proof against privileged database access; no send gate, messaging adapter, migrations, PostgreSQL RLS or reviewer frontend.
