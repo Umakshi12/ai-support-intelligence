@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 class Settings(BaseModel):
     app_name: str = "AI Support Intelligence"
-    version: str = "0.1.0"
+    version: str = "0.7.0"
     environment: str = "development"
 
 
