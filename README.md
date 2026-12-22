@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: v0.4.0 retrieval foundation.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local embedding generation through FastEmbed, tenant-filtered top-K cosine retrieval, and a synthetic retrieval evaluation fixture. Not yet implemented: authentication, pgvector, hybrid search, reranking, LLM answer generation, reviewer UI or deployment.
+> **Current status: v0.5.0 retrieval quality baseline.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local embedding generation through FastEmbed, BM25 lexical retrieval, semantic retrieval, reciprocal-rank-fusion hybrid retrieval, tenant-filtered top-K results, and a 12-query synthetic comparison benchmark. Not yet implemented: authentication, pgvector, learned reranking, LLM answer generation, reviewer UI or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -47,7 +47,7 @@ cd backend
 pytest -q
 ```
 
-The retrieval tests use a deterministic fake embedding model, so CI does not download model weights or depend on external model hosting.
+Retrieval tests use a deterministic fake embedding model, so CI does not download model weights or depend on external model hosting.
 
 ## Generate the ticket benchmark
 From the repository root:
@@ -64,7 +64,7 @@ The generator creates 1,000 fictional tickets and 700/150/150 train/validation/t
 - `GET /api/v1/knowledge/sources/{source_id}?tenant_id=...`: fetch a source and its chunks
 - `DELETE /api/v1/knowledge/sources/{source_id}?tenant_id=...`: soft-delete a source
 - `POST /api/v1/knowledge/index?tenant_id=...`: create missing embeddings for active tenant chunks
-- `POST /api/v1/knowledge/search?tenant_id=...`: semantic top-K search
+- `POST /api/v1/knowledge/search?tenant_id=...`: search using semantic, lexical or hybrid ranking
 
 ### Index and search example
 
@@ -76,24 +76,29 @@ curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/index?tenant_id=demo"
 
 The first indexing request loads the default local model, `BAAI/bge-small-en-v1.5`, through FastEmbed. It may download model files and therefore needs initial network access; subsequent runs use the local model cache. Set `EMBEDDING_MODEL` to a FastEmbed-supported text embedding model name to change it. Use a consistent model name for indexing and search.
 
-Search with JSON:
+Search with hybrid ranking (default):
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/search?tenant_id=demo" \\
   -H "Content-Type: application/json" \\
-  -d '{"query":"How long does a billing refund take?","top_k":5}'
+  -d '{"query":"How long does a billing refund take?","top_k":5,"strategy":"hybrid"}'
 ```
 
-The response includes the query, model name, similarity score, chunk text, source name and source ID. `top_k` is limited to 1–20. Only active sources and embeddings belonging to the supplied tenant partition are eligible.
+Choose a strategy:
+- `semantic`: cosine similarity between query and stored local embeddings. Requires indexing first.
+- `lexical`: dependency-free BM25 ranking over active tenant chunks. Does not require embedding generation.
+- `hybrid`: reciprocal-rank fusion (RRF) combines BM25 and semantic rankings. Requires embeddings to exist; lexical candidates are still considered.
 
-### Retrieval evaluation
+The response includes chunk/source metadata and ranking scores. `top_k` is limited to 1–20. Only active sources belonging to the supplied tenant partition are eligible.
+
+### Compare retrieval strategies
 
 ```bash
 # From repository root, after installing backend requirements
 python scripts/evaluate_retrieval.py
 ```
 
-The evaluator reports Precision@3, Recall@3 and MRR@3 over four hand-labelled synthetic questions and their small synthetic corpora. The first run downloads the embedding model. This is a plumbing/smoke benchmark, not representative production quality evidence. Review and expand the labels before using metrics in a portfolio or CV.
+The evaluator compares semantic, BM25 lexical and hybrid RRF ranking using Precision@3, Recall@3 and MRR@3 over 12 hand-labelled synthetic support questions, each with six candidate documents. The first run downloads the embedding model. The fixture is a controlled smoke benchmark, not representative production evidence; labels are hand-authored and need independent review plus harder negatives before drawing quality conclusions.
 
 ## Source lifecycle
 - Re-uploading identical content for the same tenant is idempotent and returns the existing source.
@@ -106,14 +111,14 @@ The evaluator reports Precision@3, Recall@3 and MRR@3 over four hand-labelled sy
 Authentication and authorization are not implemented yet. The current `tenant_id` form/query parameter is caller-supplied and is only a development partitioning mechanism. It is not proof of identity and must not be exposed to untrusted users or used for real customer data. A later auth milestone must derive tenant identity from a verified principal, not trust request parameters.
 
 ## Safety and limitations
-The current API does not call an LLM or send messages to customers. The approval flag is represented in the ticket model; a full approve/edit/reject workflow and server-side send gate are future work. Scanned/image-only PDFs may return no text; OCR is not included. Embeddings are stored as JSON vectors in the relational database and compared in application memory; pgvector indexing, approximate nearest-neighbour search, hybrid retrieval, reranking and background indexing are not included. Schema migrations, backups, retention controls, authentication, production hardening and deployment are also not included. No production performance or retrieval-quality claims are made.
+The current API does not call an LLM or send messages to customers. The approval flag is represented in the ticket model; a full approve/edit/reject workflow and server-side send gate are future work. Scanned/image-only PDFs may return no text; OCR is not included. Embeddings are stored as JSON vectors and compared in application memory; pgvector indexing, approximate nearest-neighbour search, hybrid database-level query planning, learned reranking and background indexing are not included. BM25 is a small-corpus implementation and has not been performance-tested. Schema migrations, backups, retention controls, authentication, production hardening and deployment are also not included. No production performance or retrieval-quality claims are made.
 
 ## Milestones
 1. Foundation: API, schemas, synthetic dataset generator, tests and docs.
 2. Knowledge ingestion: parsing, validation, metadata and deterministic chunking.
 3. Knowledge persistence: SQLAlchemy source/chunk tables, tenant partition key, versions, idempotency and soft-delete lifecycle.
 4. Retrieval foundation: local embeddings, persisted vectors, tenant-filtered top-K cosine search, synthetic evaluation fixture.
-5. Retrieval quality: pgvector, hybrid search, reranking and larger reviewed evaluation set.
+5. Retrieval quality baseline: BM25 lexical search, semantic search, RRF hybrid search, expanded synthetic comparison fixture.
 6. Draft generation: grounded answers, citations, refusal and abstention.
 7. Human review: approve/edit/reject, immutable audit events and send gate.
 8. Evaluation and production hardening: measured quality, migrations, auth/RBAC, observability and deployment.
