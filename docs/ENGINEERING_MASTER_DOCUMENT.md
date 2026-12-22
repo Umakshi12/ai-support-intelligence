@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: Milestone 8C1 implemented; latest full test run pending
+## Current implementation status: Milestone 8C2 implemented in code; CI verification pending
 ### Implemented
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
@@ -205,3 +205,35 @@ Important delivery/security details:
 - This implementation has not been tested for concurrent token redemption, rate limiting, or production abuse. No Alembic migration framework exists; create_all only creates missing tables and does not migrate existing schemas.
 - User role claims are checked against the current database account on every authenticated request, so role changes invalidate existing tokens on their next use.
 - Persistent answer drafts, evidence snapshots, reviewer actions, append-only audit events and the server-side send gate are not yet implemented. No customer message can be sent by this application.
+
+
+## Milestone 8C2 - Persistent drafts and human review (v0.9.0)
+
+Implemented in code:
+- Added persistent answer draft records with tenant ID, creator ID, query, original answer, current answer, evidence status, citations, retrieved evidence snapshot, retrieval strategy, provider/model, escalation state, review state and timestamps.
+- Draft generation now persists the draft and an initial `created` review event in the same database session.
+- Added reviewer/admin-only endpoints to list and inspect drafts, edit pending drafts, approve, reject and inspect review events.
+- Editing records before/after content hashes and a content snapshot.
+- Approval is blocked for insufficient-evidence or escalation drafts and stores SHA-256 of the exact final answer text.
+- Rejected/approved drafts cannot be edited or decided again.
+- Review events store actor ID, status transition, content snapshot, hashes, metadata and timestamp.
+- Application version is 0.9.0.
+
+Routes:
+- POST /api/v1/knowledge/draft now persists a draft and returns draft_id.
+- GET /api/v1/reviews/drafts
+- GET /api/v1/reviews/drafts/{draft_id}
+- PATCH /api/v1/reviews/drafts/{draft_id}
+- POST /api/v1/reviews/drafts/{draft_id}/approve
+- POST /api/v1/reviews/drafts/{draft_id}/reject
+- GET /api/v1/reviews/drafts/{draft_id}/events
+
+Validation:
+- Added tests for persistence/evidence snapshots, edit then approve, exact content hash, reject/second-decision block, insufficient-evidence approval denial, tenant isolation and agent denial.
+- The current GitHub Actions run must pass before this milestone is marked CI-verified.
+
+Limitations:
+- `send_allowed` remains false even for approved drafts. A centralized backend send-authorization gate is the next milestone; no customer messaging integration exists.
+- Audit event rows are append-only through the current application API, but not cryptographically tamper-evident against direct database modification or a privileged database administrator.
+- No Alembic migrations; `create_all` creates missing tables but does not evolve existing schemas. Use a fresh local DB for testing or add a migration before deploying to an existing database.
+- No PostgreSQL RLS, rate limiting, MFA, token revocation, reviewer frontend or production deployment.
