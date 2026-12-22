@@ -40,13 +40,11 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 
 ### Not implemented
 - Alembic migrations, backups, retention policy or production database hardening.
-- Alembic migrations, backups, retention policy or production database hardening.
 - OCR for scanned/image-only PDFs.
 - pgvector, approximate nearest-neighbour indexing or database-side vector search.
 - Learned reranking and an independently adjudicated relevance dataset.
 - Independent semantic verification that every generated claim is entailed by its cited chunk; citation allow-listing alone does not prove faithfulness.
 - Persistent draft/review records, approve/edit/reject workflow, immutable review audit events or server-enforced send workflow.
-
 - PostgreSQL tenant row-level security, frontend, deployment or production observability.
 
 ## Real-model retrieval benchmark (2026-12-22)
