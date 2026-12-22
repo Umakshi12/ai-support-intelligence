@@ -21,8 +21,8 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer workspace | [ ] | Planned |
-| Production database migrations and RLS | [ ] | Alembic and PostgreSQL RLS not implemented |
+| Frontend reviewer/admin workspace | [x] | Initial Next.js MVP and admin member workspace; browser E2E and production session design remain |
+| Production database migrations and RLS | [~] | Alembic baseline and PostgreSQL RLS revision committed; PostgreSQL CI pending verification |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
 
@@ -49,7 +49,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] SQLite default and PostgreSQL connection support.
 - [x] Duplicate detection, source versioning, soft delete/reactivation.
 - [x] Tenant-scoped repository operations.
-- [ ] Alembic migrations; current create_all does not alter existing tables.
+- [x] Alembic initial schema baseline and versioned PostgreSQL RLS revision added; baseline uses metadata.create_all and does not repair arbitrary schema drift.
 
 ### M4 - Retrieval foundation v0.4.0
 - [x] Local FastEmbed model integration.
@@ -102,7 +102,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Ticket storage key includes tenant ID.
 - Validation: GitHub Actions run 51020528953 passed.
 - [ ] Durable ticket storage.
-- [ ] PostgreSQL RLS as defense in depth.
+- [~] PostgreSQL RLS foundation added in M9D; dedicated PostgreSQL CI pending and additional per-table adversarial coverage remains.
 
 ### M8C1 - Tenant user management v0.8.2
 - [x] Admin-only member listing.
@@ -147,7 +147,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
 - [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).\n- [ ] Add distributed gateway rate limiting, password reset, MFA decision and all-session revocation controls.
-- [ ] Add Alembic migrations, PostgreSQL RLS, backup/restore and retention policy.
+- [x] Add Alembic baseline and PostgreSQL RLS migration (M9D implementation committed; CI verification pending).\n- [ ] Add backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
 - [ ] Run dependency/security scans and a documented threat-model review.
 
