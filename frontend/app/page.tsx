@@ -111,7 +111,13 @@ export default function Home() {
     });
   }, [establishSession]);
 
-  const loadMembers = useCallback(async (activeToken: string) => {\n    const rows = await request<Member[]>("/api/v1/users", activeToken);\n    setMembers(rows);\n    return rows;\n  }, []);\n\n  const filteredDrafts = useMemo(
+  const loadMembers = useCallback(async (activeToken: string) => {
+    const rows = await request<Member[]>("/api/v1/users", activeToken);
+    setMembers(rows);
+    return rows;
+  }, []);
+
+  const filteredDrafts = useMemo(
     () => drafts.filter((item) => filter === "all" || item.review_status === filter),
     [drafts, filter],
   );
