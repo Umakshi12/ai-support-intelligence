@@ -191,5 +191,17 @@ For a milestone, verify the Actions run is for the commit containing that milest
 
 ## Current limitations
 
-This project is not production-ready. It has no actual customer messaging integration: the M8C3 endpoint is an authorization check only and cannot send messages. It has no Alembic migrations, PostgreSQL RLS, MFA, rate limiting, token revocation/session management or production deployment. Audit records are append-only through current API behavior, but are not tamper-proof against database administrators. Use synthetic data only.
+This project is not production-ready. It has no actual customer messaging integration: the M8C3 endpoint is an authorization check only and cannot send messages. It has no Alembic migrations, PostgreSQL RLS, MFA, distributed rate limiting or production deployment. Process-local rate limiting and individual token revocation are implemented but awaiting final CI verification. Audit records are append-only through current API behavior, but are not tamper-proof against database administrators. Use synthetic data only.
 \n\n## M9B: sensitive endpoint rate limiting\n\nThe API applies process-local sliding-window limits to these POST routes:\n- `POST /api/v1/auth/login`: 10 requests per 60 seconds per direct peer IP.\n- `POST /api/v1/auth/bootstrap`: 5 requests per 60 seconds per direct peer IP.\n- `POST /api/v1/users/invitations/accept`: 10 requests per 60 seconds per direct peer IP.\n- `POST /api/v1/users/invitations`: 10 requests per 60 seconds per direct peer IP.\n\nWhen a limit is exceeded, the API returns HTTP `429` with a `Retry-After` header. The middleware intentionally does not trust `X-Forwarded-For`; configure trusted proxy and gateway limits at deployment. This in-memory limiter is per worker, resets on restart, and is not sufficient as the only control for a multi-worker or multi-replica production deployment.\n\nRun the tests:\n```bash\ncd backend\npytest -q tests/test_rate_limit.py tests/test_auth.py tests/test_users.py\n```\n
+
+## M9C: verify individual session revocation
+
+1. Log in twice with the same account and keep both returned access tokens.
+2. Call POST /api/v1/auth/logout with the first token in the Authorization header.
+3. Call GET /api/v1/auth/me with the first token. Expected: HTTP 401.
+4. Call GET /api/v1/auth/me with the second token. Expected: HTTP 200.
+5. Confirm the logout response is {"status":"logged_out"}.
+
+Automated coverage is in backend/tests/test_auth.py under test_logout_revokes_only_the_presented_access_token. Run cd backend && pytest -q tests/test_auth.py.
+
+Revocation is stored in the database and applies across processes that share that database. The current schema is created with SQLAlchemy create_all; add an Alembic migration before upgrading an existing deployment. Revocation records are not yet automatically purged after expiry.
