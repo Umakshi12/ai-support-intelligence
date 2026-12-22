@@ -66,12 +66,29 @@ Limitations:
 - No latency, throughput, cost, answer faithfulness or representative-corpus measurements.
 - No production quality claims.
 
-## Next milestone: Milestone 7 - grounded answer drafting
-1. Review and expand relevance judgments; improve per-query score diagnostics before selecting a retrieval default.
-2. Add a local/open-source-first generation adapter behind a provider interface.
-3. Define a structured draft response with answer text, exact source/chunk citations, evidence status, escalation reason and review status.
-4. Implement deterministic abstention behavior for insufficient evidence and test unsupported-claim cases.
-5. Keep sending disabled until a separate server-enforced human approval and audit workflow is implemented.
+## Milestone 7: grounded answer drafting (implementation added; CI validation pending)
+Deliverables committed:
+- Provider protocol with a local Ollama implementation; default model `llama3.2:3b`.
+- `POST /api/v1/knowledge/draft` combines tenant-filtered retrieval with structured draft generation.
+- Draft schema carries answer, evidence status, exact source/chunk IDs, chunk index, character offsets, escalation reason, pending-review status and `send_allowed=false`.
+- Backend rejects malformed or fabricated citation IDs and replaces the model answer with a deterministic escalation response.
+- Empty retrieval returns deterministic abstention without invoking the generation provider.
+- Added tests for a supported answer, fabricated citation rejection and no-evidence abstention.
+
+Validation status: tests are committed but the GitHub Actions run for the latest code has not yet been checked. No live Ollama generation benchmark has been run. Do not describe this milestone as CI-verified until the workflow completes.
+
+Known limitations:
+- Citation membership confirms only that a chunk was retrieved, not that its content entails every answer claim.
+- The model's supported/insufficient classification is not calibrated. Semantic near-miss abstention needs a dedicated evaluation set and stronger gate.
+- No persistent draft record, review UI, reviewer identity, immutable audit events or send integration exists.
+- Tenant identity is still a caller-supplied development partition key.
+
+## Next milestone: Milestone 8 - human review and approval
+1. Persist generated drafts and their retrieved evidence snapshots.
+2. Build approve, edit and reject actions with reviewer identity and timestamps.
+3. Add immutable audit events that preserve the original model draft and final approved text.
+4. Add a backend send gate that accepts only the exact approved response and tenant.
+5. Keep actual customer messaging disabled until authentication, authorization and audit integrity are in place.
 
 ## Engineering log template
 For every milestone, record date, commit, problem, hypothesis, implementation, test command/result, baseline, experiment, measured result, trade-offs, known limitations and next action.
