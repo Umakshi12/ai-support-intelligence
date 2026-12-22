@@ -66,7 +66,7 @@ Limitations:
 - No latency, throughput, cost, answer faithfulness or representative-corpus measurements.
 - No production quality claims.
 
-## Milestone 7: grounded answer drafting (implementation added; CI validation pending)
+## Milestone 7: grounded answer drafting (implemented; automated tests passed)
 Deliverables committed:
 - Provider protocol with a local Ollama implementation; default model `llama3.2:3b`.
 - `POST /api/v1/knowledge/draft` combines tenant-filtered retrieval with structured draft generation.
