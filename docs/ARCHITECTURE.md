@@ -85,3 +85,12 @@ Ticket intake -> validation -> classification -> retrieval -> grounded draft -> 
 7. Local Ollama is the default generation provider to avoid a hosted per-token API dependency; actual model availability and quality require local setup and evaluation.
 8. Citation IDs are validated against retrieved candidates, but semantic faithfulness verification remains future work.
 9. Keep tenant identity out of caller trust until authentication and authorization are implemented.
+
+
+## Identity and authorization foundation (Milestone 8A)
+
+The identity module stores a user ID, tenant ID, unique email, salted password hash, role and active flag. The bootstrap endpoint requires an environment-provided provisioning secret and allows one initial account per tenant. Login issues a one-hour HS256 bearer token. Authenticated dependencies verify the signature/expiry and reload the account from SQL storage, rejecting inactive accounts or stale tenant/role claims.
+
+Roles introduced: admin, reviewer, agent. A reviewer dependency is available for review endpoints to be added in the next stage.
+
+**Current limitation:** existing knowledge and ticket routes still use the legacy caller-supplied tenant_id pattern and are not yet protected by this identity layer. Therefore authentication does not yet make the application safe for external or customer-data use. The next implementation stage must derive tenant scope from the verified principal on every data route and add cross-tenant denial tests before review records are introduced.
