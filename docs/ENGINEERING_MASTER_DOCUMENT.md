@@ -45,7 +45,7 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - Learned reranking and an independently adjudicated relevance dataset.
 - Independent semantic verification that every generated claim is entailed by its cited chunk; citation allow-listing alone does not prove faithfulness.
 - Persistent draft/review records, approve/edit/reject workflow, immutable review audit events or server-enforced send workflow.
-- PostgreSQL tenant row-level security, frontend, deployment or production observability.
+- Frontend browser E2E validation, deployment or production observability.
 
 ## Real-model retrieval benchmark (2026-12-22)
 - GitHub Actions run: [51015014022](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51015014022), completed successfully.
@@ -273,11 +273,11 @@ GitHub Actions run [51065153123](https://github.com/Umakshi12/ai-support-intelli
 
 Frontend stack: Next.js App Router, React, TypeScript and CSS. The initial reviewer UI implements sign-in, current-user validation, tenant-scoped inbox listing, draft detail, evidence snapshot, editable pending response, approve/reject actions and audit event history. It uses the existing FastAPI contracts rather than introducing a parallel data model.
 
-Authentication: the MVP stores the bearer token in browser sessionStorage and attaches it to API requests. Sign-out calls the backend revocation endpoint. This is acceptable only as an initial development MVP; sessionStorage is accessible to same-origin JavaScript and is not the preferred production token boundary. A production implementation should use a backend-for-frontend or equivalent secure httpOnly cookie session design, with CSRF protections where applicable.
+Authentication: the initial MVP used sessionStorage; M10C replaces it with a same-origin Next.js BFF. The server stores the backend bearer token in an httpOnly, SameSite=Lax cookie and attaches it to backend requests. Browser JavaScript no longer reads or sends the bearer token. Mutating BFF routes require a matching Origin header. Production still requires HTTPS/Secure cookies, CSP, reverse-proxy origin validation and browser E2E tests.
 
 CORS: FastAPI reads CORS_ALLOWED_ORIGINS as a comma-separated exact-origin allowlist. The default is http://localhost:3000. Credentials are disabled; Authorization and Content-Type headers are allowed. The frontend build is checked by .github/workflows/frontend-build.yml.
 
-Current gaps: admin member management UI, component tests, accessibility review, deployment and production session design. The UI does not call a messaging provider and approval does not send a customer message. CI status must be checked before describing the frontend as build-verified.
+Current gaps: browser E2E tests, component tests, accessibility review, CSP review and deployment. The UI does not call a messaging provider and approval does not send a customer message. CI status must be checked before describing the frontend as build-verified.
 
 
 ### M10 initial CI verification
@@ -285,7 +285,7 @@ The Next.js frontend build passed in GitHub Actions run [51065945807](https://gi
 
 
 ## Frontend administrator team management
-The admin-only Team members view consumes the existing tenant user management API. It supports member listing, invitation creation, role changes and activation/deactivation. The invitation token is displayed once in the current browser state with expiry information; the product has no email delivery integration and reports `not_sent`. The UI does not bypass backend RBAC or tenant scoping. Last-active-admin retention and self-deactivation prevention are enforced server-side. This interface uses the same current session token stored in browser `sessionStorage`, which remains a production security limitation; move authentication to a same-origin BFF with httpOnly, Secure, SameSite cookies before deployment. Browser-level end-to-end validation is outstanding.
+The admin-only Team members view consumes the existing tenant user management API. It supports member listing, invitation creation, role changes and activation/deactivation. The invitation token is displayed once in the current browser state with expiry information; the product has no email delivery integration and reports `not_sent`. The UI does not bypass backend RBAC or tenant scoping. Last-active-admin retention and self-deactivation prevention are enforced server-side. The initial sessionStorage design has been superseded by M10C's same-origin BFF/httpOnly cookie session. Browser-level end-to-end validation and production cookie/CSP review remain outstanding.
 
 
 ## Database schema lifecycle and Alembic
@@ -324,3 +324,15 @@ alembic history
 - SQLite does not provide equivalent database RLS; it retains app-level tenant filters.
 - Ticket store remains in-memory.
 \n\n### M9D validation outcome\n- PostgreSQL 16 migration and RLS integration passed in GitHub Actions run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- This does not validate production DB role grants or a deployed environment.\n
+
+## M10C - same-origin BFF and httpOnly session
+
+The browser-facing Next.js app no longer stores the backend access token in sessionStorage or localStorage. The new server routes are:
+- `POST /api/session/login`: forwards credentials to FastAPI, then stores the returned bearer token in an httpOnly, SameSite=Lax cookie. The token is not included in the browser response.
+- `GET /api/session/me`: validates the cookie-backed token against FastAPI and clears the cookie on 401.
+- `POST /api/session/logout`: asks FastAPI to revoke the token and expires the cookie.
+- `/api/backend/[...path]`: same-origin proxy for the existing backend API; reads the httpOnly cookie and adds the Authorization header server-side.
+
+Mutating session/proxy requests require an Origin header matching the Next.js request origin. Backend URL configuration is now server-only via `BACKEND_API_URL`; do not expose it through a NEXT_PUBLIC variable. The frontend page uses a non-secret in-memory marker only to track whether the UI has an established session; it is not an authentication credential.
+
+Limitations: httpOnly cookies reduce token theft through ordinary JavaScript access but do not prevent XSS actions, malicious dependencies or compromised browser sessions. Production still requires HTTPS, Secure cookies, a reviewed CSP, deployment-aware origin handling, CSRF testing and browser E2E coverage. FastAPI CORS remains configured but browser calls now go through same-origin Next.js routes.
