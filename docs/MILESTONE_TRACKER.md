@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51076289651; backend tests passed in run 51076289694. M10 BFF/httpOnly-cookie session implementation is committed; frontend build validation is pending. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51076289651; backend tests passed in run 51076289694. M10 BFF/httpOnly-cookie session implementation is committed and frontend build passed in run 51076969911. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -21,7 +21,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer/admin workspace | [~] | Initial Next.js MVP, admin member workspace and BFF/httpOnly cookie session committed; current build and browser E2E validation pending |
+| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; browser E2E remains open |
 | Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
@@ -220,6 +220,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Add same-origin backend proxy routes that attach Authorization server-side; browser JavaScript no longer receives or stores the bearer token.
 - [x] Require a matching Origin header for mutating BFF requests.
 - [x] Replace public backend URL configuration with server-only `BACKEND_API_URL`.
-- [ ] Verify the Next.js build on the latest commit.
+- [x] Next.js build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911).
 - [ ] Add browser end-to-end tests for login, refresh, expired session, logout, reviewer actions and admin member management.
 - [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
+\n\n### M10C build validation result\n- [x] Next.js build completed successfully in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911), including dependency installation and production build.\n- [ ] Browser E2E and security behavior tests remain outstanding.\n
