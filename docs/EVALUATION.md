@@ -94,3 +94,21 @@ Remaining security verification:
 - add property-based tests for tenant query isolation and source/chunk/embedding joins;
 - test concurrent tenant provisioning and uniqueness conflicts;
 - run PostgreSQL integration tests with row-level security policies before production use.
+
+
+## Tenant user management tests (Milestone 8C1)
+
+New automated coverage:
+- Admin creates an invitation for a tenant member and the invited user can accept it with a new password.
+- A used invitation token is rejected on a second acceptance attempt.
+- Tenant admins can list members and change a member role.
+- Non-admin reviewer/agent accounts cannot access member administration.
+- An agent cannot create invitations.
+- The last active tenant administrator cannot be demoted or deactivated, and an administrator cannot deactivate their own account.
+
+Not yet evaluated:
+- Concurrent invitation redemption and duplicate account races.
+- Invitation expiry behavior under database-specific timestamp semantics.
+- Invitation abuse/rate limiting and email-delivery security.
+- Concurrent last-admin role/deactivation changes.
+- PostgreSQL integration and migration behavior on existing databases.
