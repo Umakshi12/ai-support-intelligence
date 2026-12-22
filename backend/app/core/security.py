@@ -60,3 +60,9 @@ def get_current_user(credentials: HTTPAuthorizationCredentials | None = Depends(
 def require_reviewer(user: UserAccount = Depends(get_current_user)) -> UserAccount:
     if user.role not in {"admin","reviewer"}: raise HTTPException(status_code=403, detail="Reviewer permission required.")
     return user
+
+
+def require_admin(user: UserAccount = Depends(get_current_user)) -> UserAccount:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Tenant administrator permission required.")
+    return user
