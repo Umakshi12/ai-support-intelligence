@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 7 implementation added (grounded answer drafting).** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated validation for this milestone is pending the latest GitHub Actions run. Not implemented: authentication, pgvector, learned reranking, a reviewer UI, persistent review/audit records, a server-side send workflow or deployment.
+> **Current status: Milestone 7 implementation added (grounded answer drafting).** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Not implemented: authentication, pgvector, learned reranking, a reviewer UI, persistent review/audit records, a server-side send workflow or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
