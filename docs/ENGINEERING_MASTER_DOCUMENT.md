@@ -278,3 +278,7 @@ Authentication: the MVP stores the bearer token in browser sessionStorage and at
 CORS: FastAPI reads CORS_ALLOWED_ORIGINS as a comma-separated exact-origin allowlist. The default is http://localhost:3000. Credentials are disabled; Authorization and Content-Type headers are allowed. The frontend build is checked by .github/workflows/frontend-build.yml.
 
 Current gaps: admin member management UI, component tests, accessibility review, deployment and production session design. The UI does not call a messaging provider and approval does not send a customer message. CI status must be checked before describing the frontend as build-verified.
+
+
+### M10 initial CI verification
+The Next.js frontend build passed in GitHub Actions run [51065945807](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945807). Backend tests including the frontend CORS preflight passed 55 tests in run [51065945832](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945832). This verifies compilation/build and API regression tests, not end-to-end browser behavior against a deployed service. Admin screens, component tests, accessibility review, production session design and deployment remain outstanding.
