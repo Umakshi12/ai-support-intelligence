@@ -1,0 +1,210 @@
+from app.services import answer_generation, retrieval
+
+
+class ReviewFakeEmbeddingModel:
+    def embed(self, texts):
+        for _ in texts:
+            yield [1.0, 0.0]
+
+    def query_embed(self, query):
+        yield [1.0, 0.0]
+
+
+class ReviewSupportedProvider:
+    provider_name = "review-test-provider"
+    model_name = "review-test-model"
+
+    def generate(self, query, evidence):
+        return {
+            "answer": "Refunds are processed within five business days.",
+            "evidence_status": "supported",
+            "citations": [evidence[0]["chunk_id"]],
+            "escalation_reason": None,
+        }
+
+
+class ReviewInsufficientProvider:
+    provider_name = "review-test-provider"
+    model_name = "review-test-model"
+
+    def generate(self, query, evidence):
+        return {
+            "answer": "I cannot verify this.",
+            "evidence_status": "insufficient",
+            "citations": [],
+            "escalation_reason": "No supporting policy was found.",
+        }
+
+
+def setup_supported_draft(auth_context, monkeypatch):
+    client = auth_context["client"]
+    monkeypatch.setattr(retrieval, "get_embedding_model", lambda: ReviewFakeEmbeddingModel())
+    monkeypatch.setattr(retrieval, "configured_model_name", lambda: "review-test-embedding")
+    monkeypatch.setattr(answer_generation, "get_generation_provider", lambda: ReviewSupportedProvider())
+    upload = client.post(
+        "/api/v1/knowledge/sources",
+        headers=auth_context["headers"],
+        files={"file": ("refund-policy.txt", b"Refunds are processed within five business days.", "text/plain")},
+    )
+    assert upload.status_code == 201, upload.text
+    indexed = client.post("/api/v1/knowledge/index", headers=auth_context["headers"])
+    assert indexed.status_code == 200, indexed.text
+    draft = client.post(
+        "/api/v1/knowledge/draft",
+        headers=auth_context["headers"],
+        json={"query": "How long do refunds take?", "strategy": "semantic"},
+    )
+    assert draft.status_code == 200, draft.text
+    return draft.json()
+
+
+def test_draft_persists_evidence_and_review_audit_events(auth_context, monkeypatch):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    draft = setup_supported_draft(auth_context, monkeypatch)
+    assert draft["draft_id"]
+    assert draft["review_status"] == "pending_review"
+    assert draft["send_allowed"] is False
+    assert draft["evidence_snapshot"]
+    draft_id = draft["draft_id"]
+
+    detail = client.get(f"/api/v1/reviews/drafts/{draft_id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["original_answer"] == draft["answer"]
+    assert detail.json()["evidence_snapshot"][0]["text"]
+
+    events = client.get(f"/api/v1/reviews/drafts/{draft_id}/events", headers=headers)
+    assert events.status_code == 200
+    assert [item["event_type"] for item in events.json()["items"]] == ["created"]
+
+
+def test_reviewer_can_edit_then_approve_exact_final_text(auth_context, monkeypatch):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    draft = setup_supported_draft(auth_context, monkeypatch)
+    draft_id = draft["draft_id"]
+    final_text = "Your refund is processed within five business days."
+    edited = client.patch(
+        f"/api/v1/reviews/drafts/{draft_id}",
+        headers=headers,
+        json={"answer": final_text},
+    )
+    assert edited.status_code == 200, edited.text
+    approved = client.post(
+        f"/api/v1/reviews/drafts/{draft_id}/approve",
+        headers=headers,
+        json={"reason": "Verified against the current refund policy."},
+    )
+    assert approved.status_code == 200, approved.text
+    body = approved.json()
+    assert body["review_status"] == "approved"
+    assert body["approved_content_sha256"]
+    assert body["send_allowed"] is False
+
+    detail = client.get(f"/api/v1/reviews/drafts/{draft_id}", headers=headers).json()
+    assert detail["answer"] == final_text
+    assert detail["approved_content_sha256"] == body["approved_content_sha256"]
+
+    events = client.get(f"/api/v1/reviews/drafts/{draft_id}/events", headers=headers).json()["items"]
+    assert [item["event_type"] for item in events] == ["created", "edited", "approved"]
+    assert events[-1]["content_snapshot"] == final_text
+    assert events[-1]["new_content_sha256"] == body["approved_content_sha256"]
+
+    locked = client.patch(
+        f"/api/v1/reviews/drafts/{draft_id}",
+        headers=headers,
+        json={"answer": "Changed after approval."},
+    )
+    assert locked.status_code == 409
+
+
+def test_reject_draft_and_prevent_second_decision(auth_context, monkeypatch):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    draft = setup_supported_draft(auth_context, monkeypatch)
+    draft_id = draft["draft_id"]
+    rejected = client.post(
+        f"/api/v1/reviews/drafts/{draft_id}/reject",
+        headers=headers,
+        json={"reason": "Needs policy owner confirmation."},
+    )
+    assert rejected.status_code == 200
+    assert rejected.json()["review_status"] == "rejected"
+    second_decision = client.post(
+        f"/api/v1/reviews/drafts/{draft_id}/approve",
+        headers=headers,
+        json={},
+    )
+    assert second_decision.status_code == 409
+
+
+def test_insufficient_evidence_draft_cannot_be_approved(auth_context, monkeypatch):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    monkeypatch.setattr(answer_generation, "get_generation_provider", lambda: ReviewInsufficientProvider())
+    response = client.post(
+        "/api/v1/knowledge/draft",
+        headers=headers,
+        json={"query": "Can I export chat transcripts to PDF?", "strategy": "lexical"},
+    )
+    assert response.status_code == 200
+    draft_id = response.json()["draft_id"]
+    approved = client.post(
+        f"/api/v1/reviews/drafts/{draft_id}/approve",
+        headers=headers,
+        json={},
+    )
+    assert approved.status_code == 409
+
+
+def test_review_drafts_are_tenant_scoped_and_require_reviewer(auth_context, monkeypatch):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    draft = setup_supported_draft(auth_context, monkeypatch)
+    draft_id = draft["draft_id"]
+
+    other_tenant = "other-" + auth_context["tenant_id"]
+    bootstrap = client.post(
+        "/api/v1/auth/bootstrap",
+        json={
+            "bootstrap_token": "test-bootstrap-secret-value",
+            "tenant_id": other_tenant,
+            "email": "other-reviewer-" + auth_context["tenant_id"] + "@example.com",
+            "password": "other-tenant-password-long",
+            "role": "admin",
+        },
+    )
+    assert bootstrap.status_code == 201
+    login = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": bootstrap.json()["email"],
+            "password": "other-tenant-password-long",
+        },
+    )
+    other_headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+    hidden = client.get(f"/api/v1/reviews/drafts/{draft_id}", headers=other_headers)
+    assert hidden.status_code == 404
+
+    invitation = client.post(
+        "/api/v1/users/invitations",
+        headers=headers,
+        json={"email": "agent-review-" + auth_context["tenant_id"] + "@example.com", "role": "agent"},
+    )
+    accepted = client.post(
+        "/api/v1/users/invitations/accept",
+        json={
+            "invitation_token": invitation.json()["invitation_token"],
+            "password": "agent-review-password-long",
+        },
+    )
+    login = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": accepted.json()["email"],
+            "password": "agent-review-password-long",
+        },
+    )
+    agent_headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+    forbidden = client.get("/api/v1/reviews/drafts", headers=agent_headers)
+    assert forbidden.status_code == 403
