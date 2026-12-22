@@ -11,7 +11,7 @@ def client(monkeypatch):
     clear_tickets()
     monkeypatch.setenv("AUTH_BOOTSTRAP_TOKEN", "test-bootstrap-secret-value")
     monkeypatch.setenv("AUTH_SECRET_KEY", "test-signing-secret-with-more-than-32-characters")
-    return TestClient(app)
+    return TestClient(app, base_url=f"http://{uuid.uuid4().hex}.test")
 
 
 @pytest.fixture()
