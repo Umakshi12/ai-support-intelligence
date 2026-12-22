@@ -252,3 +252,14 @@ Remaining security gap: review audit rows are not cryptographically tamper-evide
 
 ## M9 security update
 M9A added a threat model and scheduled/push dependency audit workflow. M9B added process-local sliding-window throttling for login, bootstrap and invitation POST endpoints. The limiter is a development-stage defense-in-depth control, not a distributed production control. CI verification and dependency-audit review remain pending.
+
+
+## M9B and M9C - rate limiting and session revocation (CI pending)
+
+M9B applies a process-local sliding window to POST /api/v1/auth/login (10/minute), POST /api/v1/auth/bootstrap (5/minute), POST /api/v1/users/invitations/accept (10/minute) and POST /api/v1/users/invitations (10/minute). Exceeded requests receive HTTP 429 and Retry-After. The middleware keys buckets by direct peer IP and intentionally does not trust X-Forwarded-For. It is per process, resets on restart and is not a distributed production limiter.
+
+Automated tests initially failed because TestClient shares a stable peer address across tests, so the global limiter state leaked between test cases. The correction introduces reset_rate_limit_state() and an autouse fixture to clear buckets between tests. This does not disable throttling inside each individual test. The latest full backend CI result must be checked before marking M9B verified.
+
+M9C adds a unique jti claim to every access token, a revoked_access_tokens persistence model and a revocation lookup in get_current_user. POST /api/v1/auth/logout revokes only the bearer token supplied with that request. Other tokens for the same account remain valid. The revocation table is included in SQLAlchemy metadata and will be created on a fresh development database by create_all.
+
+Security and operational limits: revocation entries are not yet cleaned up after expiry; there is no revoke-all, refresh-token rotation, password reset or MFA. Existing databases require a schema migration before the new table can be used; Alembic is not yet configured. This implementation is committed but not yet CI-verified. No production-readiness claim is made.
