@@ -146,7 +146,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
 - [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
-- [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).\n- [ ] Add distributed gateway rate limiting, password reset, token revocation/session management and MFA decision.
+- [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).\n- [ ] Add distributed gateway rate limiting, password reset, MFA decision and all-session revocation controls.
 - [ ] Add Alembic migrations, PostgreSQL RLS, backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
 - [ ] Run dependency/security scans and a documented threat-model review.
@@ -172,4 +172,4 @@ This is the canonical checklist for what is implemented, what has passed automat
 - No customer messaging is sent.
 - No live Ollama answer-quality result is claimed.
 - Synthetic retrieval scores are not customer or production metrics.
-- No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting, token revocation or production deployment is claimed.
+- No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting or production deployment is claimed. Individual token revocation is implemented but not yet CI-verified.
