@@ -57,3 +57,22 @@ Build a manually reviewed support QA set with answerable, unanswerable and adver
 - Test citations that are retrieved but irrelevant, not only fabricated IDs.
 - Do not treat successful JSON parsing or valid chunk IDs as proof of answer correctness.
 - Keep human approval mandatory; no customer send action is part of this evaluation milestone.
+
+
+## Authentication and authorization tests (Milestone 8A)
+
+Contract tests cover:
+- password hashes use independent salts and verify only the correct password;
+- bootstrap rejects an incorrect or absent provisioning secret;
+- login returns a signed bearer token for an active account;
+- /auth/me resolves the authenticated user and tenant from the database;
+- unknown-account login returns a generic 401 response.
+
+Required next tests before external exposure:
+- invalid signature, expired token, disabled user and stale role/tenant claims;
+- cross-tenant access denied on every ticket, source, chunk, embedding, search and draft endpoint;
+- role-based denial for agent users attempting reviewer actions;
+- bootstrap race/replay and invitation authorization;
+- brute-force/rate-limit behavior and secret-rotation behavior.
+
+Passing these authentication tests alone does not establish tenant isolation until every data route derives its tenant from the verified principal.
