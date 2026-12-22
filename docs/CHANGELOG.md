@@ -192,3 +192,10 @@ undefined
 - Dependency audit workflow passed (run 51078033322).
 - Frontend production build passed (run 51078193178).
 - Playwright BFF browser tests: 2 passed (run 51078193262).
+
+
+## Unreleased - M10E reviewer workflow browser coverage
+- Added a deterministic pending-draft fixture for the disposable E2E database.
+- Added Playwright coverage for selecting a draft, editing/saving its response, approving it, checking the audit timeline and confirming no customer message is sent.
+- Updated the browser CI workflow to seed the fixture before tests.
+- CI validation is pending; rejection, insufficient-evidence and invitation flows remain outstanding.
