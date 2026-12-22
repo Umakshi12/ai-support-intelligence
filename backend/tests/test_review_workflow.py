@@ -343,20 +343,40 @@ def test_send_authorization_denies_other_tenant_and_tampered_approval(auth_conte
 
 def test_send_authorization_requires_approving_reviewer_to_remain_active(auth_context, monkeypatch):
     client = auth_context["client"]
-    headers = auth_context["headers"]
+    admin_headers = auth_context["headers"]
     draft = setup_supported_draft(auth_context, monkeypatch)
     draft_id = draft["draft_id"]
-    approve_draft(client, headers, draft_id)
+    approve_draft(client, admin_headers, draft_id)
+
+    invitation = client.post(
+        "/api/v1/users/invitations",
+        headers=admin_headers,
+        json={"email": "backup-reviewer-" + auth_context["tenant_id"] + "@example.com", "role": "reviewer"},
+    )
+    assert invitation.status_code == 201, invitation.text
+    accepted = client.post(
+        "/api/v1/users/invitations/accept",
+        json={
+            "invitation_token": invitation.json()["invitation_token"],
+            "password": "backup-reviewer-password-long",
+        },
+    )
+    assert accepted.status_code == 201, accepted.text
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": accepted.json()["email"], "password": "backup-reviewer-password-long"},
+    )
+    reviewer_headers = {"Authorization": "Bearer " + login.json()["access_token"]}
 
     with SessionLocal() as db:
         record = db.scalar(select(AnswerDraftRecord).where(AnswerDraftRecord.id == draft_id))
-        reviewer = db.get(UserAccount, record.reviewed_by_user_id)
-        reviewer.is_active = False
+        approving_user = db.get(UserAccount, record.reviewed_by_user_id)
+        approving_user.is_active = False
         db.commit()
 
     denied = client.post(
         f"/api/v1/reviews/drafts/{draft_id}/send-authorization",
-        headers=headers,
+        headers=reviewer_headers,
         json={"content": draft["answer"]},
     )
     assert denied.status_code == 409
