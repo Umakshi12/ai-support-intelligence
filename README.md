@@ -331,3 +331,18 @@ alembic check
 ```
 
 For a production deployment, set `AUTO_CREATE_SCHEMA=false` so API startup does not attempt implicit schema creation. Set `DATABASE_URL` to the target SQLAlchemy database URL and apply `alembic upgrade head` as a deployment/release step before starting API workers. The default `AUTO_CREATE_SCHEMA=true` is retained for local development and existing tests. The initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`; future revisions must use explicit Alembic operations. `create_all` does not alter existing columns, so inspect and back up an existing database before migration; this baseline is not a general repair mechanism for arbitrary schema drift.
+
+
+## PostgreSQL row-level security (M9D foundation)
+
+The repository now includes an Alembic revision that enables and forces PostgreSQL RLS on tenant-owned tables: `knowledge_sources`, `knowledge_chunks`, `knowledge_embeddings`, `answer_drafts` and `review_audit_events`. The policy compares each row's `tenant_id` with the transaction-local PostgreSQL setting `app.current_tenant_id`. Authenticated requests set that value from the database-backed user account; missing context fails closed for those tables. SQLite continues to use the existing application-level tenant filters.
+
+For PostgreSQL deployments:
+1. Set `DATABASE_URL` to a PostgreSQL URL and `AUTO_CREATE_SCHEMA=false`.
+2. Run `cd backend && alembic upgrade head` before starting API workers.
+3. Use a dedicated runtime database role that is **not** a superuser, does **not** have `BYPASSRLS`, and is not the table owner. Grant only the required table privileges. Use a separate migration/owner role for schema changes.
+4. Keep the runtime role credentials separate from migration credentials.
+
+A PostgreSQL GitHub Actions workflow now runs migrations against PostgreSQL 16 and checks that RLS is enabled/forced, tenant A cannot read tenant B's source, and tenant A cannot insert a row claiming tenant B. The integration test is separate from the SQLite suite. The RLS policies protect the five tenant-data tables listed above; identity/invitation tables are intentionally not RLS-protected because login, bootstrap and one-time invitation acceptance occur before an authenticated tenant context exists. Those routes still require application-level authorization and dedicated tests.
+
+**Security limitation:** this is an RLS foundation, not production readiness. It has not yet been validated against a live production database, and the application must never connect using a superuser or `BYPASSRLS` role. Ticket records remain in-memory and are not covered by database RLS. The PostgreSQL workflow result must be checked before marking this milestone verified.
