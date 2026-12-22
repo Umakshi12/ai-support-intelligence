@@ -3,7 +3,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.core.rate_limit import reset_rate_limit_state
 from app.services.ticket_store import clear_tickets
+
+
+@pytest.fixture(autouse=True)
+def isolate_process_local_rate_limits():
+    # TestClient uses a stable in-process peer address, so clear buckets between tests.
+    reset_rate_limit_state()
 
 
 @pytest.fixture()
@@ -11,7 +18,7 @@ def client(monkeypatch):
     clear_tickets()
     monkeypatch.setenv("AUTH_BOOTSTRAP_TOKEN", "test-bootstrap-secret-value")
     monkeypatch.setenv("AUTH_SECRET_KEY", "test-signing-secret-with-more-than-32-characters")
-    return TestClient(app, base_url=f"http://{uuid.uuid4().hex}.test")
+    return TestClient(app)
 
 
 @pytest.fixture()
