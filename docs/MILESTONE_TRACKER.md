@@ -186,3 +186,16 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Complete accessibility review and deployment validation.
 
 The admin UI has been committed, but do not mark the milestone fully verified until the frontend build and browser flows pass against a running backend. Invitation emails are not sent.
+
+
+## M9D - Alembic migration foundation
+- [x] Add Alembic dependency and migration configuration.
+- [x] Add model-aware migration environment for SQLite and PostgreSQL URLs.
+- [x] Add initial schema baseline covering knowledge, embeddings, identity, revocation, drafts and audit tables.
+- [x] Add `AUTO_CREATE_SCHEMA` switch; production can disable implicit startup schema creation.
+- [x] Add automated upgrade, schema-diff check and downgrade test against an isolated SQLite database.
+- [ ] Run the migration workflow successfully in GitHub Actions before marking CI verified.
+- [ ] Validate migration against a real PostgreSQL instance and a backed-up copy of any existing database before production use.
+- [ ] Add explicit follow-on revisions for all future schema changes; add PostgreSQL RLS separately.
+
+Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all` to establish the first versioned schema. It does not alter existing columns or reconcile arbitrary schema drift. Existing databases must be backed up and inspected before applying it.
