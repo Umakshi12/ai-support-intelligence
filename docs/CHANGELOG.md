@@ -167,3 +167,4 @@ undefined
 - Deployment requires separate migration/runtime roles; the API role must not be superuser, table owner or BYPASSRLS.
 - Identity/invitation tables and in-memory tickets are not covered by this RLS revision.
 - PostgreSQL CI status is pending verification; no production RLS validation is claimed.
+\n\n### M9D validation\n- PostgreSQL 16 migration and RLS integration passed in GitHub Actions run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- Production database role/grants review and deployment validation remain outstanding.\n
