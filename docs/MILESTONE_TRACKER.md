@@ -214,7 +214,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 **Important operational requirement:** PostgreSQL app connections must use a role that is not a superuser, does not have BYPASSRLS, and is not the table owner. Use separate migration and runtime credentials. Identity/invitation tables are not RLS-protected because unauthenticated bootstrap/login/invitation acceptance need access before a tenant context exists; application-level controls remain mandatory there.
 \n\n### M9D validation result\n- [x] PostgreSQL 16 service started successfully, Alembic upgrade completed, and RLS integration passed in run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- [x] Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- [ ] Production database role/grants review and deployment validation remain outstanding.\n
 
-### M10C - BFF/httpOnly-cookie session (implementation committed; frontend CI pending)
+### M10C - BFF/httpOnly-cookie session (frontend build CI-verified)
 - [x] Add server-side login route that receives the backend bearer token and stores it in an httpOnly, SameSite=Lax cookie.
 - [x] Add session validation and logout routes; logout revokes the backend token and clears the cookie.
 - [x] Add same-origin backend proxy routes that attach Authorization server-side; browser JavaScript no longer receives or stores the bearer token.
@@ -225,7 +225,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
 \n\n### M10C build validation result\n- [x] Next.js build completed successfully in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911), including dependency installation and production build.\n- [ ] Browser E2E and security behavior tests remain outstanding.\n
 
-### M10D - BFF browser integration tests (workflow added; CI pending)
+### M10D - BFF browser integration tests (workflow added; CI validation in progress)
 - [x] Add Playwright configuration and Chromium test suite.
 - [x] Test login response does not expose access token and cookie is httpOnly/SameSite=Lax.
 - [x] Test session restoration after reload and no bearer token in sessionStorage/localStorage.
