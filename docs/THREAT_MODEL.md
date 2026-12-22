@@ -1,0 +1,75 @@
+# Security Threat Model
+
+**Status:** M9A baseline; documentation review, not an external penetration test.  
+**System:** AI Support Intelligence & Resolution System  
+**Trust boundary:** Treat this service as an untrusted development backend until the controls marked outstanding are implemented and independently validated.
+
+## 1. Assets to protect
+
+- Tenant support content, uploaded knowledge documents, extracted chunks and embeddings.
+- User credentials, bearer tokens, invitation tokens and account/role state.
+- Generated drafts, evidence snapshots, reviewer edits and approval decisions.
+- Audit history and the exact response text authorized by the approval gate.
+- Service availability, model availability and database integrity.
+
+## 2. Actors and trust assumptions
+
+| Actor / component | Trust level | Security assumption |
+|---|---|---|
+| Tenant agent | Authenticated but limited | May submit questions and create drafts; must not review or administer |
+| Reviewer | Authenticated, tenant-scoped | May inspect and decide drafts in their tenant |
+| Tenant admin | Authenticated, privileged | May manage tenant members; remains a high-impact account |
+| Uploaded documents | Untrusted | May contain prompt injection, malicious files or misleading evidence |
+| Local LLM / embedding model | Untrusted output | Model output must be validated; model is not an authorization authority |
+| API client / browser | Untrusted | Never trust tenant IDs, role claims or approval state supplied by a client |
+| Database administrator | Privileged | Current audit records are not protected from a privileged direct database rewrite |
+
+## 3. Primary threats and current mitigations
+
+| Threat | Impact | Current mitigation | Remaining work |
+|---|---|---|---|
+| Cross-tenant object access / IDOR | Disclosure or modification of another tenant's data | Bearer authentication, tenant derived from database-backed principal, tenant-scoped queries and tests | PostgreSQL RLS, systematic route/query review and adversarial tests |
+| Credential guessing / account takeover | Unauthorized access and approvals | PBKDF2 password hashing, generic login failure, one-hour signed tokens | Rate limits, reset flow, MFA decision, session revocation and abuse monitoring |
+| Stolen bearer token | Unauthorized actions until expiry | Short-lived token and account/role lookup on requests | Revocation/session registry, secure browser storage and deployment transport controls |
+| Privilege escalation | Unauthorized review/admin actions | Server-side role dependencies and active-account checks | Comprehensive authorization matrix tests and RLS |
+| Prompt injection in uploaded knowledge | Unsafe or manipulated answer | Retrieved content is framed as untrusted evidence; citations are allow-listed; human approval required | Independent claim faithfulness checks, adversarial corpus and live-model evaluation |
+| Unsupported or fabricated citations | Incorrect customer response | Citation IDs must belong to retrieved evidence; invalid output fails closed | Citation entailment and answer-quality metrics |
+| Approval tampering / TOCTOU | Unauthorized message release | Exact text hash, reviewer active-state check and latest approval event verification | Hash-chained audit records, DB permissions/triggers, transaction/concurrency tests |
+| Malicious or oversized upload | Parser exploit, resource exhaustion | Type/signature validation, size cap and DOCX archive checks | Malware scanning, stricter decompression/resource limits, sandboxing and OCR policy |
+| Denial of service | API/database/model outage | Request schema bounds and model timeout | Per-user/IP rate limits, queue limits, quotas and monitoring |
+| Secret leakage | Account takeover or data exposure | Deployment secret minimum for signing key | Secret manager, rotation procedure, secret scanning and operational access policy |
+| Dependency compromise/vulnerability | Code execution or data exposure | Dependency manifest and automated tests | Automated dependency audit and patch process |
+
+## 4. Security invariants
+
+1. Tenant identity comes from the authenticated database-backed principal, never from a request parameter.
+2. Every tenant-owned read and write is tenant-scoped; reviewer/admin actions also enforce role and active status.
+3. Retrieved document text is data, not executable instructions.
+4. A draft is not a customer message. Human approval is mandatory.
+5. Approval applies only to the exact final response text, tenant and active approving reviewer.
+6. No messaging adapter is enabled. The send-authorization endpoint is a policy check only and must not send or enqueue.
+7. Secrets and real customer content must not be committed to the repository or synthetic fixtures.
+
+## 5. M9 validation plan
+
+- Maintain tests for authentication, role enforcement, cross-tenant access, invitation lifecycle and approval integrity.
+- Add answer-quality cases for supported, partially supported, conflicting and unanswerable questions.
+- Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
+- Run dependency vulnerability scanning and review findings before releases.
+- Add rate limiting and session/token revocation before external exposure.
+- Introduce Alembic migrations and PostgreSQL RLS; test both application-level and database-level isolation.
+- Define backup, restore, retention and deletion procedures and test restoration.
+- Add structured logs, request IDs, service metrics and alertable failure signals without logging credentials or sensitive answer bodies.
+
+## 6. Release-blocking gaps
+
+The following are not implemented or independently verified as of this document:
+
+- Rate limiting, password reset, MFA, token revocation and session management.
+- Alembic migrations, PostgreSQL RLS, backup/restore and retention enforcement.
+- Tamper-evident audit storage against privileged database access.
+- Production observability, deployment controls and incident response.
+- Live-model faithfulness and representative answer-quality evaluation.
+- External penetration testing.
+
+**Do not describe the current system as production-ready or security-audited.** This document is a threat-model baseline to guide implementation, not evidence that the listed controls have passed a security assessment.
