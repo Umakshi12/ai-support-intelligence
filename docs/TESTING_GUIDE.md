@@ -223,3 +223,16 @@ Open http://localhost:3000 and sign in with an existing admin or reviewer accoun
 Configuration: NEXT_PUBLIC_API_BASE_URL controls the API origin. The backend CORS allowlist is configured with CORS_ALLOWED_ORIGINS (comma-separated exact origins; default http://localhost:3000). Never configure wildcard CORS for this authenticated UI.
 
 The frontend build passed in GitHub Actions run 51065945807. The backend CORS preflight and regression suite passed 55 tests in run 51065945832. The current MVP does not yet include admin member-management screens, component-level automated tests or production cookie-based authentication.
+
+
+## Admin team management UI (M10 extension)
+1. Sign in as an `admin` account and select **Team members** in the left navigation. A reviewer/agent must not see this navigation item.
+2. Confirm the list matches `GET /api/v1/users` for the signed-in tenant.
+3. Create an invitation with a test email and each supported role. Confirm the UI shows the token and expiry and explicitly states delivery is `not_sent`; no email is expected.
+4. Copy the token and verify the invitation can be accepted through `POST /api/v1/users/invitations/accept` using a password of at least 12 characters.
+5. Change a member role and verify the result after refresh.
+6. Deactivate and reactivate a non-admin test account. Verify the account cannot authenticate while inactive.
+7. Verify the backend rejects self-deactivation and removal/deactivation of the final active administrator (HTTP 409).
+8. Sign in as a reviewer and verify the Team members navigation is absent and direct calls to the user-management APIs return HTTP 403.
+
+The automated frontend build does not exercise these browser interactions. Run the frontend and backend locally using the setup steps above; browser integration tests remain outstanding.
