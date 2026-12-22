@@ -1,12 +1,19 @@
 from fastapi import APIRouter, Depends, File, Form, UploadFile
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.schemas.knowledge import KnowledgePreviewResponse
 from app.services.knowledge_ingestion import ingest_upload
 from app.services.knowledge_repository import create_source, get_source, list_sources, soft_delete_source
+from app.services.retrieval import index_knowledge, search_knowledge
 
 router = APIRouter(prefix="/api/v1/knowledge", tags=["knowledge"])
+
+
+class KnowledgeSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=5, ge=1, le=20)
 
 
 @router.post("/preview", response_model=KnowledgePreviewResponse)
@@ -38,3 +45,19 @@ def get_knowledge_source(source_id: str, tenant_id: str, db: Session = Depends(g
 @router.delete("/sources/{source_id}")
 def delete_knowledge_source(source_id: str, tenant_id: str, db: Session = Depends(get_db)):
     return soft_delete_source(db, tenant_id, source_id)
+
+
+@router.post("/index")
+def index_knowledge_sources(tenant_id: str, db: Session = Depends(get_db)):
+    """Create missing local embeddings for all active chunks in a tenant."""
+    return index_knowledge(db, tenant_id)
+
+
+@router.post("/search")
+def search_knowledge_sources(
+    request: KnowledgeSearchRequest,
+    tenant_id: str,
+    db: Session = Depends(get_db),
+):
+    """Return the top-k semantically similar active chunks for a tenant."""
+    return search_knowledge(db, tenant_id, request.query, request.top_k)
