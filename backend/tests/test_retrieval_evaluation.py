@@ -10,7 +10,7 @@ from evaluate_retrieval import metrics
 def test_metrics_support_multiple_relevant_documents():
     result = metrics(["a", "x", "b", "c"], ["a", "b"], 3)
     assert result["precision_at_k"] == 2 / 3
-    assert result["recall_at_k"] == 0.5
+    assert result["recall_at_k"] == 1.0
     assert result["mrr_at_k"] == 1.0
     assert result["hit_rate_at_k"] == 1.0
 
