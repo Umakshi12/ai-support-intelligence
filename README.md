@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 8C2 (persistent drafts and human review), app version 0.9.0.** Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, authenticated tenant isolation, tenant user administration, persistent answer drafts, evidence snapshots, reviewer edit/approve/reject actions and review-event history. Milestone 8C2 tests passed in GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269). The exact-content send gate, messaging integration, pgvector, learned reranking and deployment remain outstanding.
+> **Current status: Milestone 8C3 implementation committed; CI validation pending.** App version remains 0.9.0. Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, tenant isolation, tenant user administration, persistent drafts, reviewer actions, audit history and a centralized exact-content send-authorization gate. The gate checks tenant ownership, approval state, supported evidence, escalation state, active approving reviewer, exact SHA-256 content and the matching approval audit event. Messaging is still disabled. Reviewer frontend, tamper-evident audit storage, migrations, PostgreSQL RLS, pgvector, learned reranking and deployment remain outstanding.
 
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
@@ -179,7 +179,7 @@ The retrieval benchmark uses only 20 synthetic queries with hand-authored releva
 5. Retrieval quality baseline: BM25 lexical search, semantic search and RRF hybrid search.
 6. Retrieval evaluation hardening: 20-query fixture, metric tests, real-model benchmark and recorded baseline.
 7. Grounded drafting: local Ollama provider, structured drafts, retrieved-chunk citation allow-listing and fail-closed abstention on missing/invalid evidence (implemented; automated tests passed in run 51018419826).
-8. Human review: approve/edit/reject, immutable audit events and server-enforced send gate.
+8. Human review and approval: approve/edit/reject, audit history and exact-content server-side authorization gate (M8C3 implementation committed; CI pending).
 9. Evaluation and production hardening: independently reviewed dataset, migrations, auth/RBAC, observability and deployment.
 
 ## License
@@ -278,8 +278,9 @@ Reviewer/admin routes:
 - `PATCH /api/v1/reviews/drafts/{draft_id}`: edit a pending draft.
 - `POST /api/v1/reviews/drafts/{draft_id}/approve`: approve supported, non-escalated draft text.
 - `POST /api/v1/reviews/drafts/{draft_id}/reject`: reject a pending draft.
+- `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`: authorize only the exact approved response; this never sends a message.
 - `GET /api/v1/reviews/drafts/{draft_id}/events`: read create/edit/approve/reject history.
 
 The approval stores a SHA-256 hash of the exact final answer text. Approved/rejected drafts cannot be edited or decided again. Insufficient-evidence drafts cannot be approved. Review events include actor ID, timestamp, content snapshot and content hashes.
 
-**Still outstanding:** a centralized server-side send authorization gate, cryptographically tamper-evident audit storage, DB migrations, PostgreSQL RLS, reviewer frontend and messaging integration. `send_allowed` remains false for every draft, including approved drafts. Check [docs/MILESTONE_TRACKER.md](docs/MILESTONE_TRACKER.md) for the complete remaining-work list and [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for hands-on verification.
+**Still outstanding:** cryptographically tamper-evident audit storage, DB migrations, PostgreSQL RLS, reviewer frontend and messaging integration. `send_allowed` remains false for every draft. The new `POST /api/v1/reviews/drafts/{draft_id}/send-authorization` endpoint is a policy check only: it returns `authorized_for_send` for exact approved text but explicitly reports `message_delivery_enabled: false` and `message_sent: false`. Do not interpret this as a live send capability. Check [docs/MILESTONE_TRACKER.md](docs/MILESTONE_TRACKER.md) for remaining work and [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for hands-on verification.
