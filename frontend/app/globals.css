@@ -125,3 +125,30 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .error-text{color:#b14e4e;font-size:11px;margin:0}
 @media(max-width:1050px){.content-grid{grid-template-columns:290px minmax(360px,1fr)}.workspace{padding:0 18px 20px}.detail-panel{padding-left:18px;padding-right:18px}.decision-bar{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}}
 @media(max-width:760px){.login-shell{grid-template-columns:1fr}.login-card{padding:42px 0}.login-aside{display:none}.sidebar{width:62px;padding:18px 9px}.sidebar-brand{padding:0 4px 35px}.sidebar-brand>div:last-child,.nav-label,.nav-item:not(.active),.nav-item{font-size:0}.nav-item{justify-content:center;padding:12px 4px}.nav-icon{font-size:18px}.nav-count{display:none}.connection{font-size:0;justify-content:center;padding:12px 0}.user-block{justify-content:center;flex-wrap:wrap}.user-meta,.signout{display:none}.workspace{padding:0 10px 15px}.topbar{height:82px}.topbar h1{font-size:20px}.secure-pill{display:none}.content-grid{display:flex;flex-direction:column}.queue-panel{width:100%}.draft-list{max-height:300px}.detail-panel{padding:18px 14px 90px}.decision-bar{margin:20px -14px -90px;padding:12px 14px;align-items:flex-start;flex-direction:column}.decision-bar p{max-width:none}.decision-bar>div{width:100%}.decision-bar button{flex:1}.detail-head h2{font-size:14px}}
+
+
+.members-workspace{display:grid;gap:18px;padding-top:20px;max-width:1120px}
+.members-intro,.members-card-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.members-intro h2,.members-card-head h2{font:700 16px Manrope,sans-serif;margin:0}
+.members-intro p,.members-card-head p{font-size:11px;color:#8b9899;margin:6px 0 0}
+.invite-card,.members-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.invite-fields{display:grid;grid-template-columns:minmax(220px,1fr) 180px auto;align-items:end;gap:12px;margin-top:16px}
+.invite-fields label{display:grid;gap:7px;font-size:10px;font-weight:700;color:#526164}
+.invite-fields input,.invite-fields select,.member-row select{height:39px;border:1px solid #dce5e5;border-radius:7px;background:#fff;padding:0 10px;color:#334447;font-size:11px;min-width:0}
+.invite-fields .primary-button{height:39px;padding:0 15px;font-size:10px}
+.invite-result{margin-top:15px;padding:13px;background:#eff9f9;border:1px solid #d9eff1;border-radius:8px;display:grid;gap:7px}
+.invite-result strong{font-size:10px;color:#28727d}.invite-result code{font-size:11px;overflow-wrap:anywhere;color:#23484d}.invite-result span{font-size:9px;color:#718789}
+.invite-result button{justify-self:start}
+.members-card-head{padding-bottom:15px;border-bottom:1px solid var(--line)}
+.member-list{display:grid}
+.member-row{display:grid;grid-template-columns:minmax(190px,1fr) 75px 145px 95px;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid #eef1f1}
+.member-row:last-child{border-bottom:0}
+.member-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.member-identity strong{display:block;font-size:11px;overflow-wrap:anywhere}.member-identity span{display:block;font-size:9px;color:#9aa5a6;margin-top:4px}
+.member-avatar{flex-shrink:0}
+.member-status{font-size:9px;font-weight:700}.member-status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#2fa77d}.member-status.inactive:before{background:#c66d6d}.member-status.inactive{color:#a66b6b}.member-status.active{color:#258565}
+.member-row select{width:100%}
+.member-toggle{border:1px solid #dce8e5;background:#f1faf6;color:#277c60;border-radius:7px;padding:9px 10px;font-size:9px;font-weight:700}
+.member-toggle.deactivate{border-color:#eadede;background:#fff;color:#a45b5b}
+@media(max-width:900px){.invite-fields{grid-template-columns:1fr 150px}.invite-fields button{grid-column:1/-1}.member-row{grid-template-columns:minmax(160px,1fr) 70px 120px}.member-toggle{grid-column:3;justify-self:stretch}}
+@media(max-width:600px){.members-workspace{padding-top:14px}.invite-card,.members-card{padding:14px}.invite-fields{grid-template-columns:1fr}.invite-fields button{grid-column:auto}.member-row{grid-template-columns:1fr 1fr;gap:10px}.member-identity{grid-column:1/-1}.member-row select{grid-column:1}.member-toggle{grid-column:2}.members-intro{align-items:flex-start}}
