@@ -1,5 +1,16 @@
 # Changelog
 
+## Milestone 7 - Grounded answer drafting (implementation added; CI validation pending)
+- Added a provider protocol and local Ollama chat provider, configurable through `OLLAMA_BASE_URL`, `OLLAMA_MODEL` and `OLLAMA_TIMEOUT_SECONDS`.
+- Added `POST /api/v1/knowledge/draft` to retrieve evidence and return a structured support-response draft.
+- Added response schemas for answer text, evidence status, source/chunk citations, character offsets, escalation metadata, review status and send permission.
+- Added backend citation allow-listing; malformed or non-retrieved citation IDs fail closed to an insufficient-evidence escalation.
+- Added deterministic abstention without an LLM call when retrieval returns no active chunks.
+- Added prompt instructions to treat retrieved text as untrusted evidence rather than executable instructions.
+- Added tests for supported drafts, fabricated citation rejection and empty-retrieval abstention.
+- No customer messaging or send integration was added; every response remains pending human review and `send_allowed=false`.
+- Limitation: citation membership is not proof of semantic entailment, and model-reported sufficiency is not calibrated. Live Ollama behavior has not yet been benchmarked.
+
 ## 2026-12-22 - Real-model retrieval benchmark recorded
 - Executed the manual GitHub Actions real-model benchmark successfully (run 51015014022).
 - Recorded semantic, BM25 lexical and hybrid RRF metrics over 20 synthetic queries.
@@ -29,7 +40,7 @@ Known limitations:
 - First real embedding run downloads model artifacts.
 - The fixture is synthetic and hand-labelled; it is not production quality evidence.
 - BM25 has not been load or performance tested; no learned reranker.
-- No OCR, LLM generation, reviewer workflow or deployment.
+- No OCR, reviewer workflow or deployment.
 
 ## 0.4.0 - Retrieval foundation
 - Added FastEmbed local embedding integration with a configurable model and BAAI/bge-small-en-v1.5 default.
@@ -45,4 +56,4 @@ Known limitations:
 - Embedding vectors use JSON storage and exact in-memory scoring; pgvector and approximate search are not implemented.
 - First real embedding run downloads model artifacts.
 - Evaluation fixture is intentionally small and synthetic; no production quality claims.
-- No OCR, hybrid search, reranking, LLM generation, reviewer workflow or deployment.
+- No OCR, learned reranking, reviewer workflow or deployment.
