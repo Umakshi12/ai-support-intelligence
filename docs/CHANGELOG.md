@@ -157,3 +157,13 @@ undefined
 - Added isolated SQLite migration upgrade/check/downgrade regression test.
 - Added `AUTO_CREATE_SCHEMA` startup switch; deployments can disable implicit schema creation and use controlled Alembic upgrades.
 - Verified Alembic SQLite upgrade, schema check and downgrade in CI (56 backend tests passed); live PostgreSQL migration validation and RLS remain outstanding.
+
+
+## Unreleased - M9D PostgreSQL row-level security foundation
+- Added Alembic revision `0002_postgresql_rls` to enable and FORCE RLS on knowledge sources, chunks, embeddings, answer drafts and review audit events.
+- Added transaction-local tenant context sourced from the authenticated database-backed account; policies fail closed when the context is absent.
+- Kept SQLite development/test behavior unchanged.
+- Added dialect-aware unit tests and a PostgreSQL 16 GitHub Actions integration workflow that applies migrations and tests cross-tenant source read/insert denial with a NOBYPASSRLS runtime role.
+- Deployment requires separate migration/runtime roles; the API role must not be superuser, table owner or BYPASSRLS.
+- Identity/invitation tables and in-memory tickets are not covered by this RLS revision.
+- PostgreSQL CI status is pending verification; no production RLS validation is claimed.
