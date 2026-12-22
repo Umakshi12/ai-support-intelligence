@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: Milestone 8C2 implemented in code; CI verification pending
+## Current implementation status: Milestone 8C2 implemented and CI-verified in run 51026248269
 ### Implemented
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
@@ -230,7 +230,7 @@ Routes:
 
 Validation:
 - Added tests for persistence/evidence snapshots, edit then approve, exact content hash, reject/second-decision block, insufficient-evidence approval denial, tenant isolation and agent denial.
-- The current GitHub Actions run must pass before this milestone is marked CI-verified.
+- GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269) passed, including dependency installation and the test step.
 
 Limitations:
 - `send_allowed` remains false even for approved drafts. A centralized backend send-authorization gate is the next milestone; no customer messaging integration exists.
