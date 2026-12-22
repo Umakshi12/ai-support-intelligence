@@ -94,3 +94,12 @@ The identity module stores a user ID, tenant ID, unique email, salted password h
 Roles introduced: admin, reviewer, agent. A reviewer dependency is available for review endpoints to be added in the next stage.
 
 **Current limitation:** existing knowledge and ticket routes still use the legacy caller-supplied tenant_id pattern and are not yet protected by this identity layer. Therefore authentication does not yet make the application safe for external or customer-data use. The next implementation stage must derive tenant scope from the verified principal on every data route and add cross-tenant denial tests before review records are introduced.
+
+
+## Authenticated tenant boundary (Milestone 8B)
+
+Every knowledge data operation (source upload/list/read/delete, index, search and answer draft) now depends on the verified database-backed user principal. Services receive tenant_id only from user.tenant_id, not a request query or multipart field. A caller may send a tenant_id query/form field, but it cannot alter the principal-derived scope. The stateless /knowledge/preview parser remains public because it does not access persisted tenant data.
+
+Ticket validate/create/read routes also require a bearer token. The local in-memory ticket store is keyed by (tenant_id, ticket_id), and retrieval uses the authenticated tenant.
+
+The boundary is application-enforced, not PostgreSQL RLS. Tickets remain non-durable in memory. Bootstrap provisions one initial account per tenant; invitations and role management are not implemented. No persistent reviewer workflow or send action exists. Add Alembic migrations, PostgreSQL RLS, rate limiting, MFA/session revocation and a security review before production exposure.
