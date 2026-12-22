@@ -205,3 +205,21 @@ This project is not production-ready. It has no actual customer messaging integr
 Automated coverage is in backend/tests/test_auth.py under test_logout_revokes_only_the_presented_access_token. Run cd backend && pytest -q tests/test_auth.py.
 
 Revocation is stored in the database and applies across processes that share that database. The current schema is created with SQLAlchemy create_all; add an Alembic migration before upgrading an existing deployment. Revocation records are not yet automatically purged after expiry.
+
+
+## 10. Run the reviewer frontend (M10 initial implementation)
+
+Start the backend at http://localhost:8000, then in a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000 and sign in with an existing admin or reviewer account. The workspace loads the authenticated tenant's review drafts. Select a draft to inspect its evidence snapshot and review history. Pending drafts can be edited, saved, approved or rejected. Approval does not send a customer message. Sign out calls the backend logout endpoint and clears the browser session token.
+
+Configuration: NEXT_PUBLIC_API_BASE_URL controls the API origin. The backend CORS allowlist is configured with CORS_ALLOWED_ORIGINS (comma-separated exact origins; default http://localhost:3000). Never configure wildcard CORS for this authenticated UI.
+
+The frontend build is validated separately by the Frontend build GitHub Actions workflow. The current MVP does not yet include admin member-management screens, component-level automated tests or production cookie-based authentication.
