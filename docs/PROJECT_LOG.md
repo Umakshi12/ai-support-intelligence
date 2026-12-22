@@ -115,3 +115,24 @@ Security boundary:
 - CI result will be recorded only after the current commit's workflow completes.
 
 Next: enforce principal-derived tenant identity on all tenant data routes; then implement member provisioning and persistent approve/edit/reject records with append-only audit events.
+
+
+## Milestone 8B: Authenticated tenant isolation
+Status: Implemented in repository; automated CI result pending.
+
+Changes:
+- Knowledge source upload/list/read/delete, indexing, search and answer drafting now require bearer authentication.
+- All these operations derive tenant_id from the verified user account, not caller-supplied query or form values.
+- Stateless preview parsing remains public because it does not access persisted tenant data.
+- Ticket validation, creation and retrieval now require authentication.
+- In-memory ticket records are keyed by tenant and ticket ID.
+- Tests now provision authenticated users and cover unauthorized requests, tenant parameter spoofing and cross-tenant source/ticket access.
+
+Limitations:
+- Ticket storage is still process-local and is not durable.
+- Bootstrap supports one initial account per tenant; no invitations or role administration.
+- No review workflow, immutable audit events or send integration exists yet.
+- No Alembic migrations or PostgreSQL RLS; tenant enforcement currently occurs in application route dependencies and tenant-scoped service queries.
+- CI outcome will be recorded only after the current run completes.
+
+Next: add member invitations/role management, then persist drafts and evidence snapshots with immutable edit/approve/reject events. Any future send path must require approval of the exact final response.
