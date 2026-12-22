@@ -236,3 +236,25 @@ The frontend build passed in GitHub Actions run 51065945807. The backend CORS pr
 8. Sign in as a reviewer and verify the Team members navigation is absent and direct calls to the user-management APIs return HTTP 403.
 
 The automated frontend build does not exercise these browser interactions. Run the frontend and backend locally using the setup steps above; browser integration tests remain outstanding.
+
+
+## Alembic migration validation (M9D)
+The backend CI suite includes an isolated SQLite migration test. To run it locally:
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+pytest -q tests/test_migrations.py
+```
+
+To exercise migrations manually against a disposable local database:
+
+```bash
+cd backend
+DATABASE_URL=sqlite:///./migration-check.db AUTO_CREATE_SCHEMA=false alembic upgrade head
+DATABASE_URL=sqlite:///./migration-check.db alembic current
+DATABASE_URL=sqlite:///./migration-check.db alembic check
+DATABASE_URL=sqlite:///./migration-check.db alembic downgrade base
+```
+
+On Windows PowerShell, set environment variables with `$env:DATABASE_URL="sqlite:///./migration-check.db"` and `$env:AUTO_CREATE_SCHEMA="false"` before invoking Alembic. Do not run downgrade against a database containing user data. For PostgreSQL, test on a disposable instance and verify backups/restore before rollout. The initial baseline creates/drops the metadata schema; it does not alter existing columns.
