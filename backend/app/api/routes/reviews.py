@@ -10,7 +10,8 @@ from app.core.database import get_db
 from app.core.security import require_reviewer
 from app.models.identity import UserAccount
 from app.models.review import AnswerDraftRecord, ReviewAuditEvent
-from app.schemas.review import ReviewDecisionRequest, ReviewEditRequest
+from app.schemas.review import ReviewDecisionRequest, ReviewEditRequest, SendAuthorizationRequest
+from app.services.send_authorization import authorize_exact_approved_draft
 
 router = APIRouter(prefix="/api/v1/reviews", tags=["human review"])
 
@@ -192,6 +193,28 @@ def reject_review_draft(
         "reviewed_by_user_id": draft.reviewed_by_user_id,
         "reviewed_at": draft.reviewed_at,
         "send_allowed": False,
+    }
+
+
+@router.post("/drafts/{draft_id}/send-authorization")
+def authorize_draft_for_send(
+    draft_id: str,
+    payload: SendAuthorizationRequest,
+    db: Session = Depends(get_db),
+    reviewer: UserAccount = Depends(require_reviewer),
+):
+    """Check delivery eligibility for exact approved text; never sends a message."""
+    result = authorize_exact_approved_draft(
+        db,
+        tenant_id=reviewer.tenant_id,
+        draft_id=draft_id,
+        requested_content=payload.content,
+    )
+    return {
+        "authorized_for_send": True,
+        "message_delivery_enabled": False,
+        "message_sent": False,
+        **result,
     }
 
 
