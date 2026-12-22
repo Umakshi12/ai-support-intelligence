@@ -26,7 +26,7 @@ test("BFF login keeps bearer token out of browser storage and restores session",
   expect(await page.evaluate(() => window.localStorage.getItem("support_access_token"))).toBeNull();
 
   await page.getByRole("button", { name: /Team members/ }).click();
-  await expect(page.getByText("e2e-admin@example.com")).toBeVisible();
+  await expect(page.locator(".member-row").getByText("e2e-admin@example.com")).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Review inbox" })).toBeVisible();
