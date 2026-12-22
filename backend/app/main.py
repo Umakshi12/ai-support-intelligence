@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.models import KnowledgeChunkRecord, KnowledgeSource
+from app.models.identity import UserAccount
+from app.api.routes.auth import router as auth_router
 from app.api.routes.tickets import router as tickets_router
 from app.api.routes.knowledge import router as knowledge_router
 
