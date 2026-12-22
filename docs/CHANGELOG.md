@@ -131,4 +131,13 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Exceeded requests receive HTTP 429 and a Retry-After header.
 - Added automated tests for login throttling and non-sensitive endpoint behavior.
 - This is not a distributed limiter: state is per process and resets on restart. Configure a trusted gateway/WAF for multi-worker production deployments.
-- CI validation is pending; no passing test claim is made yet.
+- CI exposed shared in-process state across TestClient tests; an explicit test reset hook is now committed. The final combined CI result is pending.
+
+
+## Unreleased - M9C individual session revocation
+- Added a unique jti to each newly issued access token and require it during token validation.
+- Added a database-backed revoked_access_tokens record and check on authenticated requests.
+- Added POST /api/v1/auth/logout to revoke only the presented token; other active sessions for the same user remain valid.
+- Added an integration test for logout, rejected reuse of the revoked token and continued validity of a second session.
+- Added documentation for testing and migration limitations. CI validation is pending.
+- Revocation records currently remain in the database after token expiry; automated cleanup and account-wide revocation remain future work.
