@@ -227,3 +227,27 @@ Date: 2026-12-22
 - Added tests in `backend/tests/test_rate_limit.py` and updated README, testing guide and milestone tracker.
 - Validation: GitHub Actions has been triggered by the code commits; inspect the latest run before marking this submilestone CI-verified.
 - Limitations: in-memory state is per worker and resets on restart; no shared Redis/gateway limiter, password reset, MFA or token revocation is implemented.
+
+
+## M9B validation correction and M9C session revocation
+Date: 2026-12-22
+
+CI investigation:
+- The first M9B backend runs failed because Starlette TestClient uses a stable in-process peer address; changing the test base_url did not isolate the rate-limit buckets.
+- Added reset_rate_limit_state() and an autouse pytest fixture to clear process-local buckets between tests. The rate-limit test itself still exercises the 11th login attempt and expects HTTP 429.
+- Earlier M9B CI failures are recorded as failures, not hidden or described as passing. The latest code commit needs a fresh successful workflow before M9B can be marked CI-verified.
+
+M9C implementation:
+- Added a unique jti claim to each access token and reject tokens without that claim.
+- Added a persistent revoked_access_tokens model and database lookup in get_current_user.
+- Added POST /api/v1/auth/logout. It revokes the exact bearer token presented; other sessions remain active.
+- Added an integration test proving that the revoked token receives 401 while a second token for the same account remains valid.
+- Updated README, testing guide, milestone tracker and changelog.
+
+Limitations:
+- This is individual-session logout, not revoke-all or password-reset/session invalidation.
+- Revocation rows are not yet automatically deleted after token expiry.
+- The new table is picked up by create_all for fresh development DBs; existing DBs need an Alembic migration, which is not implemented.
+- M9C is committed but not CI-verified at the time of this log entry.
+
+Next: inspect the newest backend CI run and fix any failures before moving on to Alembic migration work and the reviewer frontend.
