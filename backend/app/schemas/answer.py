@@ -19,6 +19,7 @@ class AnswerCitation(BaseModel):
 
 
 class AnswerDraftResponse(BaseModel):
+    draft_id: str | None = None
     tenant_id: str
     query: str
     answer: str
