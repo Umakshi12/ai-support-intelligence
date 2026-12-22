@@ -272,8 +272,8 @@ Implemented:
 - Added .github/workflows/frontend-build.yml to install and build the Next.js app on relevant changes.
 
 Validation status:
-- Frontend build workflow run and backend CORS test are pending. Do not call the frontend build-verified until the workflow completes successfully.
-- Backend M9B/M9C test run 51065153123 previously passed 54 tests before the new CORS test was added.
+- Frontend build passed in GitHub Actions run [51065945807](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945807).
+- Backend CORS preflight and regression suite passed 55 tests in run [51065945832](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945832).
 
 Limitations:
 - Token is stored in sessionStorage, which is exposed to same-origin JavaScript; production should move to an appropriately secured httpOnly cookie/BFF session design.
@@ -281,3 +281,11 @@ Limitations:
 - The UI only approves/rejects drafts; it never sends messages.
 
 Next: inspect frontend build and backend CI results, fix any issues, then add reviewer workflow polish and admin member management.
+
+
+## M10 initial frontend CI verification
+
+- Next.js build workflow [51065945807](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945807) completed successfully.
+- Backend tests [51065945832](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945832) completed successfully with 55 passed, including the CORS preflight test.
+- The frontend is now build-verified, but not yet functionally browser-tested against a live backend in a deployed environment.
+- Remaining: admin member-management UI, component tests, accessibility review, secure production session design and deployment.
