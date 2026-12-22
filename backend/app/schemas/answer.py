@@ -25,6 +25,7 @@ class AnswerDraftResponse(BaseModel):
     answer: str
     evidence_status: Literal["supported", "insufficient"]
     citations: list[AnswerCitation] = Field(default_factory=list)
+    evidence_snapshot: list[dict] = Field(default_factory=list)
     escalation_required: bool
     escalation_reason: str | None = None
     review_status: Literal["pending_review"] = "pending_review"
