@@ -315,3 +315,7 @@ npm run dev
 Open http://localhost:3000. Set NEXT_PUBLIC_API_BASE_URL in frontend/.env.local if the API is hosted elsewhere. The backend defaults CORS_ALLOWED_ORIGINS to http://localhost:3000; set it to a comma-separated allowlist of exact frontend origins when deploying. Do not use a wildcard origin for an authenticated application.
 
 The initial frontend is a functional reviewer MVP, not a finished product. Admin member-management screens, responsive/accessibility review, frontend component tests, deployment and production cookie-based session handling remain outstanding. The frontend build workflow passed in GitHub Actions run 51065945807. The backend CORS and regression suite passed 55 tests in run 51065945832.
+
+
+### Admin team management (M10 extension)
+Administrators can open **Team members** in the frontend to list tenant members, create 48-hour invitations, assign admin/reviewer/agent roles, and activate or deactivate accounts. Invitation delivery is not configured: the UI displays the one-time token for secure manual sharing and clearly reports `not_sent`. The backend remains authoritative for tenant scope and last-admin/self-deactivation safeguards. This UI is part of the frontend build but still requires browser-level verification.
