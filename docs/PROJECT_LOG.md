@@ -293,3 +293,7 @@ Next: inspect frontend build and backend CI results, fix any issues, then add re
 
 ## 2026-12-22 - M10 administrator team workspace
 Added an admin-only Team members section to the Next.js reviewer workspace. It loads tenant members from `GET /api/v1/users`, creates invitations through `POST /api/v1/users/invitations`, changes roles through `PATCH /api/v1/users/{id}/role`, and toggles active status through `PATCH /api/v1/users/{id}/status`. The UI exposes the one-time invitation token because the API returns `delivery_status: not_sent`; it does not imply email delivery. Existing backend safeguards remain the authority. Frontend build and browser integration checks are pending for this commit.
+
+
+## 2026-12-22 - M9D Alembic migration foundation
+Added Alembic to backend dependencies, created `backend/alembic.ini`, an environment that loads all SQLAlchemy models and reads `DATABASE_URL`, and the initial `0001_initial_schema` baseline. Added a migration test that upgrades a temporary SQLite database, verifies expected tables, runs `alembic check`, and downgrades to base. API startup now gates `Base.metadata.create_all` behind `AUTO_CREATE_SCHEMA` (default true for development/tests); deployments should set it to false and apply migrations before starting workers. The baseline uses metadata create_all/drop_all and is not capable of altering columns in an arbitrary pre-existing schema. GitHub Actions validation is pending.
