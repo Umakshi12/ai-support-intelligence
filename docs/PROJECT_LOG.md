@@ -118,7 +118,7 @@ Next: enforce principal-derived tenant identity on all tenant data routes; then 
 
 
 ## Milestone 8B: Authenticated tenant isolation
-Status: Implemented in repository; automated CI result pending.
+Status: Implemented; automated tests passed in GitHub Actions run 51020442553 (all steps successful).
 
 Changes:
 - Knowledge source upload/list/read/delete, indexing, search and answer drafting now require bearer authentication.
