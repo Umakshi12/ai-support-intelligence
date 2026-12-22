@@ -323,3 +323,4 @@ alembic history
 - No live production database or deployment role has been tested.
 - SQLite does not provide equivalent database RLS; it retains app-level tenant filters.
 - Ticket store remains in-memory.
+\n\n### M9D validation outcome\n- PostgreSQL 16 migration and RLS integration passed in GitHub Actions run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651).\n- Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- This does not validate production DB role grants or a deployed environment.\n
