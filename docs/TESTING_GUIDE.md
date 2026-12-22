@@ -258,3 +258,17 @@ DATABASE_URL=sqlite:///./migration-check.db alembic downgrade base
 ```
 
 On Windows PowerShell, set environment variables with `$env:DATABASE_URL="sqlite:///./migration-check.db"` and `$env:AUTO_CREATE_SCHEMA="false"` before invoking Alembic. Do not run downgrade against a database containing user data. For PostgreSQL, test on a disposable instance and verify backups/restore before rollout. The initial baseline creates/drops the metadata schema; it does not alter existing columns.
+
+
+## PostgreSQL RLS integration test
+
+The normal backend suite runs against SQLite. A separate GitHub Actions workflow validates PostgreSQL-specific RLS behavior using PostgreSQL 16.
+
+To run it locally with a disposable PostgreSQL database:
+1. Set `POSTGRES_RLS_TEST_URL` and `DATABASE_URL` to an administrative PostgreSQL connection string for the test database.
+2. From `backend/`, apply migrations: `alembic upgrade head`.
+3. Run: `pytest -q tests/test_postgres_rls_integration.py`.
+
+The integration test creates a temporary-purpose runtime role named `ai_support_rls_test` with NOBYPASSRLS, grants table access, verifies that all five tenant tables have RLS enabled and forced, and checks that tenant A can only read its own knowledge source and cannot insert a tenant B row. Use only a disposable test database: the test creates role state and test rows. Do not use production credentials.
+
+For deployments, the API must use a non-superuser, non-owner role without BYPASSRLS; migrations should run with a separate schema-owner/migration role. The ordinary SQLite suite does not prove PostgreSQL RLS enforcement.
