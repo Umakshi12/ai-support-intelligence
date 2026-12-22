@@ -248,3 +248,7 @@ Added `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`, restricted to
 Automated tests cover exact approved text, changed text, wrong tenant, pending, rejected, insufficient evidence, content tampering after approval and deactivation of the approving reviewer. GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) passed all 51 tests on code commit `8266d8f69629aaf742503d873bb90b2425333b6b`.
 
 Remaining security gap: review audit rows are not cryptographically tamper-evident against privileged database access. A hash chain, DB-level write restrictions/triggers, migrations, PostgreSQL RLS and a security review remain outstanding. No messaging adapter or reviewer frontend exists yet.
+
+
+## M9 security update
+M9A added a threat model and scheduled/push dependency audit workflow. M9B added process-local sliding-window throttling for login, bootstrap and invitation POST endpoints. The limiter is a development-stage defense-in-depth control, not a distributed production control. CI verification and dependency-audit review remain pending.
