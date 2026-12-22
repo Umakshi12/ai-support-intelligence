@@ -382,5 +382,260 @@
         "text": "Workspace administrators can invite colleagues from Settings, then Members."
       }
     ]
+  },
+  {
+    "query": "The refund is still missing after a week. When should it show up?",
+    "relevant_ids": [
+      "refund-policy"
+    ],
+    "corpus": [
+      {
+        "id": "refund-policy",
+        "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."
+      },
+      {
+        "id": "invoice-copy",
+        "text": "A copy of an invoice can be downloaded from the Billing history page."
+      },
+      {
+        "id": "tax-receipt",
+        "text": "Tax receipts are attached to paid invoices and can be downloaded from billing history."
+      },
+      {
+        "id": "payment-method",
+        "text": "Update a credit card or payment method in Settings under Billing and payment details."
+      },
+      {
+        "id": "cancel-plan",
+        "text": "To cancel a subscription, open Settings, choose Plan, and select Cancel subscription."
+      },
+      {
+        "id": "pause-plan",
+        "text": "Eligible accounts can pause a subscription for one billing cycle from the Plan page."
+      }
+    ]
+  },
+  {
+    "query": "I was charged twice. Can you tell me the duplicate charge refund timeline?",
+    "relevant_ids": [
+      "refund-policy"
+    ],
+    "corpus": [
+      {
+        "id": "refund-policy",
+        "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."
+      },
+      {
+        "id": "payment-method",
+        "text": "Update a credit card or payment method in Settings under Billing and payment details."
+      },
+      {
+        "id": "invoice-copy",
+        "text": "A copy of an invoice can be downloaded from the Billing history page."
+      },
+      {
+        "id": "tax-receipt",
+        "text": "Tax receipts are attached to paid invoices and can be downloaded from billing history."
+      },
+      {
+        "id": "cancel-plan",
+        "text": "To cancel a subscription, open Settings, choose Plan, and select Cancel subscription."
+      },
+      {
+        "id": "pause-plan",
+        "text": "Eligible accounts can pause a subscription for one billing cycle from the Plan page."
+      }
+    ]
+  },
+  {
+    "query": "My team member needs access to our account. How do I add them?",
+    "relevant_ids": [
+      "workspace-invite"
+    ],
+    "corpus": [
+      {
+        "id": "workspace-invite",
+        "text": "Workspace administrators can invite colleagues from Settings, then Members."
+      },
+      {
+        "id": "team-removal",
+        "text": "An administrator can remove a teammate from Settings, Members, and the member actions menu."
+      },
+      {
+        "id": "role-permissions",
+        "text": "Only workspace owners and admins can change member roles in the Members settings."
+      },
+      {
+        "id": "email-change",
+        "text": "To change your account email, open Profile settings and verify the new address."
+      },
+      {
+        "id": "export-data",
+        "text": "Workspace owners can export account data as a CSV file from the Security and data page."
+      },
+      {
+        "id": "mfa-recovery",
+        "text": "If multi-factor authentication is unavailable, use a saved recovery code or contact support for identity verification."
+      }
+    ]
+  },
+  {
+    "query": "I need to remove a colleague's access, not invite a new user.",
+    "relevant_ids": [
+      "team-removal"
+    ],
+    "corpus": [
+      {
+        "id": "team-removal",
+        "text": "An administrator can remove a teammate from Settings, Members, and the member actions menu."
+      },
+      {
+        "id": "workspace-invite",
+        "text": "Workspace administrators can invite colleagues from Settings, then Members."
+      },
+      {
+        "id": "role-permissions",
+        "text": "Only workspace owners and admins can change member roles in the Members settings."
+      },
+      {
+        "id": "email-change",
+        "text": "To change your account email, open Profile settings and verify the new address."
+      },
+      {
+        "id": "export-data",
+        "text": "Workspace owners can export account data as a CSV file from the Security and data page."
+      },
+      {
+        "id": "password-reset",
+        "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."
+      }
+    ]
+  },
+  {
+    "query": "I can sign in but my verification app is unavailable. What recovery options exist?",
+    "relevant_ids": [
+      "mfa-recovery"
+    ],
+    "corpus": [
+      {
+        "id": "mfa-recovery",
+        "text": "If multi-factor authentication is unavailable, use a saved recovery code or contact support for identity verification."
+      },
+      {
+        "id": "password-reset",
+        "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."
+      },
+      {
+        "id": "email-change",
+        "text": "To change your account email, open Profile settings and verify the new address."
+      },
+      {
+        "id": "role-permissions",
+        "text": "Only workspace owners and admins can change member roles in the Members settings."
+      },
+      {
+        "id": "team-removal",
+        "text": "An administrator can remove a teammate from Settings, Members, and the member actions menu."
+      },
+      {
+        "id": "workspace-invite",
+        "text": "Workspace administrators can invite colleagues from Settings, then Members."
+      }
+    ]
+  },
+  {
+    "query": "Can I temporarily suspend billing for one month instead of cancelling?",
+    "relevant_ids": [
+      "pause-plan"
+    ],
+    "corpus": [
+      {
+        "id": "pause-plan",
+        "text": "Eligible accounts can pause a subscription for one billing cycle from the Plan page."
+      },
+      {
+        "id": "cancel-plan",
+        "text": "To cancel a subscription, open Settings, choose Plan, and select Cancel subscription."
+      },
+      {
+        "id": "refund-policy",
+        "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."
+      },
+      {
+        "id": "payment-method",
+        "text": "Update a credit card or payment method in Settings under Billing and payment details."
+      },
+      {
+        "id": "invoice-copy",
+        "text": "A copy of an invoice can be downloaded from the Billing history page."
+      },
+      {
+        "id": "tax-receipt",
+        "text": "Tax receipts are attached to paid invoices and can be downloaded from billing history."
+      }
+    ]
+  },
+  {
+    "query": "Where can I get an invoice versus a tax receipt?",
+    "relevant_ids": [
+      "invoice-copy",
+      "tax-receipt"
+    ],
+    "corpus": [
+      {
+        "id": "invoice-copy",
+        "text": "A copy of an invoice can be downloaded from the Billing history page."
+      },
+      {
+        "id": "tax-receipt",
+        "text": "Tax receipts are attached to paid invoices and can be downloaded from billing history."
+      },
+      {
+        "id": "payment-method",
+        "text": "Update a credit card or payment method in Settings under Billing and payment details."
+      },
+      {
+        "id": "refund-policy",
+        "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."
+      },
+      {
+        "id": "cancel-plan",
+        "text": "To cancel a subscription, open Settings, choose Plan, and select Cancel subscription."
+      },
+      {
+        "id": "pause-plan",
+        "text": "Eligible accounts can pause a subscription for one billing cycle from the Plan page."
+      }
+    ]
+  },
+  {
+    "query": "Does the product support exporting chat transcripts to PDF?",
+    "relevant_ids": [],
+    "corpus": [
+      {
+        "id": "export-data",
+        "text": "Workspace owners can export account data as a CSV file from the Security and data page."
+      },
+      {
+        "id": "invoice-copy",
+        "text": "A copy of an invoice can be downloaded from the Billing history page."
+      },
+      {
+        "id": "tax-receipt",
+        "text": "Tax receipts are attached to paid invoices and can be downloaded from billing history."
+      },
+      {
+        "id": "workspace-invite",
+        "text": "Workspace administrators can invite colleagues from Settings, then Members."
+      },
+      {
+        "id": "team-removal",
+        "text": "An administrator can remove a teammate from Settings, Members, and the member actions menu."
+      },
+      {
+        "id": "password-reset",
+        "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."
+      }
+    ]
   }
-]\n
+]
