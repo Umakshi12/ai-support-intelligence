@@ -201,6 +201,8 @@ def search_knowledge(
         "source_id": source.id,
         "source_name": source.source_name,
         "chunk_index": chunk.chunk_index,
+        "char_start": chunk.char_start,
+        "char_end": chunk.char_end,
         "text": chunk.text,
     } for chunk, source in rows]
     if not documents:
@@ -245,7 +247,7 @@ def search_knowledge(
         results.append({
             key: value for key, value in item.items()
             if key in {
-                "chunk_id", "source_id", "source_name", "chunk_index", "text",
+                "chunk_id", "source_id", "source_name", "chunk_index", "char_start", "char_end", "text",
                 "score", "semantic_score", "lexical_score", "retrieval_score",
             }
         })
