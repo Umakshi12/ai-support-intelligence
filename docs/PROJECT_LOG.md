@@ -338,3 +338,12 @@ Validation and limitations:
 - Browser E2E tests for login/refresh/logout and reviewer/admin flows are not yet implemented.
 - Production HTTPS, Secure cookie behavior, CSP, reverse-proxy origin and CSRF review remain required.
 \n\nM10C validation update:\n- Frontend build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911).\n- Browser E2E validation remains open; build success is not evidence of runtime cookie/proxy correctness.\n
+
+## M10D: Playwright browser test harness
+Date: 2026-12-22
+
+- Added `@playwright/test`, `frontend/playwright.config.ts` and `frontend/e2e/session.spec.ts`.
+- Added `.github/workflows/frontend-e2e.yml` to provision a disposable SQLite-backed FastAPI API, bootstrap a synthetic admin, run Next.js and execute Chromium browser tests.
+- Tests cover login response secrecy, httpOnly/SameSite cookie flags, reload session restore, absence of bearer token from Web Storage, admin member list, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.
+- Updated README, milestone tracker, testing guide, engineering master document, threat model and changelog.
+- Validation: the new E2E workflow has been triggered; inspect its result before marking M10D verified. Full reviewer decision and invitation flows remain future coverage.
