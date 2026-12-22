@@ -319,3 +319,15 @@ The initial frontend is a functional reviewer MVP, not a finished product. Admin
 
 ### Admin team management (M10 extension)
 Administrators can open **Team members** in the frontend to list tenant members, create 48-hour invitations, assign admin/reviewer/agent roles, and activate or deactivate accounts. Invitation delivery is not configured: the UI displays the one-time token for secure manual sharing and clearly reports `not_sent`. The backend remains authoritative for tenant scope and last-admin/self-deactivation safeguards. This UI is part of the frontend build but still requires browser-level verification.
+
+
+### Database migrations (Alembic)
+The backend now has an Alembic migration environment under `backend/alembic/` and an initial schema baseline (`0001_initial_schema`). Install backend dependencies, then from `backend/` run:
+
+```bash
+alembic upgrade head
+alembic current
+alembic check
+```
+
+For a production deployment, set `AUTO_CREATE_SCHEMA=false` so API startup does not attempt implicit schema creation. Set `DATABASE_URL` to the target SQLAlchemy database URL and apply `alembic upgrade head` as a deployment/release step before starting API workers. The default `AUTO_CREATE_SCHEMA=true` is retained for local development and existing tests. The initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`; future revisions must use explicit Alembic operations. `create_all` does not alter existing columns, so inspect and back up an existing database before migration; this baseline is not a general repair mechanism for arbitrary schema drift.
