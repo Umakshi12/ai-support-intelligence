@@ -347,3 +347,9 @@ A PostgreSQL GitHub Actions workflow now runs migrations against PostgreSQL 16 a
 
 **Security limitation:** this is an RLS foundation, not production readiness. It has not yet been validated against a live production database, and the application must never connect using a superuser or `BYPASSRLS` role. Ticket records remain in-memory and are not covered by database RLS. The PostgreSQL 16 workflow passed in run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651); deployment-role review remains outstanding.
 \n\n**M9D CI evidence:** PostgreSQL RLS migration and tenant isolation integration passed in [run 51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651). Backend regression tests passed in [run 51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694). These runs validate the committed implementation, not a production deployment.\n
+
+## Frontend session security update (M10 BFF)
+
+The browser no longer stores the backend bearer token in `sessionStorage` or sends an Authorization header. Sign-in goes through `POST /api/session/login`; the Next.js server stores the backend token in an httpOnly, SameSite=Lax cookie. The browser calls same-origin `/api/backend/*` routes, and the server-side proxy attaches the bearer token when forwarding to FastAPI. `GET /api/session/me` validates the session; `POST /api/session/logout` revokes the backend token and clears the cookie. Mutating BFF requests require a matching Origin header.
+
+Configure `BACKEND_API_URL=http://localhost:8000` in `frontend/.env.local`. This variable is server-only and must not use the `NEXT_PUBLIC_` prefix. In production, deploy the frontend and BFF over HTTPS so the cookie receives the Secure attribute. The BFF reduces token exposure to browser JavaScript; it does not eliminate XSS or replace CSP, dependency hygiene, CSRF review, or secure deployment configuration.
