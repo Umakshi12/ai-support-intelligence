@@ -115,5 +115,5 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Added `POST /api/v1/reviews/drafts/{draft_id}/send-authorization` for a policy decision on exact approved content.
 - The endpoint explicitly returns `message_delivery_enabled: false` and `message_sent: false`; no messaging adapter is connected and no customer message is sent.
 - Added integration tests for exact-content authorization and denial of changed text, wrong tenant, pending, rejected, insufficient-evidence, tampered content and inactive approver cases.
-- CI validation for the final code commit is pending.
+- GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) passed all 51 tests on code commit `8266d8f69629aaf742503d873bb90b2425333b6b`.
 - Remaining: tamper-evident audit chain/DB controls, migrations, PostgreSQL RLS, reviewer frontend and messaging integration.
