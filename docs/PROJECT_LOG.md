@@ -198,3 +198,20 @@ Limitations:
 - No messaging adapter, migrations, PostgreSQL RLS, reviewer frontend or production deployment.
 
 Next: confirm CI on the final code commit, then implement tamper-evident audit controls before considering a messaging integration.
+
+
+## Milestone 9A: security baseline (in progress)
+Date: 2026-12-22
+
+Changes committed:
+- Added `docs/THREAT_MODEL.md`, documenting assets, actors, trust boundaries, current mitigations, threats, security invariants and release-blocking gaps.
+- Added `.github/workflows/security-audit.yml` to install pip-audit, scan `backend/requirements.txt` on pushes and pull requests, run weekly and upload a JSON report artifact.
+- Updated README and milestone tracker. Application version remains 0.9.0 because no runtime API behavior changed.
+
+Validation status:
+- Repository writes succeeded. The dependency-audit workflow's first execution has not yet been inspected; no vulnerability-free claim is made.
+- Existing 51-test result belongs to the earlier M8C3 code commit, not these documentation/workflow commits. No new backend tests were run because this submilestone adds no runtime code.
+
+Next:
+- Inspect the first pip-audit workflow run and disposition findings.
+- Continue M9 with route-level security tests, rate limiting/session controls, migrations/RLS and answer-quality evaluation.
