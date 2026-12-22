@@ -41,3 +41,18 @@ class UserInvitation(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
+
+
+class RevokedAccessToken(Base):
+    """Revocation record for an individual signed access-token session."""
+
+    __tablename__ = "revoked_access_tokens"
+
+    token_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
