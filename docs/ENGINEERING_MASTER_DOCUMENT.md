@@ -70,7 +70,7 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 
 ## Validation record
 - v0.4.0 GitHub Actions run 51002496572 completed successfully, including dependency installation and the test step.
-- v0.5.0 changes are committed; CI must be checked before claiming tests pass.
+- v0.5.0 code and retrieval tests passed in GitHub Actions run 51012410255 on commit 48024c2a6b3dcd12b187b80fac05ac59030a7b5d (dataset/evaluator revision). Documentation-only follow-up commits triggered separate workflow runs; their status is tracked independently.
 - The optional comparison evaluator downloads and uses the actual local embedding model; no real-model benchmark metrics are recorded yet.
 - The ticket generator uses seed 42; its split is deterministic but not stratified, and templates require human review before use as a serious benchmark.
 - The 12-query retrieval fixture is hand-labelled synthetic data. It is useful for repeatable regression checks but is too small to support general quality claims.
