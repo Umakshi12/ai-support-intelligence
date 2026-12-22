@@ -289,3 +289,7 @@ Next: inspect frontend build and backend CI results, fix any issues, then add re
 - Backend tests [51065945832](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065945832) completed successfully with 55 passed, including the CORS preflight test.
 - The frontend is now build-verified, but not yet functionally browser-tested against a live backend in a deployed environment.
 - Remaining: admin member-management UI, component tests, accessibility review, secure production session design and deployment.
+
+
+## 2026-12-22 - M10 administrator team workspace
+Added an admin-only Team members section to the Next.js reviewer workspace. It loads tenant members from `GET /api/v1/users`, creates invitations through `POST /api/v1/users/invitations`, changes roles through `PATCH /api/v1/users/{id}/role`, and toggles active status through `PATCH /api/v1/users/{id}/status`. The UI exposes the one-time invitation token because the API returns `delivery_status: not_sent`; it does not imply email delivery. Existing backend safeguards remain the authority. Frontend build and browser integration checks are pending for this commit.
