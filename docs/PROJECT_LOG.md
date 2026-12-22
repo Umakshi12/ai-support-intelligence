@@ -248,6 +248,11 @@ Limitations:
 - This is individual-session logout, not revoke-all or password-reset/session invalidation.
 - Revocation rows are not yet automatically deleted after token expiry.
 - The new table is picked up by create_all for fresh development DBs; existing DBs need an Alembic migration, which is not implemented.
-- M9C is committed but not CI-verified at the time of this log entry.
+- Validation: GitHub Actions run [51065153123](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153123) completed successfully; the test step reports 54 passed in 6.76 seconds. Dependency audit run [51065153026](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153026) also completed successfully.
 
 Next: inspect the newest backend CI run and fix any failures before moving on to Alembic migration work and the reviewer frontend.
+
+
+## M9B and M9C CI verification
+
+GitHub Actions run [51065153123](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153123) completed successfully on code commit b1cb415bc7f327033967a513705c5d6396c8e981. The backend test step reports 54 passed in 6.76 seconds. The dependency audit workflow [51065153026](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153026) also completed successfully. The earlier rate-limit test failures remain in GitHub history; the final test-isolation correction was validated by this successful run.
