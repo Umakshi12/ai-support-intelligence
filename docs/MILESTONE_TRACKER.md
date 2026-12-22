@@ -152,7 +152,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Run dependency/security scans and a documented threat-model review.
 
 ### M10 - Reviewer product and integrations
-- [ ] Build Next.js reviewer workspace: inbox, evidence panel, editable draft, citations, approve/reject and audit history.
+- [~] Build Next.js reviewer workspace: sign-in, inbox, evidence panel, editable draft, approve/reject and audit history implemented; frontend CI build pending.
 - [ ] Add role-aware admin member management UI.
 - [ ] Add secure invitation email delivery.
 - [ ] Add one messaging integration only after M8C3 and M9 controls are complete.
