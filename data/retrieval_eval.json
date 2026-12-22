@@ -1,0 +1,42 @@
+[
+  {
+    "query": "How long does a billing refund take?",
+    "relevant_ids": ["refund-policy"],
+    "corpus": [
+      {"id": "refund-policy", "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."},
+      {"id": "password-reset", "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."},
+      {"id": "workspace-invite", "text": "Workspace administrators can invite colleagues from Settings, then Members."},
+      {"id": "invoice-copy", "text": "A copy of an invoice can be downloaded from the Billing history page."}
+    ]
+  },
+  {
+    "query": "I cannot sign in because I forgot my password",
+    "relevant_ids": ["password-reset"],
+    "corpus": [
+      {"id": "password-reset", "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."},
+      {"id": "refund-policy", "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."},
+      {"id": "workspace-invite", "text": "Workspace administrators can invite colleagues from Settings, then Members."},
+      {"id": "invoice-copy", "text": "A copy of an invoice can be downloaded from the Billing history page."}
+    ]
+  },
+  {
+    "query": "Where can I invite a teammate to our workspace?",
+    "relevant_ids": ["workspace-invite"],
+    "corpus": [
+      {"id": "workspace-invite", "text": "Workspace administrators can invite colleagues from Settings, then Members."},
+      {"id": "password-reset", "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."},
+      {"id": "refund-policy", "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."},
+      {"id": "invoice-copy", "text": "A copy of an invoice can be downloaded from the Billing history page."}
+    ]
+  },
+  {
+    "query": "How do I download an invoice receipt?",
+    "relevant_ids": ["invoice-copy"],
+    "corpus": [
+      {"id": "invoice-copy", "text": "A copy of an invoice can be downloaded from the Billing history page."},
+      {"id": "password-reset", "text": "Customers can reset a forgotten password from the sign-in page using their registered email address."},
+      {"id": "refund-policy", "text": "Billing refunds are reviewed by the finance team and usually appear within five to seven business days."},
+      {"id": "workspace-invite", "text": "Workspace administrators can invite colleagues from Settings, then Members."}
+    ]
+  }
+]
