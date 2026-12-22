@@ -19,6 +19,7 @@ app = FastAPI(
         "require human approval before sending."
     ),
 )
+app.include_router(auth_router)
 app.include_router(tickets_router)
 app.include_router(knowledge_router)
 
