@@ -267,3 +267,14 @@ Security and operational limits: revocation entries are not yet cleaned up after
 
 ### M9B/M9C validation record
 GitHub Actions run [51065153123](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153123) passed all 54 backend tests on code commit b1cb415bc7f327033967a513705c5d6396c8e981. The dependency audit run [51065153026](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153026) completed successfully. This verifies the process-local throttling and individual token revocation tests; it does not make either control production-complete.
+
+
+## M10 - reviewer frontend MVP
+
+Frontend stack: Next.js App Router, React, TypeScript and CSS. The initial reviewer UI implements sign-in, current-user validation, tenant-scoped inbox listing, draft detail, evidence snapshot, editable pending response, approve/reject actions and audit event history. It uses the existing FastAPI contracts rather than introducing a parallel data model.
+
+Authentication: the MVP stores the bearer token in browser sessionStorage and attaches it to API requests. Sign-out calls the backend revocation endpoint. This is acceptable only as an initial development MVP; sessionStorage is accessible to same-origin JavaScript and is not the preferred production token boundary. A production implementation should use a backend-for-frontend or equivalent secure httpOnly cookie session design, with CSRF protections where applicable.
+
+CORS: FastAPI reads CORS_ALLOWED_ORIGINS as a comma-separated exact-origin allowlist. The default is http://localhost:3000. Credentials are disabled; Authorization and Content-Type headers are allowed. The frontend build is checked by .github/workflows/frontend-build.yml.
+
+Current gaps: admin member management UI, component tests, accessibility review, deployment and production session design. The UI does not call a messaging provider and approval does not send a customer message. CI status must be checked before describing the frontend as build-verified.
