@@ -145,13 +145,6 @@ def update_member_role(
         raise HTTPException(status_code=404, detail="User not found.")
 
     if member.role == "admin" and payload.role != "admin" and member.is_active:
-        active_admin_count = db.scalar(
-            select(UserAccount).where(
-                UserAccount.tenant_id == admin.tenant_id,
-                UserAccount.role == "admin",
-                UserAccount.is_active.is_(True),
-            ).count()
-        ) if False else None
         admins = db.scalars(
             select(UserAccount).where(
                 UserAccount.tenant_id == admin.tenant_id,
