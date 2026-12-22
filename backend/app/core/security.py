@@ -13,7 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
+from app.core.database import get_db, set_tenant_context
 from app.models.identity import RevokedAccessToken, UserAccount
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -101,6 +101,9 @@ def get_current_user(
         raise HTTPException(status_code=401, detail="User account is unavailable.")
     if user.tenant_id != claims["tenant_id"] or user.role != claims["role"]:
         raise HTTPException(status_code=401, detail="Access token no longer matches the account.")
+    # Set transaction-local context before tenant-owned ORM queries run. PostgreSQL
+    # RLS policies fail closed when this setting is absent or empty.
+    set_tenant_context(db, user.tenant_id)
     revoked = db.scalar(select(RevokedAccessToken).where(RevokedAccessToken.token_id == claims["jti"]))
     if revoked is not None:
         raise HTTPException(status_code=401, detail="Access token has been revoked.")
