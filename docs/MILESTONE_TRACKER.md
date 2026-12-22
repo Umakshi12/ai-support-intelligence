@@ -21,7 +21,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; browser E2E remains open |
+| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; browser E2E workflow added; latest run pending |
 | Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
@@ -221,6 +221,15 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Require a matching Origin header for mutating BFF requests.
 - [x] Replace public backend URL configuration with server-only `BACKEND_API_URL`.
 - [x] Next.js build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911).
-- [ ] Add browser end-to-end tests for login, refresh, expired session, logout, reviewer actions and admin member management.
+- [~] Add Playwright browser tests for login, refresh, logout, admin member access, unauthenticated proxy denial and cross-origin mutation rejection; workflow added, CI pending.\n- [ ] Expand browser coverage to reviewer edit/approve/reject, expired token and invitation flows.
 - [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
 \n\n### M10C build validation result\n- [x] Next.js build completed successfully in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911), including dependency installation and production build.\n- [ ] Browser E2E and security behavior tests remain outstanding.\n
+
+### M10D - BFF browser integration tests (workflow added; CI pending)
+- [x] Add Playwright configuration and Chromium test suite.
+- [x] Test login response does not expose access token and cookie is httpOnly/SameSite=Lax.
+- [x] Test session restoration after reload and no bearer token in sessionStorage/localStorage.
+- [x] Test admin member workspace access and logout cookie clearing.
+- [x] Test unauthenticated proxy rejection and cross-origin mutation rejection.
+- [x] Add GitHub Actions workflow that starts disposable SQLite FastAPI and Next.js services.
+- [ ] Verify the new workflow passes; add coverage for reviewer decisions, expired token and invitations.
