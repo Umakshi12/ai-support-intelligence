@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M9B - sensitive endpoint throttling implemented; a test-isolation fix is committed and its latest CI run is pending. Application version remains 0.9.0. Initial M10 frontend build passed in run 51065945807; backend CORS/regression tests passed 55 tests in run 51065945832.  
+**Current stage:** M10 reviewer/admin frontend MVP and Alembic baseline are implemented. PostgreSQL RLS foundation M9D has been committed; its dedicated PostgreSQL CI run is pending. Latest known backend tests, frontend build and dependency audit passed in runs 51068791254, 51068673689 and 51068791411 respectively. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -199,3 +199,16 @@ The admin UI has been committed, but do not mark the milestone fully verified un
 - [ ] Add explicit follow-on revisions for all future schema changes; add PostgreSQL RLS separately.
 
 Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all` to establish the first versioned schema. It does not alter existing columns or reconcile arbitrary schema drift. Existing databases must be backed up and inspected before applying it.
+
+
+## M9D - PostgreSQL row-level security foundation (implementation committed; CI pending)
+- [x] Add Alembic revision `0002_postgresql_rls` to enable and FORCE RLS on knowledge sources, chunks, embeddings, answer drafts and review audit events.
+- [x] Add transaction-local tenant context using PostgreSQL `set_config('app.current_tenant_id', tenant_id, true)` after the authenticated database-backed user is resolved.
+- [x] Keep SQLite behavior unchanged; the tenant context helper is a no-op on SQLite.
+- [x] Add unit tests for dialect-aware context behavior.
+- [x] Add a dedicated PostgreSQL 16 GitHub Actions service workflow that applies migrations and runs a live RLS integration test with a non-superuser, non-owner, NOBYPASSRLS runtime role.
+- [ ] Verify the PostgreSQL workflow passes on the latest commit before marking this milestone complete.
+- [ ] Test all five protected tables with cross-tenant read/write attempts and verify deployed runtime role grants.
+- [ ] Add tenant-aware RLS for future durable ticket storage when tickets move out of process memory.
+
+**Important operational requirement:** PostgreSQL app connections must use a role that is not a superuser, does not have BYPASSRLS, and is not the table owner. Use separate migration and runtime credentials. Identity/invitation tables are not RLS-protected because unauthenticated bootstrap/login/invitation acceptance need access before a tenant context exists; application-level controls remain mandatory there.
