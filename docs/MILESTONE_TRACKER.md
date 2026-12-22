@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** Milestone 8C2 - persistent drafts and human review workflow  
+**Current stage:** Milestone 8C2 - persistent drafts and human review workflow (CI-verified)  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -128,7 +128,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Record create/edit/approve/reject events with content snapshots and hashes.
 - [x] Lock edits and further decisions after approval/rejection.
 - [x] Keep send_allowed=false; no send integration.
-- [~] Automated tests committed; wait for the current GitHub Actions run before marking CI-verified.
+- [x] Automated tests passed in GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269), including dependency installation and the test step.
 - Important limitation: audit events are append-only through the application API, not cryptographically tamper-evident; a database administrator could still alter rows. No DB trigger/permissions or hash chain yet.
 
 ### M8C3 - Server-side approval gate (next)
