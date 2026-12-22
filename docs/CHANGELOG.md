@@ -178,3 +178,9 @@ undefined
 - Replaced NEXT_PUBLIC_API_BASE_URL with server-only BACKEND_API_URL.
 - Frontend build and browser E2E validation are pending. Production HTTPS, CSP and deployment origin/CSRF review remain required.
 \n\n### M10C build validation\n- The Next.js production build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911). Browser E2E validation remains outstanding.\n
+
+## Unreleased - M10D Playwright browser tests
+- Added Playwright Chromium test harness for the BFF session and admin workspace.
+- Added browser checks for login token secrecy, httpOnly/SameSite cookie flags, session restoration, Web Storage absence, logout, unauthenticated proxy denial and cross-origin mutation rejection.
+- Added GitHub Actions workflow that provisions a disposable SQLite-backed API and Next.js frontend.
+- CI validation is pending; reviewer decision and invitation flows remain untested.
