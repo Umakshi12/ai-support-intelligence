@@ -124,3 +124,11 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Added `.github/workflows/security-audit.yml` to run pip-audit on pushes, pull requests and a weekly schedule, retaining a JSON report artifact.
 - The first audit result is pending; the workflow uses a warning/reporting posture so findings must be reviewed and fixed or explicitly dispositioned before release.
 - No application runtime behavior or version number changed. This is not a completed security audit.
+
+
+## Unreleased - M9B sensitive endpoint throttling
+- Added process-local sliding-window throttling for login (10/minute), bootstrap (5/minute), invitation acceptance (10/minute) and invitation creation (10/minute).
+- Exceeded requests receive HTTP 429 and a Retry-After header.
+- Added automated tests for login throttling and non-sensitive endpoint behavior.
+- This is not a distributed limiter: state is per process and resets on restart. Configure a trusted gateway/WAF for multi-worker production deployments.
+- CI validation is pending; no passing test claim is made yet.
