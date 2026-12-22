@@ -49,6 +49,22 @@ Semantic ranked the first relevant result highest on average for this fixture. H
 - The evaluation fixture includes near-misses, one query with multiple relevant documents and one unanswerable query. Labels are synthetic and not independently adjudicated.
 - The unanswerable query still receives top-K candidates; no abstention classifier or confidence gate exists.
 
+## Grounded answer drafting flow (Milestone 7)
+1. The draft endpoint validates the request and runs the existing tenant-filtered retrieval strategy.
+2. If no chunks are retrieved, the service returns a deterministic insufficient-evidence escalation without calling an LLM.
+3. Otherwise, a provider interface passes the query and retrieved chunks to local Ollama by default (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`).
+4. The prompt treats retrieved document text as untrusted data and asks for JSON containing answer, evidence status, citations and escalation reason.
+5. The backend validates the response and allow-lists citation IDs against the exact retrieved chunk IDs.
+6. Missing citations, malformed citations, unknown citation IDs, empty answer text or a model-reported insufficient result become a deterministic escalation response.
+7. Successful drafts return source/chunk identifiers and original character offsets, with `review_status=pending_review` and `send_allowed=false`.
+
+### Trust and failure behavior
+- The generation provider has no send capability and the endpoint does not integrate with email/chat channels.
+- Citation allow-listing guarantees only that cited IDs were among retrieved candidates. It does not establish that the cited text entails each answer claim.
+- Model-reported evidence sufficiency is not calibrated or independently checked. A retrieved but irrelevant chunk can still be cited by a faulty model.
+- No persistent draft/review records, reviewer identity, audit trail or server-side send gate exist yet.
+- Empty retrieval is deterministic abstention; semantic near-miss abstention still depends on model judgment and needs a stronger evaluated gate.
+
 ## Request flow
 Ticket intake -> validation -> classification -> retrieval -> grounded draft -> quality gate -> human review -> approved response record.
 
@@ -65,5 +81,7 @@ Ticket intake -> validation -> classification -> retrieval -> grounded draft -> 
 3. Local embedding model via FastEmbed: no per-request embedding API bill; first model load requires model download access.
 4. BM25 + semantic RRF remains available as a hybrid option, but measured performance on this small fixture does not show an aggregate improvement over semantic retrieval.
 5. Keep JSON vector storage and exact scoring until corpus and latency measurements justify pgvector; no scaling claims are made.
-6. Human approval by default: safer and aligned with product requirements.
-7. Keep tenant identity out of caller trust until authentication and authorization are implemented.
+6. Human approval by default: safer and aligned with product requirements; every draft is marked pending review and cannot be sent.
+7. Local Ollama is the default generation provider to avoid a hosted per-token API dependency; actual model availability and quality require local setup and evaluation.
+8. Citation IDs are validated against retrieved candidates, but semantic faithfulness verification remains future work.
+9. Keep tenant identity out of caller trust until authentication and authorization are implemented.
