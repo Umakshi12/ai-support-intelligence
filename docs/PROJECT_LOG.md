@@ -337,3 +337,4 @@ Validation and limitations:
 - Frontend build is triggered by the new commits; inspect the latest frontend-build workflow before marking M10C build-verified.
 - Browser E2E tests for login/refresh/logout and reviewer/admin flows are not yet implemented.
 - Production HTTPS, Secure cookie behavior, CSP, reverse-proxy origin and CSRF review remain required.
+\n\nM10C validation update:\n- Frontend build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911).\n- Browser E2E validation remains open; build success is not evidence of runtime cookie/proxy correctness.\n
