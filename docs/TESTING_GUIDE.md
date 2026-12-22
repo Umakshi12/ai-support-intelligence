@@ -222,4 +222,4 @@ Open http://localhost:3000 and sign in with an existing admin or reviewer accoun
 
 Configuration: NEXT_PUBLIC_API_BASE_URL controls the API origin. The backend CORS allowlist is configured with CORS_ALLOWED_ORIGINS (comma-separated exact origins; default http://localhost:3000). Never configure wildcard CORS for this authenticated UI.
 
-The frontend build is validated separately by the Frontend build GitHub Actions workflow. The current MVP does not yet include admin member-management screens, component-level automated tests or production cookie-based authentication.
+The frontend build passed in GitHub Actions run 51065945807. The backend CORS preflight and regression suite passed 55 tests in run 51065945832. The current MVP does not yet include admin member-management screens, component-level automated tests or production cookie-based authentication.
