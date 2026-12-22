@@ -49,7 +49,7 @@ Semantic ranked the first relevant result highest on average for this fixture. H
 - The evaluation fixture includes near-misses, one query with multiple relevant documents and one unanswerable query. Labels are synthetic and not independently adjudicated.
 - The unanswerable query still receives top-K candidates; no abstention classifier or confidence gate exists.
 
-## Grounded answer drafting flow (Milestone 7)
+## Grounded answer drafting flow (Milestone 7; automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826))
 1. The draft endpoint validates the request and runs the existing tenant-filtered retrieval strategy.
 2. If no chunks are retrieved, the service returns a deterministic insufficient-evidence escalation without calling an LLM.
 3. Otherwise, a provider interface passes the query and retrieved chunks to local Ollama by default (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`).
