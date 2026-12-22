@@ -59,7 +59,7 @@ Known limitations:
 - No OCR, learned reranking, reviewer workflow or deployment.
 
 
-## Milestone 8A - Authentication foundation (v0.8.0)
+## Milestone 8A - Authentication foundation (v0.8.0; automated tests passed in [run 51019624973](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51019624973))
 - Added a SQLAlchemy user identity model with tenant association, unique email, role and active status.
 - Added salted PBKDF2-HMAC-SHA256 password hashing and constant-time verification.
 - Added signed HS256 bearer tokens with one-hour expiry and database-backed account validation.
