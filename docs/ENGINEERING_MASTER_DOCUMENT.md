@@ -159,3 +159,22 @@ Next in Milestone 8:
 3. Persist answer drafts and immutable evidence snapshots.
 4. Add edit/approve/reject state transitions and append-only reviewer audit events.
 5. Enforce approval of the exact final text before any future send adapter can act. Customer messaging remains disabled.
+
+
+## Milestone 8B - Authenticated tenant isolation
+
+Implemented in code:
+- All persisted knowledge data endpoints now require a valid bearer token: source upload/list/read/delete, indexing, retrieval search and grounded answer drafting.
+- Tenant scope is derived only from the database-backed authenticated principal. The request no longer accepts tenant_id as a control for these routes; a caller-supplied query parameter cannot switch data scope.
+- The stateless document preview endpoint remains unauthenticated because it does not persist, retrieve or return tenant-owned records.
+- Ticket validate/create/read endpoints require authentication. The in-memory ticket store now keys records by (tenant_id, ticket_id), and reads use the verified principal's tenant.
+- Added integration coverage for unauthenticated denial, cross-tenant source and ticket reads, ignored tenant spoofing, authenticated indexing/search/drafting and source lifecycle.
+
+Security boundary:
+- Tenant isolation at API route level is now enforced for the current knowledge and ticket routes. The ticket store remains process-local and non-durable.
+- The auth bootstrap endpoint is still a one-time tenant provisioning mechanism, not a member invitation or role-management workflow.
+- There are no persistent review drafts, edit/approve/reject actions, append-only review events or send adapter.
+- SQLite schema is still created with create_all; no Alembic migration system or PostgreSQL RLS policies have been added. Application-level tenant filtering is the current boundary.
+- Rate limiting, MFA, token revocation, password reset, invitation lifecycle and production secret management remain outstanding.
+
+Before external production use, add migration-managed schema evolution, PostgreSQL RLS as defense in depth, rate limiting and security review. Do not describe this as a completed production security audit.
