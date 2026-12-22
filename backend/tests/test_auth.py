@@ -40,3 +40,32 @@ def test_bootstrap_requires_secret(auth_client):
 def test_login_does_not_disclose_unknown_user(auth_client):
     response = auth_client.post("/api/v1/auth/login", json={"email":"missing@example.com","password":"wrong-password"})
     assert response.status_code == 401
+
+
+def test_logout_revokes_only_the_presented_access_token(auth_client):
+    auth_client.post("/api/v1/auth/bootstrap", json={
+        "bootstrap_token": "test-bootstrap-secret-value",
+        "tenant_id": "tenant-logout",
+        "email": "logout@example.com",
+        "password": "a-long-test-password",
+        "role": "reviewer",
+    })
+    first = auth_client.post("/api/v1/auth/login", json={
+        "email": "logout@example.com", "password": "a-long-test-password"
+    })
+    second = auth_client.post("/api/v1/auth/login", json={
+        "email": "logout@example.com", "password": "a-long-test-password"
+    })
+    assert first.status_code == 200 and second.status_code == 200
+    first_headers = {"Authorization": "Bearer " + first.json()["access_token"]}
+    second_headers = {"Authorization": "Bearer " + second.json()["access_token"]}
+
+    logout = auth_client.post("/api/v1/auth/logout", headers=first_headers)
+    assert logout.status_code == 200
+    assert logout.json()["status"] == "logged_out"
+    assert auth_client.get("/api/v1/auth/me", headers=first_headers).status_code == 401
+    assert auth_client.get("/api/v1/auth/me", headers=second_headers).status_code == 200
+
+    # Logout is intentionally not idempotent from a revoked token: the token
+    # cannot authenticate a second logout attempt.
+    assert auth_client.post("/api/v1/auth/logout", headers=first_headers).status_code == 401
