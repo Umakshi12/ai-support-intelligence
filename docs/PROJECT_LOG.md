@@ -95,3 +95,23 @@ For every milestone, record date, commit, problem, hypothesis, implementation, t
 
 ## Metric integrity
 Only measured values from recorded test runs may be presented as achievements on a CV. Synthetic benchmark results must be identified as synthetic.
+
+
+## Milestone 8A: Authentication foundation (v0.8.0)
+Status: Implemented in the repository; CI validation pending.
+
+Deliverables:
+- Tenant-scoped user account model with unique email, role and active status.
+- Bootstrap endpoint protected by AUTH_BOOTSTRAP_TOKEN; one initial account per tenant.
+- PBKDF2-HMAC-SHA256 password hashing with per-password random salt.
+- Signed HS256 bearer tokens with one-hour expiry.
+- Database-backed token identity validation and current-account endpoint.
+- Roles: admin, reviewer and agent; reviewer dependency prepared for subsequent review routes.
+- Automated tests for password hashing, bootstrap protection, login and current account.
+
+Security boundary:
+- Existing knowledge and ticket endpoints are not yet protected and still trust caller-supplied tenant IDs. Do not expose the app or use real customer data.
+- No invitation flow, rate limiting, MFA, token revocation, persistent review history or send gate.
+- CI result will be recorded only after the current commit's workflow completes.
+
+Next: enforce principal-derived tenant identity on all tenant data routes; then implement member provisioning and persistent approve/edit/reject records with append-only audit events.
