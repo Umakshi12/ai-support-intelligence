@@ -132,13 +132,13 @@ This is the canonical checklist for what is implemented, what has passed automat
 - Important limitation: audit events are append-only through the application API, not cryptographically tamper-evident; a database administrator could still alter rows. No DB trigger/permissions or hash chain yet.
 
 ### M8C3 - Server-side approval gate (implementation committed; CI validation pending)
-- [x] Add a central authorization function that verifies tenant, approved state, approving reviewer identity and active reviewer role.
-- [x] Verify current draft text SHA-256 matches the stored approved hash.
-- [x] Verify requested content is byte-for-byte identical to the approved current response.
-- [x] Verify the latest approval audit event matches reviewer, content snapshot and approved hash.
-- [x] Add `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`; this returns a policy decision only and never sends/enqueues a message.
-- [x] Add tests for changed text, wrong tenant, pending, rejected, insufficient evidence, tampered content and inactive approver.
-- [x] Keep message delivery explicitly disabled (`message_delivery_enabled=false`, `message_sent=false`).
+- [~] Add a central authorization function that verifies tenant, approved state, approving reviewer identity and active reviewer role.
+- [~] Verify current draft text SHA-256 matches the stored approved hash.
+- [~] Verify requested content is byte-for-byte identical to the approved current response.
+- [~] Verify the latest approval audit event matches reviewer, content snapshot and approved hash.
+- [~] Add `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`; this returns a policy decision only and never sends/enqueues a message.
+- [~] Add tests for changed text, wrong tenant, pending, rejected, insufficient evidence, tampered content and inactive approver.
+- [~] Keep message delivery explicitly disabled (`message_delivery_enabled=false`, `message_sent=false`).
 - [ ] Record successful CI validation for the final code commit.
 - [ ] Add cryptographically tamper-evident audit strategy (e.g. hash chain and restricted DB permissions/triggers).
 
