@@ -184,3 +184,4 @@ undefined
 - Added browser checks for login token secrecy, httpOnly/SameSite cookie flags, session restoration, Web Storage absence, logout, unauthenticated proxy denial and cross-origin mutation rejection.
 - Added GitHub Actions workflow that provisions a disposable SQLite-backed API and Next.js frontend.
 - CI validation is pending; reviewer decision and invitation flows remain untested.
+\n\n### M10D browser validation\n- Core Playwright Chromium tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests).\n- Validated cookie-backed login/session restoration, admin member access, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.\n- Reviewer decision and invitation lifecycle browser coverage remains outstanding.\n
