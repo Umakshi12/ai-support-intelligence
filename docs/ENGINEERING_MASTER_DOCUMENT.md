@@ -239,12 +239,12 @@ Limitations:
 - No PostgreSQL RLS, rate limiting, MFA, token revocation, reviewer frontend or production deployment.
 
 
-## Milestone 8C3 - Server-side approval gate (implementation committed; CI pending)
+## Milestone 8C3 - Server-side approval gate (CI-verified)
 
 Added `app.services.send_authorization.authorize_exact_approved_draft` as the central delivery-policy gate. It performs a tenant-scoped draft lookup and requires: approved status; supported evidence; no escalation; citations; recorded reviewer ID/time; an active approving reviewer/admin in the same tenant; current answer SHA-256 equal to the stored approved hash; exact equality between caller-requested text and the current answer; and a latest approval audit event whose actor, status, hash, metadata and content snapshot all match.
 
 Added `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`, restricted to authenticated reviewer/admin accounts. It returns `authorized_for_send=true` only after all checks pass. It also explicitly returns `message_delivery_enabled=false` and `message_sent=false`. This is not a messaging integration, does not send or enqueue anything, and does not change the draft response's `send_allowed=false` contract.
 
-Automated tests cover exact approved text, changed text, wrong tenant, pending, rejected, insufficient evidence, content tampering after approval and deactivation of the approving reviewer. CI run for code commit `0d414c35708a285884dee647a65726f72c2f5ade` is pending at the time of this documentation update.
+Automated tests cover exact approved text, changed text, wrong tenant, pending, rejected, insufficient evidence, content tampering after approval and deactivation of the approving reviewer. GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) passed all 51 tests on code commit `8266d8f69629aaf742503d873bb90b2425333b6b`.
 
 Remaining security gap: review audit rows are not cryptographically tamper-evident against privileged database access. A hash chain, DB-level write restrictions/triggers, migrations, PostgreSQL RLS and a security review remain outstanding. No messaging adapter or reviewer frontend exists yet.
