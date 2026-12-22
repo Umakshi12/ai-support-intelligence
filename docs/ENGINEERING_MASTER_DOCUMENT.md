@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: Milestone 7 implementation added; CI validation pending
+## Current implementation status: Milestone 7 implemented; GitHub Actions run 51018419826 passed
 ### Implemented
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
@@ -91,7 +91,7 @@ Full interpretation and run metadata: [reports/retrieval-evaluation-2026-12-22.m
 - No customer messaging integration exists; the endpoint cannot send. Human review remains mandatory.
 
 ### Validation status and limitations
-- Tests were added for a supported draft, fabricated citation rejection and empty-retrieval abstention. Do not mark this milestone CI-verified until the corresponding GitHub Actions run completes successfully.
+- Tests for supported drafts, fabricated citation rejection and empty-retrieval abstention passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826).
 - No live Ollama model call has been recorded as a validation result yet.
 - Citation allow-listing validates provenance membership, not semantic entailment. A model may cite a retrieved but irrelevant chunk; independent claim-to-evidence evaluation is still required.
 - The provider's insufficiency classification is model-reported, not calibrated. Deterministic abstention currently covers empty retrieval and malformed/invalid citation outputs, not all semantic near-miss cases.
@@ -113,7 +113,7 @@ Full interpretation and run metadata: [reports/retrieval-evaluation-2026-12-22.m
 4. Retrieval foundation: completed in v0.4.0.
 5. Retrieval quality baseline: completed in v0.5.0.
 6. Retrieval evaluation hardening and real-model baseline: completed in v0.6.0.
-7. Grounded drafting: implementation added with Ollama adapter, structured output, chunk citations and fail-closed citation validation; CI/live-model validation pending.
+7. Grounded drafting: implemented with Ollama adapter, structured output, chunk citations and fail-closed citation validation; automated tests passed in run 51018419826. Live-model quality validation remains pending.
 8. Human review: approve/edit/reject, audit trail and backend send gate.
 9. Evaluation and hardening: answer quality, faithfulness, escalation, latency, cost, auth/RBAC, tenant isolation, observability and deployment.
 
