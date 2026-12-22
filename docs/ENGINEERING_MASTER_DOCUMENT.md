@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: v0.6.0
+## Current implementation status: Milestone 7 implementation added; CI validation pending
 ### Implemented
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
@@ -29,6 +29,12 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - Deterministic fake-embedder tests for regular CI.
 - Manual GitHub Actions workflow for real-model retrieval evaluation.
 - Checked-in benchmark summary at `reports/retrieval-evaluation-2026-12-22.md`.
+- Structured answer-draft API at `POST /api/v1/knowledge/draft`, using a provider protocol and local Ollama implementation by default.
+- Prompt instructions treat retrieved text as untrusted evidence, not instructions.
+- Server-side citation allow-listing: every returned citation must match a retrieved chunk; malformed or fabricated citations fail closed to an insufficient-evidence escalation.
+- Deterministic abstention when retrieval returns no chunks; the provider is not called in that case.
+- Draft response includes evidence status, source/chunk citations, source character offsets, escalation metadata and fixed `pending_review` / `send_allowed=false` fields.
+- Added API tests for supported drafts, fabricated citation blocking and empty-retrieval abstention.
 
 ### Not implemented
 - Authentication and authorization; caller-supplied `tenant_id` is not a security boundary.
@@ -36,7 +42,8 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - OCR for scanned/image-only PDFs.
 - pgvector, approximate nearest-neighbour indexing or database-side vector search.
 - Learned reranking and an independently adjudicated relevance dataset.
-- LLM response generation, chunk-level answer citations, faithfulness quality gate or calibrated abstention.
+- Independent semantic verification that every generated claim is entailed by its cited chunk; citation allow-listing alone does not prove faithfulness.
+- Persistent draft/review records, approve/edit/reject UI, immutable review audit events or server-enforced send workflow.
 - Approve/edit/reject UI and server-enforced send workflow.
 - PostgreSQL tenant row-level security, frontend, deployment or production observability.
 
@@ -68,6 +75,28 @@ Limitations:
 
 Full interpretation and run metadata: [reports/retrieval-evaluation-2026-12-22.md](../reports/retrieval-evaluation-2026-12-22.md).
 
+## Milestone 7: grounded answer drafting
+
+### API contract
+- `POST /api/v1/knowledge/draft?tenant_id=...` accepts `query` (1-2000 chars), `top_k` (1-20) and `strategy` (`semantic`, `lexical` or `hybrid`).
+- The service retrieves active knowledge chunks, calls the configured generation provider, and validates returned citation IDs against the retrieved set.
+- Default provider: local Ollama over `http://localhost:11434/api/chat`; defaults to `llama3.2:3b` and can be configured with `OLLAMA_BASE_URL`, `OLLAMA_MODEL` and `OLLAMA_TIMEOUT_SECONDS`.
+- Response fields: answer, evidence status, exact chunk/source citation metadata, escalation flag/reason, retrieval strategy, provider/model metadata, `review_status=pending_review` and `send_allowed=false`.
+
+### Safety behavior
+- No retrieved chunks: deterministic insufficient-evidence response; generation provider is not invoked.
+- Model says evidence is insufficient, returns an empty answer, or returns no citations: deterministic escalation response.
+- Malformed citation payload or any citation ID outside the retrieved set: fail closed, discard model answer/citations and escalate.
+- Retrieved document text is explicitly treated as untrusted data in the generation prompt.
+- No customer messaging integration exists; the endpoint cannot send. Human review remains mandatory.
+
+### Validation status and limitations
+- Tests were added for a supported draft, fabricated citation rejection and empty-retrieval abstention. Do not mark this milestone CI-verified until the corresponding GitHub Actions run completes successfully.
+- No live Ollama model call has been recorded as a validation result yet.
+- Citation allow-listing validates provenance membership, not semantic entailment. A model may cite a retrieved but irrelevant chunk; independent claim-to-evidence evaluation is still required.
+- The provider's insufficiency classification is model-reported, not calibrated. Deterministic abstention currently covers empty retrieval and malformed/invalid citation outputs, not all semantic near-miss cases.
+- `tenant_id` remains caller supplied and is not an authentication boundary.
+
 ## Architecture direction
 - Frontend: Next.js + TypeScript reviewer workspace.
 - Backend: FastAPI modular monolith.
@@ -84,7 +113,7 @@ Full interpretation and run metadata: [reports/retrieval-evaluation-2026-12-22.m
 4. Retrieval foundation: completed in v0.4.0.
 5. Retrieval quality baseline: completed in v0.5.0.
 6. Retrieval evaluation hardening and real-model baseline: completed in v0.6.0.
-7. Grounded drafting: next; model adapter, chunk-level citations, structured output, abstention and escalation.
+7. Grounded drafting: implementation added with Ollama adapter, structured output, chunk citations and fail-closed citation validation; CI/live-model validation pending.
 8. Human review: approve/edit/reject, audit trail and backend send gate.
 9. Evaluation and hardening: answer quality, faithfulness, escalation, latency, cost, auth/RBAC, tenant isolation, observability and deployment.
 
@@ -105,5 +134,5 @@ Full interpretation and run metadata: [reports/retrieval-evaluation-2026-12-22.m
 - Real-model benchmark workflow run 51015014022 completed successfully; see the recorded metrics above.
 - Ticket generator uses seed 42; its split is deterministic but not stratified, and templates require review before serious use.
 
-## Next task: Milestone 7 - grounded answer drafting
-Before implementation, improve benchmark diagnostics and review the synthetic relevance judgments. Then build a provider abstraction for a local/open-source-first generation model. The draft contract should include answer text, exact source/chunk citations, evidence status, escalation reason and review status. The system must abstain when retrieved evidence is insufficient and must never send a customer-facing response without a server-verified human approval record. Evaluate citation correctness and unsupported-claim behavior with tests before adding any sending integration.
+## Next task: Milestone 8 - human review and approval
+Build persistent draft records and a reviewer workflow for approve, edit and reject. Record reviewer identity, timestamps, original draft, edited response, citations and decision in an append-only audit trail. Add a backend send gate that rejects every send attempt unless a valid approval record exists for the exact final response and tenant. Do not add a real customer messaging integration until authentication, authorization and audit integrity are implemented.
