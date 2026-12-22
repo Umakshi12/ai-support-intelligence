@@ -156,4 +156,4 @@ undefined
 - Added Alembic migration dependency, configuration, model-aware environment and initial schema baseline.
 - Added isolated SQLite migration upgrade/check/downgrade regression test.
 - Added `AUTO_CREATE_SCHEMA` startup switch; deployments can disable implicit schema creation and use controlled Alembic upgrades.
-- Documented migration commands and limitations. PostgreSQL live validation and RLS remain outstanding.
+- Verified Alembic SQLite upgrade, schema check and downgrade in CI (56 backend tests passed); live PostgreSQL migration validation and RLS remain outstanding.
