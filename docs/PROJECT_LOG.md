@@ -157,3 +157,27 @@ Trade-offs and limitations:
 - Customer messaging is still disabled.
 
 Next: implement persistent draft records and reviewer edit/approve/reject actions with append-only audit events; approval must bind to the exact final response content.
+
+
+## Milestone 8C1 validation update
+Status: CI-verified. GitHub Actions run [51022466857](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51022466857) completed successfully, including dependency installation and the test step.
+
+## Milestone 8C2: Persistent drafts and human review (v0.9.0)
+Status: Implemented in code; CI validation pending for the current code commit.
+
+Changes:
+- Persist draft, original answer, editable answer, citations and retrieved evidence snapshot.
+- Persist creator, tenant, provider/model, escalation state and review state.
+- Add reviewer/admin list/detail, edit, approve, reject and event-history routes.
+- Approval stores SHA-256 of the exact approved response text.
+- Insufficient-evidence drafts cannot be approved; approved/rejected drafts cannot be edited or decided again.
+- Audit events record actor, timestamp, transition, content snapshot and hashes.
+- Added integration tests for persistence, approval, rejection, hash preservation, tenant scope and role denial.
+
+Limitations:
+- The audit trail is append-only through application routes but is not tamper-proof against direct DB writes.
+- No send authorization gate; approved drafts still cannot be sent.
+- No messaging integration, Alembic migrations, PostgreSQL RLS or frontend.
+- Current database startup uses create_all; test with a fresh SQLite database or migrate existing DBs before deployment.
+
+Next: verify current CI, then implement the centralized exact-content send authorization gate without connecting an external messaging provider.
