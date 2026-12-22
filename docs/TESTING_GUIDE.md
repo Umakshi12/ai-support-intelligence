@@ -303,3 +303,7 @@ The current suite expects a running Next.js app at `http://127.0.0.1:3000` and a
 
 Covered browser behavior: login response contains no bearer token, httpOnly/SameSite cookie is set, page reload restores the session, token is absent from Web Storage, admin member list loads, logout clears the cookie, unauthenticated proxy calls return 401 and a mismatched Origin mutation returns 403. Reviewer decisions, invitation acceptance and expired-token UX are not yet covered.
 \n\n**CI result:** the initial core Playwright suite passed in [GitHub Actions run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests). The first attempts surfaced and helped correct an Origin host comparison issue and a logout cookie-clear race. Broader reviewer decision and invitation flows are still not covered.\n
+
+### Reviewer workflow browser fixture
+
+The E2E workflow now runs `backend/scripts/seed_browser_e2e.py` after creating the synthetic admin. This inserts one deterministic pending draft with a fixture citation and evidence snapshot. The additional Playwright test edits the draft, saves the new text, approves it and verifies the audit timeline and explicit no-message-sent notice. The fixture is only for the disposable E2E database; do not run it against production data. The expanded workflow result is pending.
