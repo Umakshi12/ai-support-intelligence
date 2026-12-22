@@ -5,6 +5,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
 
 type User = { id: string; email: string; role: string; tenant_id: string };
+type Member = { id: string; email: string; role: "admin" | "reviewer" | "agent"; is_active: boolean; created_at: string };
+type Invitation = { id: string; email: string; role: string; expires_at: string; invitation_token: string; delivery_status: "not_sent" };
 type Draft = {
   id: string;
   query: string;
@@ -67,6 +69,11 @@ export default function Home() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState<"all" | "pending_review" | "approved" | "rejected">("all");
+  const [section, setSection] = useState<"reviews" | "members">("reviews");
+  const [members, setMembers] = useState<Member[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"agent" | "reviewer" | "admin">("agent");
+  const [createdInvite, setCreatedInvite] = useState<Invitation | null>(null);
 
   const loadDrafts = useCallback(async (activeToken: string) => {
     const result = await request<{ items: Draft[] }>("/api/v1/reviews/drafts", activeToken);
@@ -104,7 +111,7 @@ export default function Home() {
     });
   }, [establishSession]);
 
-  const filteredDrafts = useMemo(
+  const loadMembers = useCallback(async (activeToken: string) => {\n    const rows = await request<Member[]>("/api/v1/users", activeToken);\n    setMembers(rows);\n    return rows;\n  }, []);\n\n  const filteredDrafts = useMemo(
     () => drafts.filter((item) => filter === "all" || item.review_status === filter),
     [drafts, filter],
   );
@@ -128,7 +135,7 @@ export default function Home() {
     }
   }
 
-  async function refreshSelected() {
+  async function createInvitation(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault(); setBusy(true); setError(""); setNotice(""); setCreatedInvite(null);\n    try {\n      const result = await request<Invitation>("/api/v1/users/invitations", token, { method: "POST", body: JSON.stringify({ email: inviteEmail, role: inviteRole }) });\n      setCreatedInvite(result); setInviteEmail(""); await loadMembers(token);\n      setNotice("Invitation created. Delivery is not configured; share the token securely.");\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not create invitation."); }\n    finally { setBusy(false); }\n  }\n\n  async function updateMember(member: Member, patch: { role?: Member["role"]; is_active?: boolean }) {\n    setBusy(true); setError(""); setNotice("");\n    try {\n      const path = patch.role ? `/api/v1/users/${member.id}/role` : `/api/v1/users/${member.id}/status`;\n      await request<Member>(path, token, { method: "PATCH", body: JSON.stringify(patch.role ? { role: patch.role } : { is_active: patch.is_active }) });\n      await loadMembers(token); setNotice(`Updated ${member.email}.`);\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Member update failed."); }\n    finally { setBusy(false); }\n  }\n\n  async function refreshSelected() {
     if (!token || !selectedId) return;
     await loadDrafts(token);
     await openDraft(selectedId, token);
@@ -194,7 +201,7 @@ export default function Home() {
       <aside className="sidebar">
         <div className="sidebar-brand"><div className="brand-mark small">SI</div><div><strong>Support Intelligence</strong><span>REVIEW WORKSPACE</span></div></div>
         <div className="nav-label">WORKSPACE</div>
-        <button className="nav-item active"><span className="nav-icon">▤</span> Review inbox <span className="nav-count">{drafts.filter((d) => d.review_status === "pending_review").length}</span></button>
+        <button className={section === "reviews" ? "nav-item active" : "nav-item"} onClick={() => setSection("reviews")}><span className="nav-icon">▤</span> Review inbox <span className="nav-count">{drafts.filter((d) => d.review_status === "pending_review").length}</span></button>\n        {user.role === "admin" && <button className={section === "members" ? "nav-item active" : "nav-item"} onClick={() => { setSection("members"); void loadMembers(token).catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load members.")); }}><span className="nav-icon">♙</span> Team members</button>}
         <div className="sidebar-bottom"><div className="connection"><span className="status-dot" /> API connected</div><div className="user-block"><div className="avatar">{user.email.slice(0, 1).toUpperCase()}</div><div className="user-meta"><strong>{user.email}</strong><span>{user.role} · {user.tenant_id}</span></div><button className="signout" onClick={signOut} title="Sign out">↗</button></div></div>
       </aside>
 
