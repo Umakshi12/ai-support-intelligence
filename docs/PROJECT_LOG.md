@@ -319,3 +319,4 @@ Security design notes:
 Validation:
 - The dedicated PostgreSQL workflow was added; inspect its latest run before claiming success.
 - No live production database has been tested.
+\n\nM9D CI verification update:\n- PostgreSQL 16 workflow run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651) completed successfully, including migration upgrade and RLS integration assertions.\n- Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- The PostgreSQL RLS foundation is marked CI-verified. Production DB role/grants review and deployment validation remain open.\n
