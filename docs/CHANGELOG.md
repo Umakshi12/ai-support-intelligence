@@ -70,7 +70,7 @@ Known limitations:
 - Security limitation: existing ticket and knowledge routes still accept caller-supplied tenant IDs and have not yet been migrated to authenticated tenant context. This release is not safe for public exposure or customer data; no review or send action exists.
 
 
-## Milestone 8B - Authenticated tenant isolation
+## Milestone 8B - Authenticated tenant isolation (v0.8.1)
 - Protected knowledge source upload/list/read/delete, indexing, search and answer-draft endpoints with database-backed bearer authentication.
 - Removed caller-controlled tenant_id from knowledge data route signatures; service scope now comes from the authenticated principal.
 - Kept stateless document preview public because it does not persist or access tenant-owned data.
