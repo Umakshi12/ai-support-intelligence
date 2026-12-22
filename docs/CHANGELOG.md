@@ -177,3 +177,4 @@ undefined
 - Mutating BFF routes require a matching Origin header.
 - Replaced NEXT_PUBLIC_API_BASE_URL with server-only BACKEND_API_URL.
 - Frontend build and browser E2E validation are pending. Production HTTPS, CSP and deployment origin/CSRF review remain required.
+\n\n### M10C build validation\n- The Next.js production build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911). Browser E2E validation remains outstanding.\n
