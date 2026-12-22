@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 7 implementation added (grounded answer drafting).** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Not implemented: authentication, pgvector, learned reranking, a reviewer UI, persistent review/audit records, a server-side send workflow or deployment.
+> **Current status: Milestone 7 (grounded answer drafting), app version 0.7.0.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Not implemented: authentication, pgvector, learned reranking, a reviewer UI, persistent review/audit records, a server-side send workflow or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -170,7 +170,7 @@ The retrieval benchmark uses only 20 synthetic queries with hand-authored releva
 4. Retrieval foundation: local embeddings, persisted vectors, tenant-filtered top-K cosine search.
 5. Retrieval quality baseline: BM25 lexical search, semantic search and RRF hybrid search.
 6. Retrieval evaluation hardening: 20-query fixture, metric tests, real-model benchmark and recorded baseline.
-7. Grounded drafting: local Ollama provider, structured drafts, retrieved-chunk citation allow-listing and fail-closed abstention on missing/invalid evidence (implementation added; CI validation pending).
+7. Grounded drafting: local Ollama provider, structured drafts, retrieved-chunk citation allow-listing and fail-closed abstention on missing/invalid evidence (implemented; automated tests passed in run 51018419826).
 8. Human review: approve/edit/reject, immutable audit events and server-enforced send gate.
 9. Evaluation and production hardening: independently reviewed dataset, migrations, auth/RBAC, observability and deployment.
 
