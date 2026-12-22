@@ -92,3 +92,7 @@ M10C replaces browser sessionStorage bearer-token storage with a same-origin Nex
 
 This reduces direct token extraction through JavaScript but does not prevent XSS-driven actions, malicious dependencies, CSRF mistakes in deployment, browser compromise or server-side secret exposure. Production requirements remain HTTPS/Secure cookies, a strict reviewed CSP, correct public-origin handling behind proxies, cookie policy review and browser E2E security tests. Frontend build validation is pending for this implementation; no production security claim is made.
 \n\nM10C build validation: the Next.js production build passed in [run 51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911). This verifies compilation only; it does not replace browser-level cookie, CSRF, XSS or proxy-origin testing.\n
+
+## 9. Browser-level validation plan
+
+The M10D Playwright suite now checks the BFF's most important session boundary behaviors in Chromium: token not exposed in login JSON, httpOnly/SameSite cookie attributes, session restoration after reload, no bearer token in Web Storage, logout cookie clearing, unauthenticated proxy denial and mismatched-Origin mutation rejection. The dedicated workflow uses disposable SQLite data and a synthetic administrator. The first CI result must pass before these checks are treated as validated. Additional tests are still needed for reviewer decisions, invitation acceptance, expired/revoked sessions, XSS/CSP posture and deployed reverse-proxy origin handling.
