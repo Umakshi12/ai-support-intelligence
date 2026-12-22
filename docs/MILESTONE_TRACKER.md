@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51076289651; backend tests passed in run 51076289694. M10 BFF/httpOnly-cookie session and Playwright browser suite passed in run 51078193262; frontend build passed in run 51076969911. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51078033113; backend suite passed 58 tests with 1 skipped in run 51078033269; dependency audit passed in run 51078033322. M10 BFF/httpOnly-cookie session and Playwright browser suite passed in run 51078193262; frontend build passed in run 51078193178. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -255,3 +255,4 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 ### M10D validation result
 - [x] Chromium browser tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): login token secrecy, httpOnly/SameSite cookie, reload restoration, admin members, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.
 - [ ] Expand coverage to review decision flows, invitation lifecycle and expired/revoked session UX.
+\n\n### Latest combined CI evidence (code commit `d1c7a81`)\n- [x] Backend: 58 passed, 1 skipped in [run 51078033269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033269).\n- [x] PostgreSQL RLS: migration and integration passed in [run 51078033113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033113).\n- [x] Dependency audit workflow passed in [run 51078033322](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033322).\n- [x] Frontend production build passed in [run 51078193178](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193178).\n- [x] BFF Playwright suite passed 2 tests in [run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262).\n
