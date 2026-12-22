@@ -354,3 +354,7 @@ The browser no longer stores the backend bearer token in `sessionStorage` or sen
 
 Configure `BACKEND_API_URL=http://localhost:8000` in `frontend/.env.local`. This variable is server-only and must not use the `NEXT_PUBLIC_` prefix. In production, deploy the frontend and BFF over HTTPS so the cookie receives the Secure attribute. The BFF reduces token exposure to browser JavaScript; it does not eliminate XSS or replace CSP, dependency hygiene, CSRF review, or secure deployment configuration.
 \n\n**M10C build evidence:** the Next.js BFF/httpOnly-cookie session changes passed the production frontend build in [GitHub Actions run 51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911). This is build validation only; browser E2E tests have not yet been added.\n
+
+## Browser integration tests
+
+Playwright tests live in `frontend/e2e/` and run through `npm run test:e2e`. The GitHub Actions workflow `.github/workflows/frontend-e2e.yml` starts a disposable SQLite-backed FastAPI instance, provisions a synthetic administrator, starts Next.js and runs Chromium tests for cookie-backed login, session restoration, admin member access, logout, unauthenticated proxy denial and cross-origin mutation rejection. Test credentials and customer data are synthetic. The first workflow result is pending; browser behavior is not marked verified until it passes.
