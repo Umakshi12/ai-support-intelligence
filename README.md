@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 8C2 (persistent drafts and human review), app version 0.9.0.** Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, authenticated tenant isolation, tenant user administration, persistent answer drafts, evidence snapshots, reviewer edit/approve/reject actions and review-event history. Milestone 8C2 automated validation is pending for the latest code commit. The exact-content send gate, messaging integration, pgvector, learned reranking and deployment remain outstanding.
+> **Current status: Milestone 8C2 (persistent drafts and human review), app version 0.9.0.** Implemented: ticket and knowledge APIs, local retrieval and synthetic benchmark, Ollama-backed grounded drafts, authentication, authenticated tenant isolation, tenant user administration, persistent answer drafts, evidence snapshots, reviewer edit/approve/reject actions and review-event history. Milestone 8C2 tests passed in GitHub Actions run [51026248269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51026248269). The exact-content send gate, messaging integration, pgvector, learned reranking and deployment remain outstanding.
 
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
