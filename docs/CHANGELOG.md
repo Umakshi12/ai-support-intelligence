@@ -139,5 +139,5 @@ Known limitations: audit rows are not tamper-proof against privileged database a
 - Added a database-backed revoked_access_tokens record and check on authenticated requests.
 - Added POST /api/v1/auth/logout to revoke only the presented token; other active sessions for the same user remain valid.
 - Added an integration test for logout, rejected reuse of the revoked token and continued validity of a second session.
-- Added documentation for testing and migration limitations. CI validation is pending.
+- Added documentation for testing and migration limitations. GitHub Actions run 51065153123 passed all 54 backend tests, including the logout and rate-limit tests.
 - Revocation records currently remain in the database after token expiry; automated cleanup and account-wide revocation remain future work.
