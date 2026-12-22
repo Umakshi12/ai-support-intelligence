@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: Milestone 7 implemented; GitHub Actions run 51018419826 passed
+## Current implementation status: Milestone 8C1 implemented; latest full test run pending
 ### Implemented
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
@@ -35,16 +35,18 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - Deterministic abstention when retrieval returns no chunks; the provider is not called in that case.
 - Draft response includes evidence status, source/chunk citations, source character offsets, escalation metadata and fixed `pending_review` / `send_allowed=false` fields.
 - Added API tests for supported drafts, fabricated citation blocking and empty-retrieval abstention.
+- Authentication and authenticated tenant scoping now protect all current knowledge and ticket data routes.
+- Tenant user administration supports admin-only member listing, one-time expiring invitations, invitation acceptance, role updates and account activation/deactivation.
 
 ### Not implemented
-- Authentication and authorization; caller-supplied `tenant_id` is not a security boundary.
+- Alembic migrations, backups, retention policy or production database hardening.
 - Alembic migrations, backups, retention policy or production database hardening.
 - OCR for scanned/image-only PDFs.
 - pgvector, approximate nearest-neighbour indexing or database-side vector search.
 - Learned reranking and an independently adjudicated relevance dataset.
 - Independent semantic verification that every generated claim is entailed by its cited chunk; citation allow-listing alone does not prove faithfulness.
-- Persistent draft/review records, approve/edit/reject UI, immutable review audit events or server-enforced send workflow.
-- Approve/edit/reject UI and server-enforced send workflow.
+- Persistent draft/review records, approve/edit/reject workflow, immutable review audit events or server-enforced send workflow.
+
 - PostgreSQL tenant row-level security, frontend, deployment or production observability.
 
 ## Real-model retrieval benchmark (2026-12-22)
