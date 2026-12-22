@@ -256,3 +256,28 @@ Next: inspect the newest backend CI run and fix any failures before moving on to
 ## M9B and M9C CI verification
 
 GitHub Actions run [51065153123](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153123) completed successfully on code commit b1cb415bc7f327033967a513705c5d6396c8e981. The backend test step reports 54 passed in 6.76 seconds. The dependency audit workflow [51065153026](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153026) also completed successfully. The earlier rate-limit test failures remain in GitHub history; the final test-isolation correction was validated by this successful run.
+
+
+## M10: reviewer frontend MVP (implementation in progress)
+Date: 2026-12-22
+
+Implemented:
+- Added a Next.js App Router app in frontend/ with TypeScript, responsive CSS and a premium light workspace with a dark navigation rail.
+- Added login against POST /api/v1/auth/login and current-account validation through GET /api/v1/auth/me.
+- Added tenant-scoped review inbox and detail views using GET /api/v1/reviews/drafts and GET /api/v1/reviews/drafts/{id}.
+- Added evidence snapshot and review event history display.
+- Added pending draft edit/save, approve and reject actions using existing backend endpoints.
+- Added sign-out that calls POST /api/v1/auth/logout and clears sessionStorage.
+- Added FastAPI CORS allowlist configuration through CORS_ALLOWED_ORIGINS and a preflight test.
+- Added .github/workflows/frontend-build.yml to install and build the Next.js app on relevant changes.
+
+Validation status:
+- Frontend build workflow run and backend CORS test are pending. Do not call the frontend build-verified until the workflow completes successfully.
+- Backend M9B/M9C test run 51065153123 previously passed 54 tests before the new CORS test was added.
+
+Limitations:
+- Token is stored in sessionStorage, which is exposed to same-origin JavaScript; production should move to an appropriately secured httpOnly cookie/BFF session design.
+- No admin member-management screens, component-level tests, accessibility audit or deployment.
+- The UI only approves/rejects drafts; it never sends messages.
+
+Next: inspect frontend build and backend CI results, fix any issues, then add reviewer workflow polish and admin member management.
