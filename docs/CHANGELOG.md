@@ -1,13 +1,13 @@
 # Changelog
 
-## Milestone 7 - Grounded answer drafting (implementation added; CI validation pending)
+## Milestone 7 - Grounded answer drafting (automated tests passed)
 - Added a provider protocol and local Ollama chat provider, configurable through `OLLAMA_BASE_URL`, `OLLAMA_MODEL` and `OLLAMA_TIMEOUT_SECONDS`.
 - Added `POST /api/v1/knowledge/draft` to retrieve evidence and return a structured support-response draft.
 - Added response schemas for answer text, evidence status, source/chunk citations, character offsets, escalation metadata, review status and send permission.
 - Added backend citation allow-listing; malformed or non-retrieved citation IDs fail closed to an insufficient-evidence escalation.
 - Added deterministic abstention without an LLM call when retrieval returns no active chunks.
 - Added prompt instructions to treat retrieved text as untrusted evidence rather than executable instructions.
-- Added tests for supported drafts, fabricated citation rejection and empty-retrieval abstention.
+- Added tests for supported drafts, fabricated citation rejection and empty-retrieval abstention; GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826) passed.
 - No customer messaging or send integration was added; every response remains pending human review and `send_allowed=false`.
 - Limitation: citation membership is not proof of semantic entailment, and model-reported sufficiency is not calibrated. Live Ollama behavior has not yet been benchmarked.
 
