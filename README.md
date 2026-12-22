@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: Milestone 7 (grounded answer drafting), app version 0.7.0.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Not implemented: authentication, pgvector, learned reranking, a reviewer UI, persistent review/audit records, a server-side send workflow or deployment.
+> **Current status: Milestone 8A (authentication foundation), app version 0.8.0.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated tests passed in GitHub Actions run [51018419826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51018419826). Implemented in Milestone 8A: initial tenant-admin bootstrap, password hashing, signed one-hour bearer tokens, account lookup and reviewer/agent roles. Still not implemented: authenticated tenant enforcement on the legacy knowledge/ticket routes, additional-user invitation and role administration, persistent review/audit records, approve/edit/reject workflow, server-side send gate, pgvector, learned reranking or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -176,3 +176,40 @@ The retrieval benchmark uses only 20 synthetic queries with hand-authored releva
 
 ## License
 MIT. See [LICENSE](LICENSE).
+
+## Authentication foundation (Milestone 8A)
+
+Authentication endpoints:
+- `POST /api/v1/auth/bootstrap`: create the first account for a tenant. Requires a deployment-only `AUTH_BOOTSTRAP_TOKEN`; only one initial account can be created per tenant.
+- `POST /api/v1/auth/login`: verify email/password and issue a signed bearer token.
+- `GET /api/v1/auth/me`: return the authenticated account identity.
+
+Set secrets before starting the API. Generate unique values for your environment; never commit them:
+
+```bash
+export AUTH_BOOTSTRAP_TOKEN="replace-with-a-long-one-time-provisioning-secret"
+export AUTH_SECRET_KEY="replace-with-at-least-32-random-characters"
+export APP_ENV="development"
+```
+
+PowerShell:
+```powershell
+$env:AUTH_BOOTSTRAP_TOKEN="replace-with-a-long-one-time-provisioning-secret"
+$env:AUTH_SECRET_KEY="replace-with-at-least-32-random-characters"
+$env:APP_ENV="development"
+```
+
+Bootstrap request:
+```json
+{
+  "bootstrap_token": "your-bootstrap-secret",
+  "tenant_id": "demo",
+  "email": "admin@example.com",
+  "password": "use-a-unique-password-at-least-12-characters",
+  "role": "admin"
+}
+```
+
+Login with the same email/password at `/api/v1/auth/login`, then send `Authorization: Bearer <access_token>` to `/api/v1/auth/me`. Tokens expire after one hour. Passwords use salted PBKDF2-HMAC-SHA256 hashes; tokens use HS256. Outside development, the app refuses to sign tokens without an `AUTH_SECRET_KEY` of at least 32 characters.
+
+**Security boundary:** Milestone 8A establishes account identity but does not yet migrate existing knowledge and ticket APIs to authenticated tenant context. Those legacy routes still accept caller-supplied tenant IDs and must remain local/development-only. Do not put customer data into this build or expose it publicly. Next: enforce authenticated tenant scope on data routes, add member invitations, then persist review records and append-only review events. No approval or send endpoint exists yet.
