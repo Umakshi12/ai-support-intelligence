@@ -30,7 +30,7 @@
 |---|---|---|---|
 | Cross-tenant object access / IDOR | Disclosure or modification of another tenant's data | Bearer authentication, tenant derived from database-backed principal, tenant-scoped queries and tests | PostgreSQL RLS, systematic route/query review and adversarial tests |
 | Credential guessing / account takeover | Unauthorized access and approvals | PBKDF2 password hashing, generic login failure, one-hour signed tokens | Rate limits, reset flow, MFA decision, session revocation and abuse monitoring |
-| Stolen bearer token | Unauthorized actions until expiry | Short-lived token and account/role lookup on requests | Revocation/session registry, secure browser storage and deployment transport controls |
+| Stolen bearer token | Unauthorized actions until expiry | Short-lived token and account/role lookup on requests | Browser token moved to httpOnly BFF cookie; production CSP, HTTPS, origin/CSRF review and session controls remain |
 | Privilege escalation | Unauthorized review/admin actions | Server-side role dependencies and active-account checks | Comprehensive authorization matrix tests and RLS |
 | Prompt injection in uploaded knowledge | Unsafe or manipulated answer | Retrieved content is framed as untrusted evidence; citations are allow-listed; human approval required | Independent claim faithfulness checks, adversarial corpus and live-model evaluation |
 | Unsupported or fabricated citations | Incorrect customer response | Citation IDs must belong to retrieved evidence; invalid output fails closed | Citation entailment and answer-quality metrics |
@@ -84,3 +84,10 @@ A separate PostgreSQL 16 CI workflow runs the migration and an integration test 
 Identity and invitation tables are intentionally outside this initial RLS set because bootstrap, login and one-time invitation acceptance occur before an authenticated tenant context is established. Their application-level authorization remains a security boundary. In-memory tickets are also outside database RLS.
 
 **Deployment invariant:** the API must connect with a non-superuser, non-owner role without BYPASSRLS. A superuser or BYPASSRLS role bypasses RLS and defeats the control. Use separate migration and runtime credentials. The PostgreSQL 16 integration workflow passed in [run 51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651), and backend regression tests passed in [run 51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694). This verifies the CI database configuration only; production role grants and deployment behavior still require review.
+
+
+## 8. Frontend BFF session update (2026-12-22)
+
+M10C replaces browser sessionStorage bearer-token storage with a same-origin Next.js backend-for-frontend. The backend access token is set only in an httpOnly, SameSite=Lax cookie and is attached to FastAPI requests by the server-side proxy. Login responses do not expose the token to browser JavaScript. Logout calls the backend revocation endpoint and clears the cookie. Mutating BFF routes require an Origin header matching the request origin.
+
+This reduces direct token extraction through JavaScript but does not prevent XSS-driven actions, malicious dependencies, CSRF mistakes in deployment, browser compromise or server-side secret exposure. Production requirements remain HTTPS/Secure cookies, a strict reviewed CSP, correct public-origin handling behind proxies, cookie policy review and browser E2E security tests. Frontend build validation is pending for this implementation; no production security claim is made.
