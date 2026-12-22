@@ -29,7 +29,7 @@ A modular FastAPI application with Pydantic schemas, SQLAlchemy persistence for 
 5. Search returns top-K chunk/source metadata and strategy-specific scores.
 6. Evaluation compares semantic, lexical and hybrid retrieval on a 20-query hand-labelled synthetic dataset using Precision@3, Recall@3, MRR@3 and HitRate@3, with per-query rankings and answerable/unanswerable counts.
 
-## Ranking details
+## Reproducible real-model benchmark\n- Regular CI uses deterministic fake embeddings and does not download model weights.\n- `.github/workflows/retrieval-benchmark.yml` is manually triggered through GitHub Actions and runs the same evaluator with the configured FastEmbed model.\n- The workflow writes `retrieval-evaluation.json` and uploads it as a 30-day artifact.\n- This workflow has been committed but not yet run; no actual-model metric values are available until the artifact is produced and reviewed.\n\n## Ranking details
 - BM25 uses k1=1.5 and b=0.75 with lower-case alphanumeric tokenization.
 - RRF uses reciprocal rank contributions with k=60; it avoids directly adding scores from incomparable ranking systems.
 - Semantic scores are cosine similarity values.
