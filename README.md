@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status: v0.6.0 retrieval evaluation hardening.** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25 lexical retrieval, semantic retrieval, reciprocal-rank-fusion hybrid retrieval, tenant-filtered top-K results, and a 20-query synthetic comparison benchmark. A real-model GitHub Actions benchmark completed successfully on 2026-12-22. Not yet implemented: authentication, pgvector, learned reranking, LLM answer generation, abstention, reviewer UI or deployment.
+> **Current status: Milestone 7 implementation added (grounded answer drafting).** Implemented: FastAPI ticket intake/validation, PDF/DOCX/TXT parsing, SQLAlchemy knowledge persistence and lifecycle, local FastEmbed embeddings, BM25/semantic/hybrid retrieval, a 20-query synthetic retrieval benchmark, and a local Ollama-backed answer-draft endpoint with retrieved-chunk citation allow-listing and fail-closed abstention behavior. Automated validation for this milestone is pending the latest GitHub Actions run. Not implemented: authentication, pgvector, learned reranking, a reviewer UI, persistent review/audit records, a server-side send workflow or deployment.
 
 ## Principles
 - Human approval is mandatory before any customer-facing response is sent.
@@ -65,6 +65,7 @@ The generator creates 1,000 fictional tickets and 700/150/150 train/validation/t
 - `DELETE /api/v1/knowledge/sources/{source_id}?tenant_id=...`: soft-delete a source
 - `POST /api/v1/knowledge/index?tenant_id=...`: create missing embeddings for active tenant chunks
 - `POST /api/v1/knowledge/search?tenant_id=...`: search using semantic, lexical or hybrid ranking
+- `POST /api/v1/knowledge/draft?tenant_id=...`: generate an evidence-grounded response draft; never sends it
 
 ### Index and search
 Upload a document using multipart fields `tenant_id` and `file`, then index the tenant's active chunks:
@@ -89,6 +90,45 @@ Strategies:
 - `hybrid`: reciprocal-rank fusion (RRF) combines BM25 and semantic rankings. Requires embeddings to exist; lexical candidates are also considered.
 
 The response includes chunk/source metadata and ranking scores. `top_k` is limited to 1–20. Only active sources belonging to the supplied tenant partition are eligible.
+
+
+### Grounded answer drafting (Milestone 7)
+
+The draft endpoint retrieves active tenant knowledge, passes only the retrieved chunks to a local Ollama model, and returns a structured draft with source/chunk citations.
+
+Start [Ollama](https://ollama.com/) locally and pull the default model:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+Run Ollama in the background (the desktop app or `ollama serve`), then configure the backend if needed:
+
+```bash
+# Optional defaults shown:
+export OLLAMA_BASE_URL="http://localhost:11434"
+export OLLAMA_MODEL="llama3.2:3b"
+export OLLAMA_TIMEOUT_SECONDS="90"
+```
+
+On Windows PowerShell, use `$env:OLLAMA_MODEL="llama3.2:3b"` instead of `export`.
+
+Example request after uploading and indexing a source:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/api/v1/knowledge/draft?tenant_id=demo" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"How long do billing refunds take?","top_k":5,"strategy":"hybrid"}'
+```
+
+The response contains:
+- `answer`, `evidence_status` (`supported` or `insufficient`), and citations containing exact retrieved `chunk_id`, source identity, chunk index and character offsets.
+- `escalation_required` and an escalation reason when evidence is absent or the model abstains.
+- `review_status: "pending_review"` and `send_allowed: false` for every draft.
+
+The backend fails closed if the provider returns malformed citations or cites a chunk that was not in the retrieved evidence set. Empty retrieval skips the LLM call and returns a deterministic escalation draft. The default provider is local Ollama; no hosted generation API is called. The first model pull requires network access and local disk space.
+
+**Important:** citation allow-listing proves that a cited chunk was retrieved; it does not prove that every generated statement is entailed by that chunk. The model's supported/insufficient decision is not independently verified. A human must review every draft. There is no approval UI, persistent review audit, send integration or server-side send action in this milestone. The current caller-supplied `tenant_id` is still a development partition key, not authentication.
 
 ## Real-model retrieval benchmark
 
@@ -119,7 +159,7 @@ To reproduce on GitHub-hosted infrastructure, open **Actions → Real embedding 
 Authentication and authorization are not implemented yet. The current `tenant_id` form/query parameter is caller-supplied and is only a development partitioning mechanism. It is not proof of identity and must not be exposed to untrusted users or used for real customer data. A later auth milestone must derive tenant identity from a verified principal, not trust request parameters.
 
 ## Safety and limitations
-The current API does not call an LLM or send messages to customers. A full approve/edit/reject workflow and server-side send gate are future work. Scanned/image-only PDFs may return no text; OCR is not included. Embeddings are stored as JSON vectors and compared in application memory; pgvector indexing, approximate nearest-neighbour search, learned reranking and background indexing are not included. BM25 is a small-corpus implementation and has not been performance-tested. Schema migrations, backups, retention controls, authentication, production hardening and deployment are also not included.
+The draft API can call a locally hosted Ollama model but does not send messages to customers. A full approve/edit/reject workflow, persistent audit trail and server-side send gate are future work. Scanned/image-only PDFs may return no text; OCR is not included. Embeddings are stored as JSON vectors and compared in application memory; pgvector indexing, approximate nearest-neighbour search, learned reranking and background indexing are not included. BM25 is a small-corpus implementation and has not been performance-tested. Schema migrations, backups, retention controls, authentication, production hardening and deployment are also not included.
 
 The retrieval benchmark uses only 20 synthetic queries with hand-authored relevance labels that have not been independently adjudicated. It does not measure latency, throughput, cost, answer faithfulness or production performance. Its unanswerable case is not an abstention evaluation. No production performance or customer-outcome claims are made.
 
@@ -130,7 +170,7 @@ The retrieval benchmark uses only 20 synthetic queries with hand-authored releva
 4. Retrieval foundation: local embeddings, persisted vectors, tenant-filtered top-K cosine search.
 5. Retrieval quality baseline: BM25 lexical search, semantic search and RRF hybrid search.
 6. Retrieval evaluation hardening: 20-query fixture, metric tests, real-model benchmark and recorded baseline.
-7. Grounded drafting: model adapter, chunk-level citations, abstention and escalation.
+7. Grounded drafting: local Ollama provider, structured drafts, retrieved-chunk citation allow-listing and fail-closed abstention on missing/invalid evidence (implementation added; CI validation pending).
 8. Human review: approve/edit/reject, immutable audit events and server-enforced send gate.
 9. Evaluation and production hardening: independently reviewed dataset, migrations, auth/RBAC, observability and deployment.
 
