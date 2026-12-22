@@ -172,4 +172,4 @@ This is the canonical checklist for what is implemented, what has passed automat
 - No customer messaging is sent.
 - No live Ollama answer-quality result is claimed.
 - Synthetic retrieval scores are not customer or production metrics.
-- No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting or production deployment is claimed. Individual token revocation is implemented but not yet CI-verified.
+- No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting or production deployment is claimed. Individual token revocation is implemented and CI-verified in run 51065153123.
