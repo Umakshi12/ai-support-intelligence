@@ -76,7 +76,7 @@ class OllamaProvider:
             if not isinstance(parsed, dict):
                 raise ValueError("Model response must be a JSON object.")
             return parsed
-        except (httpx.HTTPError, ValueError, json.JSONDecodeError, TypeError) as exc:
+        except (httpx.HTTPError, ValueError, json.JSONDecodeError, TypeError, AttributeError) as exc:
             raise HTTPException(
                 status_code=503,
                 detail=(
@@ -167,7 +167,8 @@ def create_answer_draft(
 
     status = generated.get("evidence_status")
     answer = generated.get("answer")
-    if status != "supported" or not isinstance(answer, str) or not answer.strip() or not raw_citations:
+    if (status != "supported" or not isinstance(answer, str) or not answer.strip()
+            or len(answer.strip()) > 5000 or not raw_citations):
         return _insufficient_response(
             tenant_id, query, strategy, len(evidence), provider_name, model_name,
             str(generated.get("escalation_reason") or "Retrieved evidence was insufficient to support an answer."),
