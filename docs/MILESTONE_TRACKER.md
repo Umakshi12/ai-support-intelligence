@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M9B - sensitive endpoint throttling implemented; a test-isolation fix is committed and its latest CI run is pending. Application version remains 0.9.0.  
+**Current stage:** M9B - sensitive endpoint throttling implemented; a test-isolation fix is committed and its latest CI run is pending. Application version remains 0.9.0. Initial M10 frontend build passed in run 51065945807; backend CORS/regression tests passed 55 tests in run 51065945832.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -152,7 +152,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Run dependency/security scans and a documented threat-model review.
 
 ### M10 - Reviewer product and integrations
-- [~] Build Next.js reviewer workspace: sign-in, inbox, evidence panel, editable draft, approve/reject and audit history implemented; frontend CI build pending.
+- [x] Build initial Next.js reviewer workspace: sign-in, inbox, evidence panel, editable draft, approve/reject and audit history; frontend build passed in run 51065945807.
 - [ ] Add role-aware admin member management UI.
 - [ ] Add secure invitation email delivery.
 - [ ] Add one messaging integration only after M8C3 and M9 controls are complete.
