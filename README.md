@@ -225,7 +225,7 @@ The knowledge data endpoints now require a bearer token:
 - `POST /api/v1/knowledge/search`
 - `POST /api/v1/knowledge/draft`
 
-The API derives the tenant from the authenticated database-backed user account. Supplying a different tenant_id query/form parameter does not switch the scope. The stateless `POST /api/v1/knowledge/preview` endpoint remains public because it only parses the uploaded file and does not persist or read tenant data.
+The API derives the tenant from the authenticated database-backed user account. Automated tests for this milestone passed in [GitHub Actions run 51020442553](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51020442553). Supplying a different tenant_id query/form parameter does not switch the scope. The stateless `POST /api/v1/knowledge/preview` endpoint remains public because it only parses the uploaded file and does not persist or read tenant data.
 
 Ticket validation, creation and retrieval also require bearer authentication. The local ticket store is partitioned by authenticated tenant and ticket ID.
 
