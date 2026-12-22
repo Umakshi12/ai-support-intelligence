@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.security import get_current_user
+from app.models.identity import UserAccount
 from app.schemas.answer import AnswerDraftRequest, AnswerDraftResponse
 from app.schemas.knowledge import KnowledgePreviewResponse
 from app.services.answer_generation import create_answer_draft
@@ -27,57 +29,64 @@ async def preview_knowledge_document(file: UploadFile = File(...)):
 
 @router.post("/sources", status_code=201)
 async def upload_knowledge_source(
-    tenant_id: str = Form(...),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
 ):
-    """Persist a versioned source and its chunks for the supplied development tenant."""
-    return await create_source(db, tenant_id, file)
+    """Persist a source inside the authenticated user's tenant."""
+    return await create_source(db, user.tenant_id, file)
 
 
 @router.get("/sources")
-def get_knowledge_sources(tenant_id: str, db: Session = Depends(get_db)):
-    return {"items": list_sources(db, tenant_id)}
+def get_knowledge_sources(
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    return {"items": list_sources(db, user.tenant_id)}
 
 
 @router.get("/sources/{source_id}")
-def get_knowledge_source(source_id: str, tenant_id: str, db: Session = Depends(get_db)):
-    return get_source(db, tenant_id, source_id)
+def get_knowledge_source(
+    source_id: str,
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    return get_source(db, user.tenant_id, source_id)
 
 
 @router.delete("/sources/{source_id}")
-def delete_knowledge_source(source_id: str, tenant_id: str, db: Session = Depends(get_db)):
-    return soft_delete_source(db, tenant_id, source_id)
+def delete_knowledge_source(
+    source_id: str,
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    return soft_delete_source(db, user.tenant_id, source_id)
 
 
 @router.post("/index")
-def index_knowledge_sources(tenant_id: str, db: Session = Depends(get_db)):
-    """Create missing local embeddings for active chunks in a tenant."""
-    return index_knowledge(db, tenant_id)
+def index_knowledge_sources(
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    """Create missing local embeddings only for the authenticated tenant."""
+    return index_knowledge(db, user.tenant_id)
 
 
 @router.post("/search")
 def search_knowledge_sources(
     request: KnowledgeSearchRequest,
-    tenant_id: str,
     db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
 ):
-    """Search active tenant chunks using semantic, lexical or hybrid ranking."""
-    return search_knowledge(db, tenant_id, request.query, request.top_k, request.strategy)
-
+    """Search only chunks belonging to the authenticated tenant."""
+    return search_knowledge(db, user.tenant_id, request.query, request.top_k, request.strategy)
 
 
 @router.post("/draft", response_model=AnswerDraftResponse)
 def draft_knowledge_answer(
     request: AnswerDraftRequest,
-    tenant_id: str,
     db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
 ):
-    """Create an evidence-grounded draft. This endpoint never sends customer messages."""
-    return create_answer_draft(
-        db,
-        tenant_id,
-        request.query,
-        request.top_k,
-        request.strategy,
-    )
+    """Create a tenant-scoped draft. This endpoint never sends customer messages."""
+    return create_answer_draft(db, user.tenant_id, request.query, request.top_k, request.strategy)
