@@ -337,3 +337,7 @@ Mutating session/proxy requests require an Origin header matching the Next.js re
 
 Limitations: httpOnly cookies reduce token theft through ordinary JavaScript access but do not prevent XSS actions, malicious dependencies or compromised browser sessions. Production still requires HTTPS, Secure cookies, a reviewed CSP, deployment-aware origin handling, CSRF testing and browser E2E coverage. FastAPI CORS remains configured but browser calls now go through same-origin Next.js routes.
 \n\n### M10C build verification\nThe Next.js production build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911). This validates compilation and static build, not browser cookie behavior or end-to-end reviewer/admin workflows.\n
+
+## M10D - Playwright BFF browser validation
+
+Added `frontend/e2e/session.spec.ts` and Playwright configuration. The tests exercise the actual Next.js route handlers and a local FastAPI backend: login token stays server-side, cookie flags are checked, session restoration survives reload, admin member list loads, logout clears the cookie, unauthenticated proxy access is denied and a mismatched Origin mutation is rejected. The GitHub Actions workflow provisions disposable SQLite-backed API and Next.js processes and runs Chromium. CI status is pending; this test suite is not yet a full reviewer workflow or production security assessment.
