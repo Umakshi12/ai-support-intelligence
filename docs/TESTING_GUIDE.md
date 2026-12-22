@@ -150,7 +150,33 @@ Expected safeguards:
 - The approval response includes `approved_content_sha256`.
 - Even after approval, `send_allowed` remains `false`. A separate server-side send authorization gate is still outstanding.
 
-## 8. What to inspect on GitHub
+## 8. Test the server-side send authorization gate (M8C3)
+
+After a reviewer approves a supported, non-escalated draft, send the exact current answer text:
+
+`POST /api/v1/reviews/drafts/{draft_id}/send-authorization`
+
+Request body:
+
+```json
+{
+  "content": "Your refund is processed within five business days."
+}
+```
+
+Expected allow response fields: `authorized_for_send: true`, `message_delivery_enabled: false`, `message_sent: false`, `authorized_content`, `approved_content_sha256` and `authorized_reviewer_id`. This is an authorization decision only. No message is sent or queued.
+
+Expected denials (HTTP 409, except a different tenant receives 404):
+- Any content that differs by even one character from the approved answer.
+- Pending or rejected drafts.
+- Insufficient evidence, missing citations or escalation-required drafts.
+- An approving reviewer who is inactive or no longer has reviewer/admin role.
+- A current draft hash that differs from the stored approved hash.
+- Missing or mismatched approval audit event.
+
+Automated integration tests cover exact-content allow, changed text, wrong tenant, pending, rejected, insufficient evidence, post-approval DB tampering and inactive approver. Run `pytest -q` from `backend/`.
+
+## 9. What to inspect on GitHub
 
 - [Repository](https://github.com/Umakshi12/ai-support-intelligence)
 - [Milestone tracker](MILESTONE_TRACKER.md) - done, pending and future work.
@@ -165,4 +191,4 @@ For a milestone, verify the Actions run is for the commit containing that milest
 
 ## Current limitations
 
-This project is not production-ready. It has no actual customer messaging integration, no backend send gate yet, no Alembic migrations, no PostgreSQL RLS, no MFA, no rate limiting, no token revocation/session management, and no production deployment. Audit records are append-only through current API behavior, but are not tamper-proof against database administrators. Use synthetic data only.
+This project is not production-ready. It has no actual customer messaging integration: the M8C3 endpoint is an authorization check only and cannot send messages. It has no Alembic migrations, PostgreSQL RLS, MFA, rate limiting, token revocation/session management or production deployment. Audit records are append-only through current API behavior, but are not tamper-proof against database administrators. Use synthetic data only.
