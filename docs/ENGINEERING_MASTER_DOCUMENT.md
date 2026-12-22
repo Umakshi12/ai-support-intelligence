@@ -262,4 +262,8 @@ Automated tests initially failed because TestClient shares a stable peer address
 
 M9C adds a unique jti claim to every access token, a revoked_access_tokens persistence model and a revocation lookup in get_current_user. POST /api/v1/auth/logout revokes only the bearer token supplied with that request. Other tokens for the same account remain valid. The revocation table is included in SQLAlchemy metadata and will be created on a fresh development database by create_all.
 
-Security and operational limits: revocation entries are not yet cleaned up after expiry; there is no revoke-all, refresh-token rotation, password reset or MFA. Existing databases require a schema migration before the new table can be used; Alembic is not yet configured. This implementation is committed but not yet CI-verified. No production-readiness claim is made.
+Security and operational limits: revocation entries are not yet cleaned up after expiry; there is no revoke-all, refresh-token rotation, password reset or MFA. Existing databases require a schema migration before the new table can be used; Alembic is not yet configured. Validation: GitHub Actions run 51065153123 passed all 54 backend tests, including the M9B rate-limit and M9C logout tests. Dependency audit run 51065153026 completed successfully. No production-readiness claim is made.
+
+
+### M9B/M9C validation record
+GitHub Actions run [51065153123](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153123) passed all 54 backend tests on code commit b1cb415bc7f327033967a513705c5d6396c8e981. The dependency audit run [51065153026](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51065153026) completed successfully. This verifies the process-local throttling and individual token revocation tests; it does not make either control production-complete.
