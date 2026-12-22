@@ -29,6 +29,9 @@ export async function POST(request: NextRequest) {
   if (!upstream.ok) {
     return NextResponse.json(payload, { status: upstream.status });
   }
+  if (typeof payload.access_token !== "string" || !payload.user) {
+    return NextResponse.json({ detail: "Authentication service returned an invalid session." }, { status: 502 });
+  }
 
   const response = NextResponse.json({ user: payload.user, expires_in: payload.expires_in });
   response.cookies.set(SESSION_COOKIE, payload.access_token, {
