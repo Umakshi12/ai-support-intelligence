@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: v0.5.0
+## Current implementation status: v0.6.0
 ### Implemented in repository
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
@@ -24,8 +24,8 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - Dependency-free BM25 lexical ranking over active tenant chunks.
 - Hybrid ranking using reciprocal-rank fusion (RRF) of BM25 and semantic candidate lists.
 - Search API supports semantic, lexical and hybrid strategies; hybrid is default.
-- Expanded 12-query hand-labelled synthetic benchmark with six candidate docs per query.
-- Evaluation script compares Precision@3, Recall@3 and MRR@3 for all three strategies.
+- Expanded 20-query hand-labelled synthetic benchmark with adversarial near-miss negatives, one multi-relevant query and one unanswerable query.
+- Evaluation script compares Precision@3, Recall@3, MRR@3 and HitRate@3 for all three strategies, with per-query top-K IDs and answerable/unanswerable counts.
 - Automated retrieval tests use a deterministic fake embedder to avoid model downloads in CI.
 - README, architecture, project log and changelog updated.
 
@@ -34,7 +34,7 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - Alembic migrations, backups, retention policy or production database hardening.
 - OCR for scanned/image-only PDFs.
 - pgvector, approximate nearest-neighbour indexing or database-side vector search.
-- Learned reranking and a larger independently reviewed relevance dataset with hard negatives.
+- Learned reranking and an independently adjudicated relevance dataset; the current hard negatives are hand-authored synthetic cases.
 - LLM response generation, citations/faithfulness quality gate or model evaluation.
 - Approve/edit/reject UI and server-enforced send workflow.
 - PostgreSQL tenant row-level security, frontend, deployment or production observability.
@@ -73,7 +73,7 @@ Build an AI-assisted support operations system that accepts tickets, classifies 
 - v0.5.0 code and retrieval tests passed in GitHub Actions run 51012410255 on commit 48024c2a6b3dcd12b187b80fac05ac59030a7b5d (dataset/evaluator revision). Documentation-only follow-up commits triggered separate workflow runs; their status is tracked independently.
 - The optional comparison evaluator downloads and uses the actual local embedding model; no real-model benchmark metrics are recorded yet.
 - The ticket generator uses seed 42; its split is deterministic but not stratified, and templates require human review before use as a serious benchmark.
-- The 12-query retrieval fixture is hand-labelled synthetic data. It is useful for repeatable regression checks but is too small to support general quality claims.
+- The 20-query retrieval fixture is hand-labelled synthetic data with near-miss negatives, a multi-relevant case and an unanswerable case. It is useful for regression checks but is too small and not independently adjudicated; it cannot support general quality claims. The evaluator reports ranking behavior, not abstention quality.
 
 ## Next task
-Independently review and expand relevance judgments, add realistic hard negatives, and run the semantic/BM25/hybrid evaluator with the real local embedding model. Then use measured corpus size and latency to decide whether pgvector is warranted. Do not add answer generation until retrieval behavior is measurable.
+Independently adjudicate and expand relevance judgments, run the 20-query semantic/BM25/hybrid evaluator with the real local embedding model, and record the generated JSON report. Then use representative corpus-size and latency measurements to decide whether pgvector is warranted. Only after that baseline is reviewed should grounded answer generation begin.
