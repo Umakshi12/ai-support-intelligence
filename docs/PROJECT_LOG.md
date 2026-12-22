@@ -320,3 +320,20 @@ Validation:
 - The dedicated PostgreSQL workflow was added; inspect its latest run before claiming success.
 - No live production database has been tested.
 \n\nM9D CI verification update:\n- PostgreSQL 16 workflow run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651) completed successfully, including migration upgrade and RLS integration assertions.\n- Backend regression suite passed in run [51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694).\n- The PostgreSQL RLS foundation is marked CI-verified. Production DB role/grants review and deployment validation remain open.\n
+
+## M10C: BFF/httpOnly-cookie session implementation
+Date: 2026-12-22
+
+Implemented and committed:
+- Added same-origin Next.js login, session validation and logout routes.
+- Backend access token is set in an httpOnly, SameSite=Lax cookie; login JSON returns only user details and expiry.
+- Added catch-all same-origin backend proxy that attaches Authorization server-side.
+- Mutating BFF requests require a matching Origin header.
+- Frontend now restores session through /api/session/me and does not use sessionStorage or localStorage for bearer tokens.
+- Replaced NEXT_PUBLIC_API_BASE_URL with server-only BACKEND_API_URL in frontend/.env.example.
+- Updated README, milestone tracker, engineering master document, testing guide, threat model and changelog.
+
+Validation and limitations:
+- Frontend build is triggered by the new commits; inspect the latest frontend-build workflow before marking M10C build-verified.
+- Browser E2E tests for login/refresh/logout and reviewer/admin flows are not yet implemented.
+- Production HTTPS, Secure cookie behavior, CSP, reverse-proxy origin and CSRF review remain required.
