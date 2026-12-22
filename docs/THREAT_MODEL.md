@@ -73,3 +73,14 @@ The following are not implemented or independently verified as of this document:
 - External penetration testing.
 
 **Do not describe the current system as production-ready or security-audited.** This document is a threat-model baseline to guide implementation, not evidence that the listed controls have passed a security assessment.
+
+
+## 7. PostgreSQL RLS implementation update (2026-12-22)
+
+An initial PostgreSQL RLS migration is now committed as `0002_postgresql_rls`. It enables and forces row-level security on `knowledge_sources`, `knowledge_chunks`, `knowledge_embeddings`, `answer_drafts` and `review_audit_events`. Policies require `tenant_id` to equal the transaction-local `app.current_tenant_id` setting. Authenticated API requests set this context from the database-backed user record; if the setting is missing, tenant table access fails closed. SQLite continues to rely on application-level tenant-scoped queries.
+
+A separate PostgreSQL 16 CI workflow runs the migration and an integration test using a dedicated runtime role with NOBYPASSRLS and no table ownership. It checks forced RLS and cross-tenant source read/insert denial. This is automated integration coverage, not a production penetration test.
+
+Identity and invitation tables are intentionally outside this initial RLS set because bootstrap, login and one-time invitation acceptance occur before an authenticated tenant context is established. Their application-level authorization remains a security boundary. In-memory tickets are also outside database RLS.
+
+**Deployment invariant:** the API must connect with a non-superuser, non-owner role without BYPASSRLS. A superuser or BYPASSRLS role bypasses RLS and defeats the control. Use separate migration and runtime credentials. Do not mark this control production-verified until the PostgreSQL CI workflow passes on the final code commit and deployment role grants are reviewed.
