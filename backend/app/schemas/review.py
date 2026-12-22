@@ -11,6 +11,10 @@ class ReviewDecisionRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=1000)
 
 
+class SendAuthorizationRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=5000)
+
+
 class ReviewDraftSummary(BaseModel):
     id: str
     query: str
