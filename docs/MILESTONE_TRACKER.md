@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M9A - security threat model and dependency-audit workflow added; audit execution pending. Application version remains 0.9.0.  
+**Current stage:** M9B - sensitive endpoint throttling implemented; a test-isolation fix is committed and its latest CI run is pending. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -24,7 +24,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Frontend reviewer workspace | [ ] | Planned |
 | Production database migrations and RLS | [ ] | Alembic and PostgreSQL RLS not implemented |
 | Messaging integrations | [ ] | No customer messages are sent |
-| Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [~] | Scheduled/push workflow added; first run not yet verified |
+| Production deployment/observability | [ ] | Not implemented |\n| Threat model | [~] | M9A baseline documented; review and technical controls remain |\n| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
 
 ## Milestone-by-milestone checklist
 
@@ -146,7 +146,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
 - [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
-- [x] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; CI pending).\n- [ ] Add distributed gateway rate limiting, password reset, token revocation/session management and MFA decision.
+- [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).\n- [ ] Add distributed gateway rate limiting, password reset, token revocation/session management and MFA decision.
 - [ ] Add Alembic migrations, PostgreSQL RLS, backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
 - [ ] Run dependency/security scans and a documented threat-model review.
@@ -172,4 +172,4 @@ This is the canonical checklist for what is implemented, what has passed automat
 - No customer messaging is sent.
 - No live Ollama answer-quality result is claimed.
 - Synthetic retrieval scores are not customer or production metrics.
-- No PostgreSQL RLS, Alembic migrations, MFA, rate limiting, token revocation or production deployment is claimed.
+- No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting, token revocation or production deployment is claimed.
