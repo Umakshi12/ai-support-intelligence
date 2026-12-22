@@ -139,7 +139,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Add `POST /api/v1/reviews/drafts/{draft_id}/send-authorization`; this returns a policy decision only and never sends/enqueues a message.
 - [x] Add tests for changed text, wrong tenant, pending, rejected, insufficient evidence, tampered content and inactive approver.
 - [x] Keep message delivery explicitly disabled (`message_delivery_enabled=false`, `message_sent=false`).
-- [ ] Record successful CI validation for the final code commit.
+- [x] GitHub Actions run [51027418125](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51027418125) passed all 51 tests on code commit `8266d8f69629aaf742503d873bb90b2425333b6b`.
 - [ ] Add cryptographically tamper-evident audit strategy (e.g. hash chain and restricted DB permissions/triggers).
 
 ### M9 - Evaluation and security hardening
