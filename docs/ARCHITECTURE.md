@@ -103,3 +103,12 @@ Every knowledge data operation (source upload/list/read/delete, index, search an
 Ticket validate/create/read routes also require a bearer token. The local in-memory ticket store is keyed by (tenant_id, ticket_id), and retrieval uses the authenticated tenant.
 
 The boundary is application-enforced, not PostgreSQL RLS. Tickets remain non-durable in memory. Bootstrap provisions one initial account per tenant; invitations and role management are not implemented. No persistent reviewer workflow or send action exists. Add Alembic migrations, PostgreSQL RLS, rate limiting, MFA/session revocation and a security review before production exposure.
+
+
+## Tenant user management (Milestone 8C1)
+
+The `user_accounts` table remains the source of truth for tenant membership and role. A new `user_invitations` table stores tenant ID, invited email, invited role, inviter user ID, SHA-256 token hash, expiry and acceptance timestamp. Raw invitation tokens are returned once to the creating admin and are not persisted.
+
+Only an authenticated `admin` can list tenant members, create invitations, change member roles or activate/deactivate accounts. Invitation acceptance is public but requires the high-entropy invitation token and a new password. The invitation is tenant-bound and role-bound. Existing authentication continues to reload the account from the database, so changed roles or deactivated accounts invalidate existing access tokens.
+
+The API does not send invitation email. The create response marks delivery as `not_sent`. The current last-admin guard is implemented in application logic; concurrent admin role/deactivation changes have not been stress-tested. PostgreSQL RLS, migrations, rate limiting, MFA and production security review remain outstanding.
