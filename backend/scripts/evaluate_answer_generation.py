@@ -174,6 +174,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
             "dataset_version": dataset.get("dataset_version", "unspecified"),
             "provider": getattr(provider, "provider_name", "custom"),
             "model": getattr(provider, "model_name", "unspecified"),
+            "model_digest": os.getenv("OLLAMA_MODEL_DIGEST"),
             "prompt_version": PROMPT_VERSION,
             "prompt_sha256": hashlib.sha256(SUPPORT_ANSWER_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
             "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
