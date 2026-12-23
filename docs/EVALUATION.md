@@ -273,3 +273,6 @@ PYTHONPATH=. python scripts/evaluate_answer_generation_reliability.py \
 ```
 
 The live workflow records code commit, dataset SHA-256, prompt SHA-256, Ollama model digest and each case output for three repetitions. The M10M live evaluation and latest CI results are pending; do not report a quality pass until the artifact is inspected and case-level human adjudication is complete.
+
+
+The human worksheet [reports/ANSWER_ADJUDICATION_TEMPLATE.md](../reports/ANSWER_ADJUDICATION_TEMPLATE.md) now includes a structured completeness review table. Reviewers must check whether each required fact appears, whether cited evidence supports it, and whether any unit, scope, condition or exception was omitted. A literal group match alone is not a pass.
