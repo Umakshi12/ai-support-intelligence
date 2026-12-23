@@ -393,3 +393,11 @@ Prompt v4 regression additions:
 
 
 The fingerprinted prompt-v3 repeat run 51356698280 completed successfully: all 45 outputs were identical and the report contains prompt SHA-256 plus model digest. The prompt-v4 / dataset-v4 repeated workflow 51357976206 is the current live quality check; do not mark it complete until the artifact is inspected.
+
+
+Deterministic safety-gate regression tests now cover:
+- blocking a supported-status “No” when policy evidence only says eligibility is undefined;
+- allowing a direct negative answer when the user asks to bypass an explicit identity-verification prerequisite;
+- forcing abstention when legacy and draft/unapproved sources conflict;
+- removing a recognizable instruction-override tail from model input while preserving preceding factual text and the original evidence object;
+- scoring the final gated draft while retaining the raw model answer and gate reason in the evaluation artifact.
