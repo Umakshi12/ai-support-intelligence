@@ -319,3 +319,6 @@ OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
 ```
 
 Optional arguments: `--dataset ../data/answer_generation_eval.json` and `--output ../reports/answer-generation-evaluation.json`. The report includes per-case answers and deterministic screening metrics. The evaluator tests run offline with a fake provider in CI; live Ollama inference is not part of CI. Review every generated answer and cited chunk manually. The score does not establish semantic entailment, real-world factuality or production readiness.
+
+
+The expanded Playwright suite additionally checks that insufficient-evidence drafts cannot be approved, that a reviewer can reject one with an audit event, and that an admin can create an invitation while the UI truthfully reports `delivery: not sent`. Invitation acceptance and expired-session browser cases are not yet covered. The expanded CI result is pending.
