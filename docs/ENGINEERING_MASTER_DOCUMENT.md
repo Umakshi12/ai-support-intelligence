@@ -430,3 +430,9 @@ A narrow sanitizer removes recognizable instruction-override tails before sendin
 
 
 Safety-control regression CI passed 73 backend tests with 1 skipped (51360416483), PostgreSQL RLS integration (51360018113) and dependency audit (51360018038). The three-repeat live Ollama evaluation after the deterministic gate and evidence sanitizer is running in 51360383656.
+
+
+### M10L live safety-gate evaluation result
+The fingerprinted prompt-v4 / dataset-v4 evaluation completed in workflow 51360018313 with three repetitions and 45 case observations. All answerability, escalation, evidence-status, normalized-answer and citation-set decisions were identical across repetitions. Final gated answerability accuracy was 1.0, false-answer rate 0, abstention recall 1.0 and escalation recall 1.0. The gate blocked 33.33% of cases; raw forbidden-content pass rate was 0.80 and final gated pass rate 1.0.
+
+Required-fact string coverage remained 0.5926, with examples of missing units, scope and qualifiers. The benchmark is synthetic and does not score semantic entailment. The live result validates only the specific gate and sanitizer patterns exercised by this dataset; human claim-to-citation review and broader testing remain mandatory. Customer messaging remains disabled.
