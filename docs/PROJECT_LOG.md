@@ -538,3 +538,16 @@ M10L live safety-gate result:
 - Required-fact string coverage remained 0.5926, exposing answer-completeness gaps (missing units, qualifiers and operational steps).
 - Archived report: reports/answer-generation-safety-gate-v4-2026-12-23.md.
 - Autonomous sending remains disabled; human claim-to-citation adjudication is still required.
+
+
+## M10M - Answer completeness and factual faithfulness screening
+
+Implementation committed to `main`:
+- Verified M10L live three-repeat run 51360018313, backend run 51360416483, PostgreSQL RLS run 51360018113 and dependency audit run 51360018038 all completed successfully.
+- Expanded `data/answer_generation_eval.json` from 15 to 25 synthetic cases and set dataset version `answer-support-qa-v5`.
+- Added structured `required_fact_groups` for material facts such as numeric values with units, scope, time windows/timezones, required roles, preconditions, exceptions and operational steps.
+- Updated the evaluator to record matched and missing groups, per-case group recall and completeness pass/fail, plus aggregate completeness metrics for supported answers only.
+- Added tests for omissions of units/scope and exclusion of abstentions from delivered-answer completeness.
+- Updated the repeated-run metric summary and project documentation.
+
+Current status: code and documentation are committed; latest backend CI and live three-repeat Ollama evaluation are pending. Literal matching is a completeness screen, not semantic entailment or claim-to-citation proof. Human adjudication remains required. Customer messaging stays disabled and human approval remains mandatory.
