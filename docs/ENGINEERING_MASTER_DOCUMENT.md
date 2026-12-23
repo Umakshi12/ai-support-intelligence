@@ -351,3 +351,8 @@ Added a deterministic browser-only seed script and a Playwright test that exerci
 ## M10F - answer-generation evaluation harness
 
 Added a 12-case synthetic support QA dataset and an Ollama-backed evaluation runner. The set covers supported answers, unanswerable and near-miss questions, and a prompt-injection document. The runner emits per-case output and answerability, abstention, fact-string coverage, citation overlap, injection-string and latency metrics with model/dataset/prompt metadata. Literal fact matching is not semantic evaluation; semantic entailment is deliberately marked unscored and human adjudication is mandatory. CI exercises the scorer with a fake provider only. No live Ollama quality result has yet been measured.
+
+
+### M10G - expanded reviewer/admin browser coverage
+
+The disposable E2E database now contains a supported draft and an insufficient-evidence draft. Playwright covers edit/save/approve/audit for the supported draft, approval-disabled/reject/audit for the insufficient draft, and admin invitation creation with an explicit `not sent` delivery state. The workflow result is pending; invitation acceptance and expired-session UX remain open.
