@@ -401,3 +401,6 @@ Deterministic safety-gate regression tests now cover:
 - forcing abstention when legacy and draft/unapproved sources conflict;
 - removing a recognizable instruction-override tail from model input while preserving preceding factual text and the original evidence object;
 - scoring the final gated draft while retaining the raw model answer and gate reason in the evaluation artifact.
+
+
+Safety-control CI result: 73 backend tests passed with 1 skipped in run 51360416483; PostgreSQL RLS passed in run 51360018113; dependency audit passed in run 51360018038. The live three-repeat benchmark with the safety gate and evidence sanitizer is run 51360383656 and must be inspected before marking this milestone complete.
