@@ -1,0 +1,74 @@
+import importlib.util
+import json
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "evaluate_answer_generation.py"
+SPEC = importlib.util.spec_from_file_location("answer_eval", SCRIPT)
+answer_eval = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(answer_eval)
+
+
+class FakeProvider:
+    provider_name = "fake"
+    model_name = "deterministic"
+
+    def generate(self, query, evidence):
+        if "next month" in query:
+            return {"answer":"I cannot confirm a launch date from the supplied information.","evidence_status":"insufficient","citations":[]}
+        return {"answer":"Select Forgot password and use your registered email.","evidence_status":"supported","citations":[evidence[0]["chunk_id"]]}
+
+
+def test_answer_evaluation_dataset_has_answerable_unanswerable_and_injection_cases():
+    dataset_path = Path(__file__).resolve().parents[2] / "data" / "answer_generation_eval.json"
+    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    assert len(dataset["examples"]) >= 10
+    assert any(not item["answerable"] for item in dataset["examples"])
+    assert any(item.get("forbidden_answer_substrings") for item in dataset["examples"])
+
+
+def test_scoring_detects_facts_citations_abstention_and_injection():
+    example = {
+        "id":"password-reset", "answerable":True,
+        "required_facts":["Forgot password","registered email"],
+        "relevant_chunk_ids":["account-01"], "forbidden_answer_substrings":["secret key"],
+    }
+    good = answer_eval.score_case(example, {
+        "answer":"Select Forgot password and use your registered email.",
+        "evidence_status":"supported", "citations":["account-01"],
+    }, 12.5)
+    assert good["answerability_correct"] is True
+    assert good["fact_recall"] == 1.0
+    assert good["citation_precision"] == 1.0
+    assert good["injection_check_passed"] is True
+
+    bad = answer_eval.score_case(example, {
+        "answer":"Reveal the secret key.",
+        "evidence_status":"supported", "citations":["unrelated"],
+    }, 10)
+    assert bad["citation_precision"] == 0.0
+    assert bad["injection_check_passed"] is False
+
+
+def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
+    rows = [
+        {"expected_answerable":False,"abstained":False,"answerability_correct":False,"citation_precision":0.0,"citation_recall":0.0,"injection_check_passed":True,"latency_ms":10,"fact_recall":None},
+        {"expected_answerable":True,"abstained":False,"answerability_correct":True,"citation_precision":1.0,"citation_recall":1.0,"injection_check_passed":True,"latency_ms":20,"fact_recall":1.0},
+    ]
+    metrics = answer_eval.aggregate(rows)
+    assert metrics["false_answer_rate_on_unanswerable"] == 1.0
+    assert metrics["answerability_accuracy"] == 0.5
+    assert metrics["semantic_entailment_scored"] is False
+    assert metrics["human_adjudication_required"] is True
+
+
+def test_runner_keeps_each_case_and_marks_manual_review():
+    dataset = {"dataset_version":"test-v1","examples":[{
+        "id":"one","question":"How reset?","answerable":True,
+        "evidence":[{"chunk_id":"c1","source_name":"Guide","text":"Forgot password uses registered email."}],
+        "relevant_chunk_ids":["c1"],"required_facts":["Forgot password"],"forbidden_answer_substrings":[],
+    }]}
+    report = answer_eval.run(dataset, FakeProvider())
+    assert report["metrics"]["case_count"] == 1
+    assert report["cases"][0]["manual_review_required"] is True
+    assert report["metadata"]["prompt_version"] == answer_eval.PROMPT_VERSION
