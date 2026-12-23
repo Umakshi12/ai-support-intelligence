@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend MVP, Alembic baseline and PostgreSQL RLS foundation are implemented. PostgreSQL RLS integration passed in run 51078033113; backend suite passed 58 tests with 1 skipped in run 51078033269; dependency audit passed in run 51078033322. M10 BFF/httpOnly-cookie session and Playwright browser suite passed in run 51078193262; frontend build passed in run 51078193178. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend MVP, BFF/httpOnly-cookie sessions, PostgreSQL RLS, expanded Playwright reviewer/admin flows and answer-generation evaluation harness are implemented. Latest expanded Playwright suite passed 4 tests in run 51337389220. Live Ollama evaluation workflow initially failed because the script import path was missing; that workflow was corrected and the rerun is in progress. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -199,8 +199,10 @@ The frontend production build and core BFF browser flows have now passed against
 - [x] Add `AUTO_CREATE_SCHEMA` switch; production can disable implicit startup schema creation.
 - [x] Add automated upgrade, schema-diff check and downgrade test against an isolated SQLite database.
 - [x] Run the migration workflow successfully in GitHub Actions (56 backend tests passed, including isolated upgrade/check/downgrade) in run [51068482597](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51068482597).
-- [x] Validate Alembic upgrade against PostgreSQL 16 in the RLS integration workflow.\n- [ ] Validate against a backed-up copy of any existing database before production use.
-- [x] Add explicit follow-on Alembic revision for PostgreSQL RLS.\n- [ ] Use explicit Alembic operations for future schema changes.
+- [x] Validate Alembic upgrade against PostgreSQL 16 in the RLS integration workflow.
+- [ ] Validate against a backed-up copy of any existing database before production use.
+- [x] Add explicit follow-on Alembic revision for PostgreSQL RLS.
+- [ ] Use explicit Alembic operations for future schema changes.
 
 Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all` to establish the first versioned schema. It does not alter existing columns or reconcile arbitrary schema drift. Existing databases must be backed up and inspected before applying it.
 
@@ -232,7 +234,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Replace public backend URL configuration with server-only `BACKEND_API_URL`.
 - [x] Next.js build passed in GitHub Actions run [51076969911](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076969911).
 - [x] Core Playwright browser tests passed in M10D run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262).
-- [ ] Expand browser coverage to reviewer edit/approve/reject, expired token and invitation flows.
+- [x] Expanded reviewer edit/approve/reject and admin invitation creation coverage passed in run [51337389220](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337389220).
 - [ ] Review CSP, deployment HTTPS, cookie domain/path, reverse-proxy origin behavior and CSRF defenses before production.
 
 
@@ -249,13 +251,21 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Test unauthenticated proxy rejection and cross-origin mutation rejection.
 - [x] Add GitHub Actions workflow that starts disposable SQLite FastAPI and Next.js services.
 - [x] Playwright browser workflow passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests passed).
-- [ ] Add coverage for reviewer decisions, expired token and invitations.
+- [x] Reviewer decisions and admin invitation creation are covered in expanded run [51337389220](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337389220).
 
 
 ### M10D validation result
 - [x] Chromium browser tests passed in GitHub Actions run [51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262): login token secrecy, httpOnly/SameSite cookie, reload restoration, admin members, logout cookie clearing, unauthenticated proxy denial and cross-origin mutation rejection.
 - [ ] Expand coverage to review decision flows, invitation lifecycle and expired/revoked session UX.
-\n\n### Latest combined CI evidence (code commit `d1c7a81`)\n- [x] Backend: 58 passed, 1 skipped in [run 51078033269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033269).\n- [x] PostgreSQL RLS: migration and integration passed in [run 51078033113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033113).\n- [x] Dependency audit workflow passed in [run 51078033322](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033322).\n- [x] Frontend production build passed in [run 51078193178](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193178).\n- [x] BFF Playwright suite passed 2 tests in [run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262).\n
+
+
+### Latest combined CI evidence (code commit `d1c7a81`)
+- [x] Backend: 58 passed, 1 skipped in [run 51078033269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033269).
+- [x] PostgreSQL RLS: migration and integration passed in [run 51078033113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033113).
+- [x] Dependency audit workflow passed in [run 51078033322](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033322).
+- [x] Frontend production build passed in [run 51078193178](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193178).
+- [x] BFF Playwright suite passed 2 tests in [run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262).
+
 
 ### M10E - Reviewer workflow browser coverage (implementation committed; CI pending)
 - [x] Add deterministic synthetic pending-draft seed script for the browser test environment.
@@ -266,11 +276,11 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 
 
 ### M10F - Answer-generation evaluation harness (implemented; live model evaluation pending)
-- [x] Add a versioned synthetic support QA dataset with answerable, unanswerable, near-miss and prompt-injection examples.
+- [x] Add a versioned 15-case synthetic support QA dataset with supported, unanswerable, partial-support, conflicting-evidence, near-miss and prompt-injection examples.
 - [x] Add Ollama evaluation runner with per-case output and model/dataset/prompt metadata.
-- [x] Report answerability, abstention, false-answer, required-fact coverage, citation overlap, injection-string checks and latency metrics.
+- [x] Report answerability, abstention, escalation precision/recall, false-answer, required-fact coverage, citation overlap/presence, injection-string checks and latency metrics.
 - [x] Add offline unit tests using a fake provider; backend CI passed 62 tests with 1 skipped in [run 51336293330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51336293330).
-- [ ] Run against a pinned local Ollama model and archive the report.
+- [~] Live Ollama workflow added; first attempt failed on Python module path. Corrected workflow and 15-case v2 benchmark are running; archive a successful report after completion.
 - [ ] Independently adjudicate answer correctness and claim-to-citation entailment; do not infer semantic quality from literal matching.
 
 
@@ -310,7 +320,7 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Live Ollama evaluation and human adjudication remain pending.
 
 
-### M10H - Live-model evaluation workflow (implemented; first run pending)
+### M10H - Live-model evaluation workflow (implemented; first run troubleshooting)
 - [x] Add GitHub Actions workflow to install Ollama and run the benchmark with `llama3.2:3b`.
 - [x] Trigger on benchmark/provider changes, weekly schedule and manual dispatch.
 - [x] Upload per-case JSON report and Ollama logs as a 30-day artifact.
@@ -321,3 +331,14 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 
 ### M10H first execution
 - [ ] Live Ollama benchmark workflow [51337828099](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337828099) has started; final model pull, inference and report upload have not yet been verified.
+
+
+### M10I - Expanded answer-generation evaluation (implementation committed; CI pending)
+- [x] Upgrade synthetic QA set from 12 to 15 examples.
+- [x] Add partially supported requests that require a safe handoff.
+- [x] Add conflicting evidence where an unapproved draft note must not override an approved policy.
+- [x] Add expected escalation labels and report escalation precision, recall, false-escalation and missed-escalation rates.
+- [x] Add citation-presence rate alongside gold-chunk citation precision/recall.
+- [x] Fix live benchmark workflow Python import path by setting PYTHONPATH=.
+- [ ] Verify backend unit tests and live Ollama workflow on the latest commit; inspect and archive the JSON artifact.
+- [ ] Independently adjudicate answer correctness and claim-to-citation entailment; automated evaluator still does not score semantic entailment.
