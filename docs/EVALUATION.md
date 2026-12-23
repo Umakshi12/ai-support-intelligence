@@ -183,3 +183,7 @@ Use reports/ANSWER_ADJUDICATION_TEMPLATE.md to review each generated answer agai
 Prompt v2 was also run against the same v2 dataset in [run 51339573585](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339573585). Its archived report is reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md. On this small synthetic set, answerability accuracy improved from 0.60 to 0.9333, false-answer rate on unanswerable cases from 0.7143 to 0, and escalation recall from 0.2857 to 1.0. These are screening signals only; all outputs still require human adjudication.
 
 The citation-presence metric was corrected after this run: it now measures the fraction of non-abstained answers that include citations, rather than penalizing valid abstentions. The next dataset-v3 run will contain this corrected metric.
+
+
+### Prompt v3 follow-up
+The prompt-v2 / dataset-v3 run completed in [run 51339598496](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339598496) and is archived at reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md. It had zero false answers on unanswerable cases and 1.0 escalation recall, but over-abstained on two answerable cases: prompt injection embedded in otherwise useful evidence and a direct question answered by an explicit identity-verification prerequisite. Prompt v3 now makes those two cases more explicit. The prompt-v3 / dataset-v3 rerun is pending.
