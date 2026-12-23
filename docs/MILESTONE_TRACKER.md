@@ -263,3 +263,12 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Assert the UI explicitly reports that approval did not send a customer message.
 - [x] Extend the E2E workflow to seed the fixture after bootstrapping the disposable administrator.
 - [ ] Verify the extended browser workflow passes; add reject, insufficient-evidence, invitation and expired-session cases.
+
+
+### M10F - Answer-generation evaluation harness (implemented; live model evaluation pending)
+- [x] Add a versioned synthetic support QA dataset with answerable, unanswerable, near-miss and prompt-injection examples.
+- [x] Add Ollama evaluation runner with per-case output and model/dataset/prompt metadata.
+- [x] Report answerability, abstention, false-answer, required-fact coverage, citation overlap, injection-string checks and latency metrics.
+- [x] Add offline unit tests using a fake provider.
+- [ ] Run against a pinned local Ollama model and archive the report.
+- [ ] Independently adjudicate answer correctness and claim-to-citation entailment; do not infer semantic quality from literal matching.
