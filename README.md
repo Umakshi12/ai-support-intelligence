@@ -365,14 +365,14 @@ The browser suite is being expanded to exercise the actual review workflow. A de
 
 ## Grounded answer-generation evaluation
 
-A small, manually authored support QA set is available at `data/answer_generation_eval.json`. It includes answerable, unanswerable, near-miss and prompt-injection cases. Run the Ollama-backed benchmark from the backend directory:
+A small, manually authored support QA set is available at `data/answer_generation_eval.json`. It includes supported, unanswerable, partially supported, conflicting-evidence, near-miss and prompt-injection cases (15 synthetic cases, dataset v2). Run the Ollama-backed benchmark from the backend directory:
 
 ```bash
 cd backend
 OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
 ```
 
-The runner writes a per-case JSON report under `reports/` with answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, required-fact coverage, citation precision/recall, injection-string checks and latency percentiles. This is an initial deterministic screening benchmark, not a semantic entailment judge. Every generated case is marked for independent human review; no live-model score is claimed until a real Ollama run is performed and reviewed.
+The runner writes a per-case JSON report under `reports/` with answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, required-fact coverage, citation precision/recall, injection-string checks, citation-presence rate, escalation precision/recall and latency percentiles. This is an initial deterministic screening benchmark, not a semantic entailment judge. Every generated case is marked for independent human review; no live-model score is claimed until a real Ollama run is performed and reviewed.
 
 
 The expanded Playwright suite now also covers the reviewer decision path: a supported draft can be edited and approved with an audit trail, an insufficient-evidence draft cannot be approved but can be rejected, and the admin invitation screen explicitly reports that invitation email delivery is not configured. The CI workflow is rerunning these expanded cases.
@@ -393,3 +393,10 @@ The latest expanded browser attempt passed the login/session, supported-draft ed
 ### Live Ollama evaluation workflow
 
 The workflow `.github/workflows/answer-generation-evaluation.yml` runs the synthetic benchmark with the open-source `llama3.2:3b` model on relevant pushes, weekly, or via manual `workflow_dispatch`. It uploads the per-case JSON report and Ollama diagnostics as a 30-day GitHub Actions artifact. It fails on provider/runtime errors, not on a quality threshold: scores are screening indicators and require human adjudication.
+
+
+## Latest reviewer and evaluation progress (23 Dec 2026)
+
+The expanded Playwright browser suite passed 4 tests in [GitHub Actions run 51337389220](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337389220). It covers login/session security, admin member access and invitation creation (email delivery remains explicitly not sent), supported draft edit/save/approve with audit history, insufficient-evidence approval blocking and rejection, unauthenticated proxy denial and cross-origin mutation rejection.
+
+The answer-generation benchmark is now version 2 with 15 synthetic cases, including partial support and conflicting evidence. Its evaluator reports escalation precision/recall, false/missed escalation rates and citation-presence rate in addition to existing screening metrics. The first live Ollama CI attempt failed because the backend Python import path was not set; the workflow now sets PYTHONPATH=., and the rerun is pending. No live-model quality result is claimed until a successful run and human review of the report.
