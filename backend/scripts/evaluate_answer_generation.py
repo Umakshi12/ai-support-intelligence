@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.services.answer_generation import OllamaProvider
+from app.services.answer_generation import OllamaProvider, SUPPORT_ANSWER_SYSTEM_PROMPT
 
 PROMPT_VERSION = "support-answer-grounding-v3"
 
@@ -175,6 +175,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
             "provider": getattr(provider, "provider_name", "custom"),
             "model": getattr(provider, "model_name", "unspecified"),
             "prompt_version": PROMPT_VERSION,
+            "prompt_sha256": hashlib.sha256(SUPPORT_ANSWER_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
             "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             "temperature": 0,
             "manual_review_required": True,
