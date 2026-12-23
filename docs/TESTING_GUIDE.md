@@ -328,3 +328,8 @@ The review browser test also checks the save-then-approve sequence. A regression
 
 
 **Expanded browser CI result:** all 4 Playwright tests passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096). The suite verifies cookie-backed session behavior, admin member access and invitation creation, supported-draft edit/save/approve, insufficient-evidence approval blocking and rejection, unauthenticated proxy denial and cross-origin mutation rejection. Invitation acceptance and expired-session UX are still not covered.
+
+
+## Live Ollama evaluation in GitHub Actions
+
+Use the `Answer-generation quality evaluation` workflow from the Actions tab (manual dispatch), or let it run on a relevant push / weekly schedule. It installs Ollama and downloads `llama3.2:3b`, then runs the benchmark and uploads `answer-generation-evaluation-<run-id>.json` plus Ollama logs as a 30-day artifact. The job detects provider/runtime failures but intentionally does not fail on an unadjudicated quality score. Inspect each generated answer and citation manually; literal fact/citation metrics are not semantic entailment.
