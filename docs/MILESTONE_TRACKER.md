@@ -410,3 +410,14 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Corrected the investigation report so these are treated as a prompt comparison, not as evidence of stochastic repeatability.
 - [x] Added exact prompt SHA-256 metadata and a guard that rejects repeated reports with mismatched configuration.
 - [ ] Validate the fingerprinted repeated-run workflow on one unchanged commit.
+
+
+### M10L preliminary repeated-run result
+- [x] Three repetitions completed: 45 case observations in [run 51355572664](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51355572664).
+- [x] Decision, escalation, evidence-status, exact normalized answer and citation-set consistency were each 100% across the 15 cases.
+- [x] Same repeated output still had answerability accuracy 0.7333, false-answer rate 0.50 and escalation recall 0.50; repeatability is not correctness.
+- [x] Add assistant-generated preliminary evidence audit at reports/answer-generation-preliminary-evidence-review-2026-12-23.md; independent human sign-off remains pending.
+- [x] Backend regression: 66 passed, 1 skipped in [run 51356698253](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698253).
+- [x] PostgreSQL RLS integration passed in [run 51356698330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698330).
+- [x] Dependency audit passed in [run 51356698183](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698183).
+- [~] Fingerprinted repeated run [51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280) is in progress; it records exact prompt and model digests.
