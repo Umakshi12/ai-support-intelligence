@@ -72,3 +72,5 @@ def test_runner_keeps_each_case_and_marks_manual_review():
     assert report["metrics"]["case_count"] == 1
     assert report["cases"][0]["manual_review_required"] is True
     assert report["metadata"]["prompt_version"] == answer_eval.PROMPT_VERSION
+    assert len(report["metadata"]["dataset_sha256"]) == 64
+    assert "code_commit" in report["metadata"]
