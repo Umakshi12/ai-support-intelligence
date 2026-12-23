@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10L safety-gate evaluation completed and verified. M10M implementation is committed: 25-case synthetic answer benchmark, structured required-fact groups and deterministic completeness metrics. M10M live repeated evaluation and latest CI verification are pending. Human adjudication and semantic claim-to-citation validation remain open. Application version remains 0.9.0.
+**Current stage:** M10L safety-gate evaluation completed and verified. M10M implementation is committed: 25-case synthetic answer benchmark, structured required-fact groups and deterministic completeness metrics. M10M backend CI (75 passed, 1 skipped), PostgreSQL RLS and dependency audit have passed on the code-bearing commit; the live repeated evaluation is pending. Human adjudication and semantic claim-to-citation validation remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
