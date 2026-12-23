@@ -407,3 +407,26 @@ Safety-control CI result: 73 backend tests passed with 1 skipped in run 51360416
 
 
 Live safety-gate benchmark result: run 51360018313 completed 3 repetitions / 45 observations. The final gated draft achieved answerability accuracy 1.0, false-answer rate 0, abstention recall 1.0 and escalation recall 1.0. Raw forbidden-content pass rate was 0.80, final gated pass rate 1.0, and safety-gate block rate 0.3333. Required-fact string coverage remained 0.5926; review reports/answer-generation-safety-gate-v4-2026-12-23.md and complete the human adjudication worksheet before considering a pilot.
+
+
+## M10M structured answer-completeness checks
+
+The answer benchmark now contains 25 synthetic cases (`answer-support-qa-v5`). Run the deterministic evaluator tests:
+
+```bash
+cd backend
+pytest -q tests/test_answer_generation_evaluation.py
+```
+
+Inspect `required_fact_groups` in `data/answer_generation_eval.json`. Each group has an `id`, a list of `required_any_of` literal alternatives and a human-readable description. Add groups for every material number/unit, scope, time window, condition, exception and operational step required in a complete answer. The evaluator reports `fact_groups_found`, `missing_fact_groups`, `fact_group_recall` and `completeness_passed` per case. Aggregate metrics are `required_fact_group_coverage_on_supported_answers` and `complete_fact_group_pass_rate_on_supported_answers`.
+
+Run the live three-repeat model benchmark from `backend/` after starting Ollama and pulling `llama3.2:3b`:
+
+```bash
+PYTHONPATH=. python scripts/evaluate_answer_generation_reliability.py \
+  --dataset ../data/answer_generation_eval.json \
+  --repetitions 3 \
+  --output ../reports/answer-generation-reliability-v5-local.json
+```
+
+The GitHub Actions workflow also runs this live benchmark and uploads a JSON artifact. Compare prompt SHA-256, model digest, dataset SHA-256 and code commit before comparing repetitions. Read each answer and its evidence; literal matching and citation overlap do not establish semantic entailment. Complete the human adjudication worksheet before any release decision. Customer messaging remains disabled.
