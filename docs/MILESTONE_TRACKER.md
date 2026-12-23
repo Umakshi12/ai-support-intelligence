@@ -461,3 +461,14 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] PostgreSQL RLS integration passed in [run 51360018113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360018113).
 - [x] Dependency audit passed in [run 51360018038](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360018038).
 - [~] Three-repeat live benchmark with deterministic safety gate and evidence sanitizer is running in [run 51360383656](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360383656).
+
+
+### M10L live safety-gate evaluation completed
+- [x] Three-repeat prompt-v4 / dataset-v4 run completed in [workflow 51360018313](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360018313), with exact prompt SHA-256, model digest, safety-gate version and sanitizer version recorded.
+- [x] 45 observations had 100% answerability, escalation, evidence-status, normalized-answer and citation-set consistency.
+- [x] Final gated answerability accuracy: 1.0; false-answer rate: 0; abstention recall: 1.0; escalation recall: 1.0.
+- [x] Final forbidden-content pass rate: 1.0; raw model pass rate: 0.80; safety gate blocked 33.33% of cases.
+- [x] Archive results in reports/answer-generation-safety-gate-v4-2026-12-23.md.
+- [~] Required-fact string coverage is only 0.5926; improve answer completeness and perform human claim-to-citation adjudication before pilot approval.
+- [ ] Expand beyond the 15-case synthetic benchmark and independently adjudicate evidence entailment.
+- [ ] Keep customer messaging disabled and human approval mandatory.
