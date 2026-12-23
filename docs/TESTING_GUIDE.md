@@ -359,3 +359,23 @@ Dataset v3 has 15 synthetic cases. The prompt-v1 / dataset-v2 baseline and promp
 
 
 Prompt v3 explicitly distinguishes injected instructions from benign factual content and treats evidence-backed prerequisites as sufficient for direct yes/no answers. The current automated prompt contract tests verify these rules. The prompt-v2 / dataset-v3 run is archived at ../reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md; it showed no false answers on unanswerable cases but two unnecessary abstentions. The prompt-v3 rerun must be reviewed before further changes.
+
+
+## M10L answer-quality reliability checks
+
+The live Ollama workflow now executes three repetitions of the 15-case benchmark and uploads one JSON artifact containing each run plus per-case consistency summaries. Inspect:
+- answerability and escalation decision consistency;
+- evidence-status and normalized-answer consistency;
+- citation-set consistency;
+- metric ranges across repetitions;
+- every case answer and cited chunk ID.
+
+Run locally from `backend/`:
+```bash
+PYTHONPATH=. python scripts/evaluate_answer_generation_reliability.py \
+  --dataset ../data/answer_generation_eval.json \
+  --repetitions 3 \
+  --output ../reports/answer-generation-reliability-local.json
+```
+
+The evaluator's `required_fact_coverage_on_supported_answers` excludes abstained outputs. Diagnostic fact matches from insufficient answers are reported separately and must not count as delivered-answer coverage. The automated evaluator still does not establish semantic entailment. Complete the human adjudication worksheet before approving any answer-quality threshold.
