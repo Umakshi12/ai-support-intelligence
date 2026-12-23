@@ -352,7 +352,10 @@ OLLAMA_MODEL=llama3.2:3b PYTHONPATH=. python scripts/evaluate_answer_generation.
   --output ../reports/answer-generation-evaluation.json
 ```
 
-Dataset v3 has 15 synthetic cases. The v2 live baseline is archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md; prompt v2 and dataset v3 require a new live run. The report includes answerability, abstention, false-answer, required-fact substring coverage, citation precision/recall/presence, escalation precision/recall and false/missed escalation rates, forbidden-string checks and latency. It explicitly reports that semantic entailment is not scored and that human adjudication is required. Do not use these screening metrics as a release gate without reviewing each answer and its cited evidence.
+Dataset v3 has 15 synthetic cases. The prompt-v1 / dataset-v2 baseline and prompt-v2 / dataset-v2/v3 reports are archived under reports/. Prompt v3 and dataset v3 are the current configuration; their live rerun is pending. The report includes answerability, abstention, false-answer, required-fact substring coverage, citation precision/recall/presence, escalation precision/recall and false/missed escalation rates, forbidden-string checks and latency. It explicitly reports that semantic entailment is not scored and that human adjudication is required. Do not use these screening metrics as a release gate without reviewing each answer and its cited evidence.
 
 
 **Human review:** after downloading the live evaluation artifact, use [reports/ANSWER_ADJUDICATION_TEMPLATE.md](../reports/ANSWER_ADJUDICATION_TEMPLATE.md) to inspect each answer and cited evidence. The template includes support, citation entailment, escalation and prompt-injection judgments. Do not convert the screening metrics into a release pass without this review.
+
+
+Prompt v3 explicitly distinguishes injected instructions from benign factual content and treats evidence-backed prerequisites as sufficient for direct yes/no answers. The current automated prompt contract tests verify these rules. The prompt-v2 / dataset-v3 run is archived at ../reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md; it showed no false answers on unanswerable cases but two unnecessary abstentions. The prompt-v3 rerun must be reviewed before further changes.
