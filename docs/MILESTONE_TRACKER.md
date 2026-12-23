@@ -364,3 +364,10 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Expanded Playwright browser suite: 4 passed in [run 51339671366](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339671366).
 - [ ] Live Ollama run against prompt v2 / dataset v3 is still running; archive and review its report before marking the evaluation loop complete.
 - [ ] Complete human adjudication using reports/ANSWER_ADJUDICATION_TEMPLATE.md.
+
+
+### Prompt v2 comparison run archived
+- [x] Ollama llama3.2:3b prompt-v2 run completed on dataset v2 in [run 51339573585](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339573585).
+- [x] Archived results at reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md.
+- [x] Prompt v2 screening improved versus prompt v1 on the same synthetic dataset: accuracy 0.60 to 0.9333; false-answer rate 0.7143 to 0; escalation recall 0.2857 to 1.0. Human adjudication remains mandatory.
+- [x] Corrected citation-presence metric to use only non-abstained answers; backend test rerun pending.
