@@ -379,3 +379,6 @@ PYTHONPATH=. python scripts/evaluate_answer_generation_reliability.py \
 ```
 
 The evaluator's `required_fact_coverage_on_supported_answers` excludes abstained outputs. Diagnostic fact matches from insufficient answers are reported separately and must not count as delivered-answer coverage. The automated evaluator still does not establish semantic entailment. Complete the human adjudication worksheet before approving any answer-quality threshold.
+
+
+Latest M10L regression evidence: backend 66 passed / 1 skipped ([run 51356698253](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698253)); PostgreSQL RLS passed ([run 51356698330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698330)); dependency audit passed ([run 51356698183](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698183)). The first 3-repeat live baseline completed in run 51355572664 with 100% consistency but systematic false-answer and missed-escalation errors. The prompt/model-fingerprinted repeat run is 51356698280 and remains in progress.
