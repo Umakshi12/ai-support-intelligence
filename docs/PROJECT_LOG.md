@@ -404,3 +404,13 @@ M10G validation completed:
 - Frontend production build: passed ([run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878)).
 - Playwright: 4 browser tests passed ([run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096)).
 - Answer-generation benchmark code and offline scorer tests are implemented; a live Ollama run and independent human answer/citation adjudication are still required.
+
+
+## M10H: live-model evaluation CI
+Date: 2026-12-23
+
+- Added a GitHub Actions workflow that installs Ollama, pulls `llama3.2:3b` and executes the 12-case answer-generation benchmark.
+- Workflow triggers on relevant changes, weekly schedule and manual dispatch.
+- JSON report and Ollama logs are uploaded as a 30-day artifact.
+- The workflow detects provider/runtime errors but does not enforce a quality threshold because current metrics require human adjudication.
+- First live-model run is pending.
