@@ -322,3 +322,6 @@ Optional arguments: `--dataset ../data/answer_generation_eval.json` and `--outpu
 
 
 The expanded Playwright suite additionally checks that insufficient-evidence drafts cannot be approved, that a reviewer can reject one with an audit event, and that an admin can create an invitation while the UI truthfully reports `delivery: not sent`. Invitation acceptance and expired-session browser cases are not yet covered. The expanded CI result is pending.
+
+
+The review browser test also checks the save-then-approve sequence. A regression previously found that the success toast intercepted clicks on the sticky decision bar; the toast now allows pointer events to pass through except for its dismiss button. The rerun will verify this behavior.
