@@ -206,3 +206,9 @@ undefined
 - Added an Ollama-backed runner that writes per-case results and reproducibility metadata.
 - Added deterministic screening metrics for answerability, abstention, false-answer rate, fact-string coverage, citation overlap, prompt-injection forbidden strings and latency.
 - Added offline evaluator tests with a fake provider. Live-model quality and semantic entailment remain unverified.
+
+
+## Unreleased - M10G expanded browser coverage
+- Added insufficient-evidence draft fixture and browser test proving approval is disabled while rejection remains available.
+- Added browser coverage for admin invitation creation and explicit no-email-delivery status.
+- CI validation is pending; invitation acceptance and expired-session flows remain untested.
