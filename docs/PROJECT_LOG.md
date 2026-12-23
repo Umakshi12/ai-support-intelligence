@@ -508,3 +508,9 @@ M10L prompt v4 implementation:
 - Upgraded the support QA dataset to v4 with exact-answer guards for unsupported categorical denials and an explicit prompt-injection tag.
 - Split generic forbidden-content scoring from prompt-injection-specific scoring.
 - Added prompt v4 assertions and exact-answer regression tests. Latest CI and live repeated evaluation are pending.
+
+
+M10L fingerprinted baseline confirmation:
+- Prompt-v3 repeated workflow 51356698280 completed with exact prompt SHA-256 and Ollama model digest recorded.
+- All 45 outputs were identical across three repetitions; the unsafe quality metrics were unchanged (accuracy 0.7333, false-answer rate 0.50, escalation recall 0.50).
+- Prompt-v4 / dataset-v4 three-repeat evaluation is running as workflow 51357976206.
