@@ -379,3 +379,6 @@ The expanded Playwright suite now also covers the reviewer decision path: a supp
 
 
 A Playwright run exposed a real usability issue: the success toast intercepted pointer clicks on the sticky reviewer decision bar after saving. The toast container now lets pointer events pass through while retaining an interactive dismiss control. The browser workflow is rerunning against this fix.
+
+
+The latest expanded browser attempt passed the login/session, supported-draft edit/approval and invitation creation checks; the insufficient-evidence rejection case exposed an ambiguous Playwright selector matching both the “Rejected” filter and “Reject” action. The selector now uses an exact accessible-name match, and the complete suite is rerunning.
