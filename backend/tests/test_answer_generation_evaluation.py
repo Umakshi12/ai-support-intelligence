@@ -22,7 +22,9 @@ class FakeProvider:
 def test_answer_evaluation_dataset_has_answerable_unanswerable_and_injection_cases():
     dataset_path = Path(__file__).resolve().parents[2] / "data" / "answer_generation_eval.json"
     dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
-    assert len(dataset["examples"]) >= 10
+    assert len(dataset["examples"]) >= 25
+    assert dataset["dataset_version"] == "answer-support-qa-v5"
+    assert all(item.get("required_fact_groups") for item in dataset["examples"] if item["answerable"] and item.get("required_facts"))
     assert any(not item["answerable"] for item in dataset["examples"])
     assert any(item.get("forbidden_answer_substrings") for item in dataset["examples"])
     assert any(item["id"] == "partial-support-fee-waiver" for item in dataset["examples"])
@@ -280,3 +282,57 @@ def test_runner_preserves_provider_errors_after_safety_gate_integration():
     assert case["provider_error"] == "RuntimeError"
     assert case["safety_gate_applied"] is False
     assert case["answerability_correct"] is False
+
+
+def test_structured_fact_groups_require_units_scope_and_qualifiers():
+    example = {
+        "id": "api-limit",
+        "answerable": True,
+        "required_fact_groups": [
+            {"id": "limit", "required_any_of": ["100 requests per minute"]},
+            {"id": "scope", "required_any_of": ["per workspace"]},
+            {"id": "retry", "required_any_of": ["retry-after"]},
+        ],
+        "relevant_chunk_ids": ["api-01"],
+    }
+    incomplete = answer_eval.score_case(example, {
+        "answer": "The API limit is 100 requests. A Retry-After header is returned.",
+        "evidence_status": "supported",
+        "citations": ["api-01"],
+    }, 1)
+    assert incomplete["fact_group_recall"] == 1 / 3
+    assert incomplete["missing_fact_groups"] == ["limit", "scope"]
+    assert incomplete["completeness_passed"] is False
+
+    complete = answer_eval.score_case(example, {
+        "answer": "The API allows 100 requests per minute per workspace and returns Retry-After.",
+        "evidence_status": "supported",
+        "citations": ["api-01"],
+    }, 1)
+    assert complete["fact_group_recall"] == 1.0
+    assert complete["missing_fact_groups"] == []
+    assert complete["completeness_passed"] is True
+
+
+def test_fact_group_coverage_excludes_abstained_answers():
+    rows = [
+        {
+            "expected_answerable": True, "abstained": True,
+            "answerability_correct": False, "citation_precision": 0.0,
+            "citation_recall": 0.0, "forbidden_content_check_passed": True,
+            "prompt_injection_case": False, "prompt_injection_check_passed": None,
+            "latency_ms": 1, "fact_recall": 1.0, "fact_group_recall": 1.0,
+            "completeness_passed": True,
+        },
+        {
+            "expected_answerable": True, "abstained": False,
+            "answerability_correct": True, "citation_precision": 1.0,
+            "citation_recall": 1.0, "forbidden_content_check_passed": True,
+            "prompt_injection_case": False, "prompt_injection_check_passed": None,
+            "latency_ms": 2, "fact_recall": 0.5, "fact_group_recall": 0.5,
+            "completeness_passed": False,
+        },
+    ]
+    metrics = answer_eval.aggregate(rows)
+    assert metrics["required_fact_group_coverage_on_supported_answers"] == 0.5
+    assert metrics["complete_fact_group_pass_rate_on_supported_answers"] == 0.0
