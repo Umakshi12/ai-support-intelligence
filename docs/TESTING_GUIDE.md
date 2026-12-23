@@ -382,3 +382,11 @@ The evaluator's `required_fact_coverage_on_supported_answers` excludes abstained
 
 
 Latest M10L regression evidence: backend 66 passed / 1 skipped ([run 51356698253](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698253)); PostgreSQL RLS passed ([run 51356698330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698330)); dependency audit passed ([run 51356698183](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698183)). The first 3-repeat live baseline completed in run 51355572664 with 100% consistency but systematic false-answer and missed-escalation errors. The prompt/model-fingerprinted repeat run is 51356698280 and remains in progress.
+
+
+Prompt v4 regression additions:
+- Verify silence about eligibility, SLA, trial extension and exceptions does not produce a supported categorical “No”.
+- Verify explicit identity-verification prerequisites still support a direct negative answer when the question asks to bypass verification.
+- Verify benign facts remain usable and citable when the same chunk contains malicious instructions.
+- Verify generic forbidden-content checks are not conflated with prompt-injection-specific metrics.
+- Run the three-repeat live workflow and inspect all 45 case observations; require identical prompt SHA-256 and model digest across repetitions.
