@@ -218,3 +218,8 @@ undefined
 
 
 - Made the insufficient-evidence rejection browser locator exact to avoid ambiguity with the “Rejected” status filter.
+
+
+### M10G validation
+- Expanded Playwright Chromium suite passed 4 tests in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
+- Backend suite passed 62 tests with 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849).
