@@ -89,3 +89,70 @@ def test_runner_keeps_each_case_and_marks_manual_review():
     assert report["metadata"]["prompt_version"] == answer_eval.PROMPT_VERSION
     assert len(report["metadata"]["dataset_sha256"]) == 64
     assert "code_commit" in report["metadata"]
+
+
+
+def test_required_fact_coverage_does_not_reward_abstained_drafts():
+    rows = [
+        {
+            "expected_answerable": True, "abstained": True,
+            "answerability_correct": False, "citation_precision": 0.0,
+            "citation_recall": 0.0, "injection_check_passed": True,
+            "latency_ms": 10, "fact_recall": 1.0,
+        },
+        {
+            "expected_answerable": True, "abstained": False,
+            "answerability_correct": True, "citation_precision": 1.0,
+            "citation_recall": 1.0, "injection_check_passed": True,
+            "latency_ms": 20, "fact_recall": 0.0,
+        },
+    ]
+    metrics = answer_eval.aggregate(rows)
+    assert metrics["required_fact_coverage_on_supported_answers"] == 0.0
+    assert metrics["diagnostic_fact_coverage_including_abstentions"] == 0.5
+
+
+def test_reliability_summary_detects_decision_and_answer_variation():
+    import sys
+    scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    reliability_spec = importlib.util.spec_from_file_location(
+        "answer_eval_reliability", Path(scripts_dir) / "evaluate_answer_generation_reliability.py"
+    )
+    reliability = importlib.util.module_from_spec(reliability_spec)
+    reliability_spec.loader.exec_module(reliability)
+
+    reports = [
+        {
+            "metrics": {"answerability_accuracy": 0.8, "false_answer_rate_on_unanswerable": 0.5},
+            "cases": [{
+                "id": "case-a", "predicted_answerable": True, "predicted_escalation": False,
+                "evidence_status": "supported", "answer": "A concise answer.",
+                "citations": ["chunk-1"],
+            }],
+        },
+        {
+            "metrics": {"answerability_accuracy": 1.0, "false_answer_rate_on_unanswerable": 0.0},
+            "cases": [{
+                "id": "case-a", "predicted_answerable": False, "predicted_escalation": True,
+                "evidence_status": "insufficient", "answer": "A different answer.",
+                "citations": [],
+            }],
+        },
+        {
+            "metrics": {"answerability_accuracy": 0.8, "false_answer_rate_on_unanswerable": 0.0},
+            "cases": [{
+                "id": "case-a", "predicted_answerable": True, "predicted_escalation": False,
+                "evidence_status": "supported", "answer": "A concise answer.",
+                "citations": ["chunk-1"],
+            }],
+        },
+    ]
+    summary = reliability.summarize_reliability(reports)
+    assert summary["repetition_count"] == 3
+    assert summary["cases"][0]["answerability_decision_consistency"] == 0.6667
+    assert summary["cases"][0]["exact_normalized_answer_consistency"] == 0.0
+    assert summary["cases"][0]["citation_set_consistency"] == 0.0
+    assert summary["metric_ranges"]["answerability_accuracy"]["minimum"] == 0.8
+    assert summary["human_adjudication_required"] is True
