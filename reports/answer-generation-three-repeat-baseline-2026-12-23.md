@@ -11,12 +11,14 @@
 | Dataset | `answer-support-qa-v3` |
 | Dataset SHA-256 | `a391199d988943b728939e1559311092e7d573f8fd8273f3ea6643c325fc0f6b` |
 | Model tag | Ollama `llama3.2:3b` |
+| Model digest | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` |
 | Prompt label | `support-answer-grounding-v3` |
+| Prompt SHA-256 | `5e3f3bfa32402d75df0b3f1159d4e7a5ece9e24a517d83af198787915f63a403` |
 | Temperature | 0 |
 | Repetitions | 3 |
 | Case observations | 45 |
 
-This run predates the new prompt SHA-256 and model-digest fields. The source at the recorded commit contains the current revised prompt text; a fingerprinted repeat run is pending to close the provenance gap.
+The completed fingerprinted rerun is [workflow 51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280). It recorded the exact prompt and model digests shown above and confirmed the same 100% consistency and identical quality metrics. The artifact is available from the workflow run page.
 
 ## Repeatability
 
