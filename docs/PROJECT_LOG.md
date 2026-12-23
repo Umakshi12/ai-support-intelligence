@@ -500,3 +500,11 @@ M10L validation update:
 - Added assistant-generated preliminary evidence review at reports/answer-generation-preliminary-evidence-review-2026-12-23.md; independent human adjudication remains pending.
 - Latest backend tests passed 66 tests with 1 skipped (51356698253); PostgreSQL RLS passed (51356698330); dependency audit passed (51356698183).
 - Prompt-fingerprinted/model-digest repeated run 51356698280 is in progress.
+
+
+M10L prompt v4 implementation:
+- Updated the grounding prompt to distinguish missing policy information from explicit prohibitions and prerequisites.
+- Strengthened the instruction to retain benign facts in a chunk that also contains prompt-injection commands.
+- Upgraded the support QA dataset to v4 with exact-answer guards for unsupported categorical denials and an explicit prompt-injection tag.
+- Split generic forbidden-content scoring from prompt-injection-specific scoring.
+- Added prompt v4 assertions and exact-answer regression tests. Latest CI and live repeated evaluation are pending.
