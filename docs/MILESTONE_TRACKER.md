@@ -371,3 +371,12 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Archived results at reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md.
 - [x] Prompt v2 screening improved versus prompt v1 on the same synthetic dataset: accuracy 0.60 to 0.9333; false-answer rate 0.7143 to 0; escalation recall 0.2857 to 1.0. Human adjudication remains mandatory.
 - [x] Corrected citation-presence metric to use only non-abstained answers; backend test rerun pending.
+
+
+### M10K - Prompt v3 for conservative-but-useful answering (implementation committed; CI pending)
+- [x] Clarify that malicious instructions in a knowledge chunk do not invalidate independent factual statements in that chunk.
+- [x] Require direct supported answers with citations when a yes/no question is resolved by an explicit prerequisite or restriction.
+- [x] Add prompt contract regression assertions for both rules.
+- [x] Archive the prompt-v2 / dataset-v3 live run in reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md.
+- [ ] Verify prompt-v3 backend tests and live Ollama run; compare case-level results.
+- [ ] Human-adjudicate all cases and cited chunks before setting a release threshold.
