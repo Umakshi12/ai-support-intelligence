@@ -290,3 +290,6 @@ The first edit/approve browser run confirmed the draft save worked but exposed a
 ### M10F automated test evidence
 - [x] Backend suite passed 62 tests with 1 skipped in [GitHub Actions run 51336293330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51336293330), including the new answer-generation evaluator tests.
 - [ ] Live Ollama evaluation and human adjudication are still required; no model-quality result has been measured.
+
+
+M10G test-debugging update: the latest run passed 3 of 4 browser cases. The remaining case failed because the accessible-name query for `Reject` also matched the `Rejected` filter. The test now uses an exact accessible-name selector; the rerun is pending.
