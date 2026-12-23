@@ -396,3 +396,7 @@ The second live run on dataset v2 completed in run 51339573585 and is archived a
 
 ### Prompt v3 follow-up
 The prompt-v2 / dataset-v3 run (51339598496) is archived and showed zero false answers on unanswerable cases but two false abstentions. Prompt v3 clarifies that injection commands should be ignored without discarding benign facts and that explicit prerequisites can answer direct yes/no questions. The new prompt contract is covered by a backend test; live prompt-v3 evaluation is pending.
+
+
+### Prompt-v3 regression validation
+Code commit 904dadc passed backend tests (63 passed, 1 skipped; run 51340761171), PostgreSQL RLS integration (run 51340761175), dependency audit (run 51340761200) and the expanded 4-test Playwright suite (run 51340761316). The live prompt-v3 / dataset-v3 Ollama run is still running and is not yet considered verified.
