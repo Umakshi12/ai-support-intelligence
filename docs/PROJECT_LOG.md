@@ -551,3 +551,14 @@ Implementation committed to `main`:
 - Updated the repeated-run metric summary and project documentation.
 
 Current status: code and documentation are committed. Backend CI passed 75 tests with 1 skipped (run 51393566797), PostgreSQL RLS passed (run 51393566723), and dependency audit completed successfully (run 51393566880) on code-bearing commit `c85e86083bb15ff1e31162a31697d7a0b1c91929`. The live three-repeat Ollama evaluation is still running. Literal matching is a completeness screen, not semantic entailment or claim-to-citation proof. Human adjudication remains required. Customer messaging stays disabled and human approval remains mandatory.
+
+
+## M10M v4 live evaluation and prompt-v5 correction
+
+- Inspected the full artifact from run 51393265007 (three repeats × 25 synthetic cases = 75 observations).
+- Metrics: 100% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 100% citation-ID precision/recall, 58.65% required-fact-group coverage and 31.25% complete-group pass rate. Raw forbidden-content pass rate was 88%; final post-gate pass rate 100%. Exact answers and decisions were identical across repetitions.
+- Identified concrete defects: bare `100` for a rate-limit answer, bare `10,000` for a CSV row-limit answer, and omitted refund, subscription, expiry and weekend qualifiers.
+- Archived full analysis in `reports/answer-generation-completeness-evaluation-2026-12-23.md`.
+- Upgraded the prompt to `support-answer-grounding-v5` and updated the prompt fingerprint version; regression assertions now require completeness instructions.
+- Latest backend suite passed 75 tests with 1 skipped on commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237376); dependency audit passed (run 51404237345). PostgreSQL RLS and browser checks are running.
+- Three-repeat live prompt-v5 evaluation is running in workflow 51404227304. V4 is not accepted for release; semantic entailment and independent human adjudication remain open.
