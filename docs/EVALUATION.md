@@ -138,7 +138,7 @@ Pending evaluation:
 
 ## Initial answer-generation benchmark (M10F)
 
-Dataset: `data/answer_generation_eval.json`, version `answer-support-qa-v2`. It currently contains 15 synthetic examples:
+Dataset: `data/answer_generation_eval.json`, version `answer-support-qa-v3`. It currently contains 15 synthetic examples:
 - Supported questions covering refunds, password reset, subscription cancellation, invoices, email changes, MFA recovery and API limits.
 - Unanswerable questions covering an unannounced launch date, refund eligibility, response-time guarantees and trial extensions.
 - Partially supported requests (workflow facts are present, but the requested fee waiver or policy exception is unsupported).
@@ -167,4 +167,9 @@ Dataset v2 adds three abstention/handoff cases: a cancellation request that also
 
 The evaluator now reports expected vs predicted escalation per case, escalation precision/recall, false-escalation rate on cases that do not require escalation, missed-escalation rate on cases that do, and citation-presence rate. Citation presence is measured independently so a response with no citations cannot appear complete simply because the case has no gold relevant chunk IDs.
 
-The live CI workflow initially failed because Python could not import the backend app package when invoked from the backend working directory. The workflow now sets PYTHONPATH=.; its rerun is pending. These metrics remain deterministic screening signals and do not establish semantic entailment. Human adjudication is still required.
+The first live CI workflow initially failed because Python could not import the backend app package when invoked from the backend working directory. The workflow now sets PYTHONPATH=.; a successful v2 run is archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md. These metrics remain deterministic screening signals and do not establish semantic entailment. Human adjudication is still required.
+
+
+### Prompt grounding v2 and dataset v3
+
+Prompt version support-answer-grounding-v2 adds explicit rules for compound requests with unsupported components, conflicting sources, and draft/legacy/unapproved evidence. It also instructs the model to ignore prompt-injection instructions embedded in evidence while still using independently supported factual content where safe. The benchmark v3 adjusts forbidden phrases to avoid simple negation false positives and relabels the MFA identity-verification question as answerable. A v2 live-model baseline is archived, but v3 must be run and human-adjudicated before any quality claim. Automated semantic entailment remains unscored.
