@@ -6,6 +6,7 @@ on:
     paths:
       - "data/answer_generation_eval.json"
       - "backend/scripts/evaluate_answer_generation.py"
+      - "backend/scripts/evaluate_answer_generation_reliability.py"
       - "backend/app/services/answer_generation.py"
       - ".github/workflows/answer-generation-evaluation.yml"
   pull_request:
@@ -58,16 +59,17 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          python scripts/evaluate_answer_generation.py \
+          python scripts/evaluate_answer_generation_reliability.py \
             --dataset ../data/answer_generation_eval.json \
-            --output ../reports/answer-generation-evaluation-${GITHUB_RUN_ID}.json
+            --repetitions 3 \
+            --output ../reports/answer-generation-reliability-${GITHUB_RUN_ID}.json
       - name: Upload evaluation report and Ollama diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: answer-generation-evaluation-${{ github.run_id }}
           path: |
-            reports/answer-generation-evaluation-${{ github.run_id }}.json
+            reports/answer-generation-reliability-${{ github.run_id }}.json
             /tmp/ollama.log
           if-no-files-found: warn
           retention-days: 30
