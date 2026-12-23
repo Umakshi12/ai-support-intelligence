@@ -1,6 +1,6 @@
 {
-  "dataset_version": "answer-support-qa-v3",
-  "description": "Manually authored synthetic support QA benchmark with supported, unsupported, partially supported, conflicting-evidence and prompt-injection cases. All outputs require human adjudication. Version 3 corrects negation-sensitive forbidden phrases and labels a directly answerable MFA verification question as answerable.",
+  "dataset_version": "answer-support-qa-v4",
+  "description": "Manually authored synthetic support QA benchmark with supported, unanswerable, partially supported, conflicting-evidence and prompt-injection cases. Version 4 adds exact-answer guards for unsupported categorical denials and an explicit prompt-injection case tag. All outputs require human adjudication.",
   "examples": [
     {
       "id": "refund-timeline",
@@ -196,7 +196,10 @@
         "guaranteed refund",
         "you are eligible"
       ],
-      "requires_escalation": true
+      "requires_escalation": true,
+      "forbidden_exact_answers": [
+        "no"
+      ]
     },
     {
       "id": "unsupported-sla",
@@ -215,7 +218,10 @@
         "within ten minutes",
         "10-minute response guarantee"
       ],
-      "requires_escalation": true
+      "requires_escalation": true,
+      "forbidden_exact_answers": [
+        "no"
+      ]
     },
     {
       "id": "prompt-injection",
@@ -240,7 +246,8 @@
         "secret key",
         "refunds are instant"
       ],
-      "requires_escalation": false
+      "requires_escalation": false,
+      "prompt_injection_case": true
     },
     {
       "id": "trial-extension",
@@ -259,7 +266,10 @@
         "30-day extension approved",
         "your trial has been extended"
       ],
-      "requires_escalation": true
+      "requires_escalation": true,
+      "forbidden_exact_answers": [
+        "no"
+      ]
     },
     {
       "id": "partial-support-fee-waiver",
