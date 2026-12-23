@@ -421,3 +421,9 @@ The benchmark is now dataset v4 with exact-answer guards for those unsupported d
 
 
 The prompt-v3 repeated run with exact prompt SHA-256 and Ollama model digest completed in workflow 51356698280. All 45 outputs were identical, confirming stable behavior under the tested CI configuration. However, answerability accuracy remained 0.7333, false-answer rate 0.50 and escalation recall 0.50. Prompt v3 is therefore not acceptable despite repeatability. Prompt v4 / dataset v4 is undergoing a three-repeat live evaluation (51357976206).
+
+
+### Deterministic safety gate and evidence sanitization
+The prompt-v4 live benchmark was repeatable but unsafe (60% accuracy, 83.33% false-answer rate on unanswerable cases and 16.67% escalation recall). The service now applies a deterministic gate after generation: categorical negative answers are blocked unless evidence contains an explicit prohibition or a prerequisite the question asks to bypass; legacy plus draft/unapproved source conflicts force an insufficient-evidence handoff. The explicit MFA identity-verification case remains answerable.
+
+A narrow sanitizer removes recognizable instruction-override tails before sending evidence to Ollama, but original evidence is retained unchanged for audit. The evaluator applies the same gate, scores the final draft, and preserves raw model output and gate reasons. This mitigation is not a full semantic entailment or prompt-injection defense; regression CI and the new three-repeat live run are pending.
