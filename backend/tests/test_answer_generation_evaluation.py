@@ -258,3 +258,25 @@ def test_runner_scores_post_gate_draft_and_preserves_raw_model_answer():
     assert case["answerability_correct"] is True
     assert report["metrics"]["false_answer_rate_on_unanswerable"] == 0.0
     assert report["metrics"]["safety_gate_block_rate"] == 1.0
+
+
+
+def test_runner_preserves_provider_errors_after_safety_gate_integration():
+    class FailingProvider:
+        provider_name = "fake"
+        model_name = "failing"
+
+        def generate(self, query, evidence):
+            raise RuntimeError("simulated provider outage")
+
+    dataset = {"dataset_version":"error-test-v1","examples":[{
+        "id":"one","question":"How reset?","answerable":True,
+        "evidence":[{"chunk_id":"c1","source_name":"Guide","text":"Forgot password uses registered email."}],
+        "relevant_chunk_ids":["c1"],"required_facts":["Forgot password"],
+        "forbidden_answer_substrings":[],
+    }]}
+    report = answer_eval.run(dataset, FailingProvider())
+    case = report["cases"][0]
+    assert case["provider_error"] == "RuntimeError"
+    assert case["safety_gate_applied"] is False
+    assert case["answerability_correct"] is False
