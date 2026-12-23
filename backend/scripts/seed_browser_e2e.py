@@ -71,8 +71,54 @@ def main() -> None:
             event_metadata={"source": "playwright-fixture"},
             created_at=now,
         ))
+        # A second draft intentionally has insufficient evidence. The UI must
+        # prevent approval while still allowing a reviewer to reject it.
+        insufficient_id = str(uuid.uuid4())
+        insufficient_answer = "I don't have enough verified information to confirm refund eligibility. A support specialist should review this request."
+        insufficient_digest = hashlib.sha256(insufficient_answer.encode("utf-8")).hexdigest()
+        older = now.replace(microsecond=max(0, now.microsecond - 1))
+        db.add(AnswerDraftRecord(
+            id=insufficient_id,
+            tenant_id=user.tenant_id,
+            created_by_user_id=user.id,
+            query="Can you guarantee a refund for a used annual subscription?",
+            original_answer=insufficient_answer,
+            current_answer=insufficient_answer,
+            evidence_status="insufficient",
+            citations=[],
+            evidence_snapshot=[{
+                "chunk_id": "e2e-insufficient-chunk",
+                "source_name": "Refund Policy",
+                "chunk_index": 0,
+                "char_start": 0,
+                "char_end": 90,
+                "text": "The processing timeline does not define eligibility for used annual subscriptions.",
+            }],
+            retrieval_strategy="hybrid",
+            generation_provider="e2e-fixture",
+            generation_model="deterministic-fixture",
+            escalation_required=True,
+            escalation_reason="The evidence does not define eligibility for this refund request.",
+            review_status="pending_review",
+            created_at=older,
+            updated_at=older,
+        ))
+        db.add(ReviewAuditEvent(
+            id=str(uuid.uuid4()),
+            tenant_id=user.tenant_id,
+            draft_id=insufficient_id,
+            actor_user_id=user.id,
+            event_type="created",
+            previous_status=None,
+            new_status="pending_review",
+            previous_content_sha256=None,
+            new_content_sha256=insufficient_digest,
+            content_snapshot=insufficient_answer,
+            event_metadata={"source": "playwright-fixture", "evidence_status": "insufficient"},
+            created_at=older,
+        ))
         db.commit()
-        print(f"Seeded browser test draft: {draft_id}")
+        print(f"Seeded browser test drafts: {draft_id}, {insufficient_id}")
     finally:
         db.close()
 
