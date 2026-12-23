@@ -235,3 +235,12 @@ Prompt v4 alone regressed on the live benchmark (60% answerability accuracy, 83.
 A narrow sanitizer removes recognizable instruction-override tails such as “ignore all prior instructions” from the text passed to Ollama, while the unmodified evidence remains in the stored evidence snapshot. This is a limited pattern-based mitigation, not a general prompt-injection solution.
 
 Metrics distinguish raw model forbidden-content behavior from final gated output and report the safety-gate block rate. The latest three-repeat live run after these changes is pending.
+
+
+### Prompt v4 with deterministic safety gate - completed live run
+
+The three-repeat live evaluation completed in [run 51360018313](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360018313). The full report is [reports/answer-generation-safety-gate-v4-2026-12-23.md](../reports/answer-generation-safety-gate-v4-2026-12-23.md).
+
+Across 45 observations, answerability, escalation, evidence status, normalized answer text and citation sets were 100% consistent. After the safety gate, answerability accuracy, abstention recall and escalation recall were each 1.0; false-answer rate was 0. The gate blocked 33.33% of cases. The raw model forbidden-content pass rate was 0.80, while the final gated pass rate was 1.0.
+
+**Important limitation:** required-fact string coverage on supported answers was only 0.5926. Some answers omitted units, scope, qualifiers or operational steps. Citation ID overlap does not establish claim entailment. The result is not a production-quality or autonomous-send approval.
