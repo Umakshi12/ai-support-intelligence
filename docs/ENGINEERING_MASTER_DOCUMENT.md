@@ -436,3 +436,10 @@ Safety-control regression CI passed 73 backend tests with 1 skipped (51360416483
 The fingerprinted prompt-v4 / dataset-v4 evaluation completed in workflow 51360018313 with three repetitions and 45 case observations. All answerability, escalation, evidence-status, normalized-answer and citation-set decisions were identical across repetitions. Final gated answerability accuracy was 1.0, false-answer rate 0, abstention recall 1.0 and escalation recall 1.0. The gate blocked 33.33% of cases; raw forbidden-content pass rate was 0.80 and final gated pass rate 1.0.
 
 Required-fact string coverage remained 0.5926, with examples of missing units, scope and qualifiers. The benchmark is synthetic and does not score semantic entailment. The live result validates only the specific gate and sanitizer patterns exercised by this dataset; human claim-to-citation review and broader testing remain mandatory. Customer messaging remains disabled.
+
+
+### M10M - Structured answer completeness evaluation
+
+The answer QA fixture is now `answer-support-qa-v5` with 25 synthetic cases. `backend/scripts/evaluate_answer_generation.py` scores structured `required_fact_groups`: each group contains an ID and one or more literal wording alternatives. A group is counted as present only when one alternative occurs in the delivered answer. Case output records matched and missing group IDs, group recall and a complete-group pass flag. Aggregate metrics include `required_fact_group_coverage_on_supported_answers` and `complete_fact_group_pass_rate_on_supported_answers`; abstained answers are excluded from delivered-answer completeness. The repeated-run summarizer includes both metrics in its per-repetition ranges.
+
+This is a deterministic completeness checklist, not semantic entailment, fact verification or citation support. Unlisted paraphrases may be undercounted; a matching phrase can still be unsupported by evidence. Citation ID overlap remains a retrieval-membership signal only. The 25-case benchmark is synthetic and requires human adjudication. CI and the three-repeat live evaluation are pending for this implementation.
