@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status:** M10 reviewer/admin frontend MVP, same-origin BFF/httpOnly-cookie sessions, Alembic migration foundation and PostgreSQL RLS integration are implemented. M10L's deterministic answer safety gate and three-repeat live evaluation are complete; its 15-case benchmark showed 59.26% required-fact string coverage. M10M is expanding the benchmark to 25 synthetic cases and adding structured completeness checks for values, units, scope, time windows and qualifiers. These checks do not prove semantic entailment. Application version remains 0.9.0. Human approval remains mandatory and customer messaging is disabled.
+> **Current status:** M10 reviewer/admin frontend MVP, same-origin BFF/httpOnly-cookie sessions, Alembic migration foundation and PostgreSQL RLS integration are implemented. M10L's deterministic answer safety gate and three-repeat live evaluation are complete; its 15-case benchmark showed 59.26% required-fact string coverage. M10M has expanded the benchmark to 25 synthetic cases and added structured completeness checks for values, units, scope, time windows and qualifiers. These checks do not prove semantic entailment. Application version remains 0.9.0. Human approval remains mandatory and customer messaging is disabled.
 
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
