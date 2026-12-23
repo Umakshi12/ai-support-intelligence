@@ -289,3 +289,10 @@ undefined
 - Added three-repetition live evaluation and per-case decision/answer/citation consistency reporting.
 - Corrected fact coverage so abstentions cannot inflate delivered-answer coverage.
 - Archived the prompt-v3 two-run case-level comparison and added unit tests; CI validation pending.
+
+
+### M10L validation update
+- Three-repeat prompt-v3 baseline completed with 100% output consistency but systematic answer-quality failures (run 51355572664).
+- Added preliminary case-by-case evidence review.
+- Backend: 66 passed, 1 skipped; PostgreSQL RLS and dependency audit passed.
+- Added exact prompt and model digest capture to the repeated-run workflow; fingerprinted rerun pending.
