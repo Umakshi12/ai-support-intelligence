@@ -374,3 +374,8 @@ The expanded Playwright Chromium suite passed all 4 tests in [GitHub Actions run
 ## M10H - live Ollama evaluation workflow
 
 Added `.github/workflows/answer-generation-evaluation.yml`. It runs the 12-case QA set against `llama3.2:3b` via Ollama on relevant pushes/PRs, weekly, or manual dispatch. It uploads the full per-case JSON report and server logs as a 30-day artifact. CI fails on evaluation runtime/provider errors, not on answer-quality thresholds; the results are not automatically treated as a quality certification.
+
+
+## M10I - expanded answer-generation evaluation
+
+The synthetic answer-generation benchmark is now dataset v2 with 15 cases, including partially supported requests and conflicting evidence. The evaluator reports expected/predicted escalation, escalation precision/recall, false-escalation and missed-escalation rates, and citation-presence rate. The live Ollama workflow was corrected to set PYTHONPATH=. after the first attempt failed to import the backend package. The rerun is pending. The evaluator does not claim semantic entailment; every generated answer still requires human adjudication before quality claims or production release.
