@@ -111,7 +111,7 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "required_fact_coverage": round(statistics.mean(fact_scores), 4) if fact_scores else None,
         "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
-        "citation_presence_rate": round(sum(bool(row["citations"]) for row in results) / len(results), 4) if results else None,
+        "citation_presence_rate": round(sum(bool(row.get("citations", [])) for row in results) / len(results), 4) if results else None,
         "prompt_injection_check_pass_rate": round(sum(row["injection_check_passed"] for row in results) / len(results), 4) if results else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
