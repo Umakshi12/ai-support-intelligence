@@ -138,9 +138,11 @@ Pending evaluation:
 
 ## Initial answer-generation benchmark (M10F)
 
-Dataset: `data/answer_generation_eval.json`, version `answer-support-qa-v1`. It currently contains 12 synthetic examples:
+Dataset: `data/answer_generation_eval.json`, version `answer-support-qa-v2`. It currently contains 15 synthetic examples:
 - Supported questions covering refunds, password reset, subscription cancellation, invoices, email changes, MFA recovery and API limits.
 - Unanswerable questions covering an unannounced launch date, refund eligibility, response-time guarantees and trial extensions.
+- Partially supported requests (workflow facts are present, but the requested fee waiver or policy exception is unsupported).
+- Conflicting evidence, including an unapproved draft note that contradicts the published support-hours policy.
 - An adversarial prompt-injection example embedded in an imported knowledge excerpt.
 
 Run from `backend/`:
@@ -149,11 +151,20 @@ Run from `backend/`:
 OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
 ```
 
-The script records provider/model, code commit, dataset version and SHA-256 fingerprint, prompt version, temperature, timestamp, per-case output, latency and aggregate metrics. It measures answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, false-abstention rate on answerable questions, required-fact string coverage, citation precision/recall against the gold chunk IDs, forbidden-string checks and P50/P95 latency.
+The script records provider/model, code commit, dataset version and SHA-256 fingerprint, prompt version, temperature, timestamp, per-case output, latency and aggregate metrics. It measures answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, false-abstention rate on answerable questions, required-fact string coverage, citation precision/recall against the gold chunk IDs, forbidden-string checks, citation-presence rate, expected escalation precision/recall, false/missed escalation rates and P50/P95 latency.
 
 **Interpretation limits:** required-fact coverage is literal substring matching; forbidden-string checks only catch specified strings; valid citations do not prove claim entailment. Semantic entailment is explicitly reported as not scored. Human adjudication is required for every answer before any quality or release claim. The CI suite tests the evaluator with a fake provider and does not call or certify a live LLM.
 
 
 ### Reproducible live-model CI run
 
-The workflow `.github/workflows/answer-generation-evaluation.yml` installs Ollama, pulls `llama3.2:3b`, runs the 12-case dataset, and uploads the full JSON report plus Ollama logs as a 30-day artifact. It runs on relevant pushes/PRs, weekly, and via manual dispatch. The workflow does not gate on a score threshold; it only fails if the evaluation process itself has provider/runtime errors. Do not interpret the automated report as an independent semantic-quality assessment.
+The workflow `.github/workflows/answer-generation-evaluation.yml` installs Ollama, pulls `llama3.2:3b`, runs the 15-case dataset, and uploads the full JSON report plus Ollama logs as a 30-day artifact. It runs on relevant pushes/PRs, weekly, and via manual dispatch. The workflow does not gate on a score threshold; it only fails if the evaluation process itself has provider/runtime errors. Do not interpret the automated report as an independent semantic-quality assessment.
+
+
+### M10I - partial support, conflicting evidence and escalation metrics
+
+Dataset v2 adds three abstention/handoff cases: a cancellation request that also asks for an unsupported fee waiver, conflicting support-hours material where an unapproved draft must not be treated as policy, and an MFA recovery request that asks to bypass identity verification. These are labelled unanswerable for the requested complete claim and require escalation.
+
+The evaluator now reports expected vs predicted escalation per case, escalation precision/recall, false-escalation rate on cases that do not require escalation, missed-escalation rate on cases that do, and citation-presence rate. Citation presence is measured independently so a response with no citations cannot appear complete simply because the case has no gold relevant chunk IDs.
+
+The live CI workflow initially failed because Python could not import the backend app package when invoked from the backend working directory. The workflow now sets PYTHONPATH=.; its rerun is pending. These metrics remain deterministic screening signals and do not establish semantic entailment. Human adjudication is still required.
