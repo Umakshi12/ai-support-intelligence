@@ -120,7 +120,7 @@ def test_required_fact_coverage_does_not_reward_abstained_drafts():
         {
             "expected_answerable": True, "abstained": False,
             "answerability_correct": True, "citation_precision": 1.0,
-            "citation_recall": 1.0, "injection_check_passed": True,
+            "citation_recall": 1.0, "forbidden_content_check_passed": True, "prompt_injection_case": False, "prompt_injection_check_passed": None,
             "latency_ms": 20, "fact_recall": 0.0,
         },
     ]
