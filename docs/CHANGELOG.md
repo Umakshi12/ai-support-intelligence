@@ -254,3 +254,12 @@ undefined
 - Advanced prompt to support-answer-grounding-v2 with explicit partial-support, conflicting-source, unapproved-document and prompt-injection handling.
 - Advanced benchmark to answer-support-qa-v3 and corrected negation-sensitive forbidden-string labels.
 - Added prompt contract regression coverage. Latest v3 run is pending.
+
+
+### M10J regression validation
+- Backend: 63 passed, 1 skipped (run 51339671237).
+- PostgreSQL RLS integration: passed (run 51339671291).
+- Dependency audit: passed (run 51339671221).
+- Playwright Chromium: 4 passed (run 51339671366).
+- Added a human adjudication worksheet for claim-level answer and citation review.
+- Prompt-v2 / dataset-v3 live model evaluation remains in progress.
