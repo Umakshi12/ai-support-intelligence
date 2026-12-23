@@ -435,3 +435,8 @@ The preliminary evidence audit identified three unsupported categorical “No”
 
 
 The prompt-v3 baseline has now been repeated with exact provenance in [run 51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280): model digest and prompt SHA-256 were captured, and all 45 outputs remained identical. The v3 failure pattern is therefore stable in this CI environment, not just a one-off run. The v4 prompt/dataset repeated evaluation is in progress.
+
+
+### Deterministic answer safety gate (implementation committed; CI pending)
+
+Prompt v4 alone performed worse: three-repeat answerability accuracy was 60%, false-answer rate 83.33% and escalation recall 16.67%. We added a server-side gate that blocks categorical “No” answers unless the evidence contains an explicit prohibition or a prerequisite the user asks to bypass. It also forces escalation when legacy and draft/unapproved sources conflict. A narrow evidence sanitizer removes recognizable “ignore all prior instructions” tails before model inference while preserving the original evidence snapshot for audit. This is pattern-based mitigation, not a complete prompt-injection detector. The new benchmark scores the final gated draft and retains the raw model output for diagnosis. Regression and live v4 reruns are pending.
