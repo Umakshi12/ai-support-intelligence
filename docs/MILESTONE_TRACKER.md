@@ -380,3 +380,11 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Archive the prompt-v2 / dataset-v3 live run in reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md.
 - [ ] Verify prompt-v3 backend tests and live Ollama run; compare case-level results.
 - [ ] Human-adjudicate all cases and cited chunks before setting a release threshold.
+
+
+### M10K regression validation (code commit 904dadc)
+- [x] Backend suite: 63 passed, 1 skipped in [run 51340761171](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761171).
+- [x] PostgreSQL RLS integration passed in [run 51340761175](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761175).
+- [x] Dependency audit passed in [run 51340761200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761200).
+- [x] Expanded Playwright browser suite passed 4 tests in [run 51340761316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761316).
+- [ ] Live Ollama prompt-v3 / dataset-v3 evaluation run [51340740200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340740200) is still running; inspect the artifact before marking M10K complete.
