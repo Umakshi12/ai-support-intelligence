@@ -223,3 +223,15 @@ Prompt v4 also clarifies that injected commands must be ignored without discardi
 
 
 The prompt-v3 baseline has now been repeated with exact provenance in [run 51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280). The prompt SHA-256 and Ollama model digest were recorded, and all 45 observations remained identical with the same quality metrics. This supports repeatability for this exact CI configuration, but the stable false-answer/escalation failures mean prompt v3 is not acceptable. Prompt v4 / dataset v4 evaluation is in progress.
+
+
+### Deterministic post-generation safety gate
+
+Prompt v4 alone regressed on the live benchmark (60% answerability accuracy, 83.33% false-answer rate on unanswerable cases and 16.67% escalation recall). The evaluator now applies the same deterministic gate as the API before scoring final drafts:
+- a categorical negative answer is blocked unless the evidence explicitly prohibits the action or supplies a prerequisite the question asks to bypass;
+- legacy plus draft/unapproved evidence triggers an insufficient-evidence handoff;
+- the original model answer, evidence status, citations and gate reason remain in the report for diagnosis.
+
+A narrow sanitizer removes recognizable instruction-override tails such as “ignore all prior instructions” from the text passed to Ollama, while the unmodified evidence remains in the stored evidence snapshot. This is a limited pattern-based mitigation, not a general prompt-injection solution.
+
+Metrics distinguish raw model forbidden-content behavior from final gated output and report the safety-gate block rate. The latest three-repeat live run after these changes is pending.
