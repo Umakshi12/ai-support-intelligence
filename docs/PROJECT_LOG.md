@@ -382,3 +382,6 @@ Date: 2026-12-23
 - Added Playwright coverage that verifies approval is disabled and rejection is recorded in the audit timeline.
 - Extended the admin session test to create a team invitation and verify the UI says email delivery is not sent.
 - Expanded workflow CI is pending. Invitation acceptance and expired/revoked session browser coverage remain outstanding.
+
+
+M10G browser debugging: Playwright traced the approval timeout to the success toast overlay intercepting pointer events on the sticky decision bar immediately after saving. Updated toast CSS so the overlay does not block underlying controls while the dismiss button remains interactive. CI rerun pending.
