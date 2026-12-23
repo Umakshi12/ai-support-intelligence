@@ -269,3 +269,9 @@ undefined
 - Archived second live Ollama run on dataset v2 in reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md (run 51339573585).
 - Prompt-v2 screening metrics improved on the same synthetic dataset; human adjudication remains mandatory.
 - Corrected citation-presence rate to measure only non-abstained answers.
+
+
+### M10K prompt v3 follow-up
+- Archived prompt-v2 / dataset-v3 live evaluation report (run 51339598496).
+- Updated grounding instructions to reduce unnecessary abstention on prompt-injection-containing evidence and direct answers supported by explicit policy prerequisites.
+- Added prompt regression assertions. Prompt-v3 live rerun is pending.
