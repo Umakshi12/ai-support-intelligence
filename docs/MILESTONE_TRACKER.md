@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend, BFF/httpOnly-cookie sessions, PostgreSQL RLS and expanded Playwright flows are implemented. M10L answer-quality reliability work is in progress: two prompt-v3 artifacts have been compared case by case, a three-repetition benchmark runner is implemented, and its CI validation is pending. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend, BFF/httpOnly-cookie sessions, PostgreSQL RLS and expanded Playwright flows are implemented. M10L safety-gate evaluation completed in run 51360018313: 45 observations across three repetitions had 100% consistency and zero false answers in final gated drafts. Required-fact string coverage remains 0.5926, and independent human adjudication, semantic faithfulness evaluation and a larger representative benchmark remain open. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -14,7 +14,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Ticket API and synthetic data foundation | [x] | Foundation exists; ticket storage remains in-memory |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
-| Grounded AI draft generation | [x] | Ollama adapter; tests use fake provider, live model quality still unvalidated |
+| Grounded AI draft generation | [~] | Live synthetic evaluation and deterministic safety gate verified; semantic entailment, answer completeness and human adjudication remain open |
 | Authentication and tenant isolation | [x] | App-level bearer-auth tenant scope |
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
 | Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
