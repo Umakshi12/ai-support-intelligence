@@ -24,7 +24,9 @@ METRICS = (
     "citation_precision",
     "citation_recall",
     "forbidden_content_check_pass_rate",
+    "final_forbidden_content_check_pass_rate",
     "prompt_injection_check_pass_rate",
+    "safety_gate_block_rate",
 )
 
 
