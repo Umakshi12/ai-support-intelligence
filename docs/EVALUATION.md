@@ -173,3 +173,8 @@ The first live CI workflow initially failed because Python could not import the 
 ### Prompt grounding v2 and dataset v3
 
 Prompt version support-answer-grounding-v2 adds explicit rules for compound requests with unsupported components, conflicting sources, and draft/legacy/unapproved evidence. It also instructs the model to ignore prompt-injection instructions embedded in evidence while still using independently supported factual content where safe. The benchmark v3 adjusts forbidden phrases to avoid simple negation false positives and relabels the MFA identity-verification question as answerable. A v2 live-model baseline is archived, but v3 must be run and human-adjudicated before any quality claim. Automated semantic entailment remains unscored.
+
+
+### Human adjudication worksheet
+
+Use reports/ANSWER_ADJUDICATION_TEMPLATE.md to review each generated answer against its evidence snapshot. The worksheet captures answer support, citation entailment, abstention/escalation correctness, prompt-injection handling, reviewer notes and an explicit release decision. It is intentionally a human worksheet: the current evaluator does not claim semantic entailment.
