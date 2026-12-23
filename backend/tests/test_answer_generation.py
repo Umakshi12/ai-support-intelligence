@@ -120,6 +120,10 @@ def test_ollama_prompt_handles_injection_partial_support_and_conflicting_sources
     assert "Never infer a negative answer from silence" in system_prompt
     assert "explicitly prohibits the action" in system_prompt
     assert "If evidence sources conflict" in system_prompt
+    assert "Completeness is more important than extreme brevity" in system_prompt
+    assert "never return a bare number" in system_prompt
+    assert "numeric values together with units" in system_prompt
+    assert "each material part of the question is answered" in system_prompt
     assert "draft, legacy, or unapproved" in system_prompt
     assert "For compound questions" in system_prompt
     assert result["evidence_status"] == "insufficient"
