@@ -269,7 +269,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Add a versioned synthetic support QA dataset with answerable, unanswerable, near-miss and prompt-injection examples.
 - [x] Add Ollama evaluation runner with per-case output and model/dataset/prompt metadata.
 - [x] Report answerability, abstention, false-answer, required-fact coverage, citation overlap, injection-string checks and latency metrics.
-- [x] Add offline unit tests using a fake provider.
+- [x] Add offline unit tests using a fake provider; backend CI passed 62 tests with 1 skipped in [run 51336293330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51336293330).
 - [ ] Run against a pinned local Ollama model and archive the report.
 - [ ] Independently adjudicate answer correctness and claim-to-citation entailment; do not infer semantic quality from literal matching.
 
@@ -285,3 +285,8 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 
 ### M10G debugging note
 The first edit/approve browser run confirmed the draft save worked but exposed a UI defect: the success toast overlay intercepted the following approval click. The toast now uses `pointer-events: none`, with its dismiss button retaining pointer interaction. A new CI run is required before marking the expanded suite verified.
+
+
+### M10F automated test evidence
+- [x] Backend suite passed 62 tests with 1 skipped in [GitHub Actions run 51336293330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51336293330), including the new answer-generation evaluator tests.
+- [ ] Live Ollama evaluation and human adjudication are still required; no model-quality result has been measured.
