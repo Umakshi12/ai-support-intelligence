@@ -65,7 +65,7 @@ jobs:
           if len(matches) != 1 or not matches[0].get("digest"):
               raise SystemExit("Could not resolve exactly one digest for the pulled Ollama model")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
-              env_file.write("OLLAMA_MODEL_DIGEST=" + matches[0]["digest"] + "\\n")
+              env_file.write("OLLAMA_MODEL_DIGEST=" + matches[0]["digest"] + "\n")
           print("Resolved model digest:", matches[0]["digest"])
           PY
       - name: Run answer-generation benchmark
