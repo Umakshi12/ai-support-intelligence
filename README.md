@@ -373,3 +373,6 @@ OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
 ```
 
 The runner writes a per-case JSON report under `reports/` with answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, required-fact coverage, citation precision/recall, injection-string checks and latency percentiles. This is an initial deterministic screening benchmark, not a semantic entailment judge. Every generated case is marked for independent human review; no live-model score is claimed until a real Ollama run is performed and reviewed.
+
+
+The expanded Playwright suite now also covers the reviewer decision path: a supported draft can be edited and approved with an audit trail, an insufficient-evidence draft cannot be approved but can be rejected, and the admin invitation screen explicitly reports that invitation email delivery is not configured. The CI workflow is rerunning these expanded cases.
