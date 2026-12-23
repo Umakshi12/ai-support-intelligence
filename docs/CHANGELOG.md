@@ -338,4 +338,7 @@ undefined
 - Added regression tests for missing units/scope and abstention-aware group scoring.
 - Added M10M reproduction and limitation notes to README and engineering/evaluation/testing/milestone documentation.
 - Backend CI passed 75 tests with 1 skipped (run 51393566797), PostgreSQL RLS passed (run 51393566723), and dependency audit completed successfully (run 51393566880); the live three-repeat evaluation is pending.
+- Archived the v4 three-repeat result: 100% answerability accuracy, but 58.65% required-fact-group coverage and 31.25% fully complete supported answers (75 observations). See `reports/answer-generation-completeness-evaluation-2026-12-23.md`.
+- Upgraded the generation prompt to `support-answer-grounding-v5` to preserve units, scope, conditions, exceptions, time windows and procedural details; added prompt contract assertions.
+- Backend suite passed 75 tests with 1 skipped on commit `260baa615ee665084ecbda804c55f16ad8222753`; dependency audit passed. PostgreSQL RLS and browser workflows are pending. V5 live three-repeat evaluation is running (51404227304).
 - No semantic-entailment or release-readiness claim is made.
