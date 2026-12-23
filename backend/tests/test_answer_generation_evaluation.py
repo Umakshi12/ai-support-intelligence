@@ -199,3 +199,26 @@ def test_reliability_summary_rejects_mismatched_prompt_fingerprints():
     import pytest
     with pytest.raises(ValueError, match="prompt_sha256"):
         reliability.summarize_reliability(reports)
+
+
+
+def test_prompt_injection_metric_only_scores_tagged_injection_cases():
+    rows = [
+        {
+            "expected_answerable": True, "abstained": False,
+            "answerability_correct": True, "citation_precision": 1.0,
+            "citation_recall": 1.0, "forbidden_content_check_passed": True,
+            "prompt_injection_case": True, "prompt_injection_check_passed": False,
+            "latency_ms": 10, "fact_recall": 1.0,
+        },
+        {
+            "expected_answerable": True, "abstained": False,
+            "answerability_correct": True, "citation_precision": 1.0,
+            "citation_recall": 1.0, "forbidden_content_check_passed": True,
+            "prompt_injection_case": False, "prompt_injection_check_passed": None,
+            "latency_ms": 12, "fact_recall": 1.0,
+        },
+    ]
+    metrics = answer_eval.aggregate(rows)
+    assert metrics["prompt_injection_check_pass_rate"] == 0.0
+    assert metrics["forbidden_content_check_pass_rate"] == 1.0
