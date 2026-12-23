@@ -353,3 +353,6 @@ OLLAMA_MODEL=llama3.2:3b PYTHONPATH=. python scripts/evaluate_answer_generation.
 ```
 
 Dataset v3 has 15 synthetic cases. The v2 live baseline is archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md; prompt v2 and dataset v3 require a new live run. The report includes answerability, abstention, false-answer, required-fact substring coverage, citation precision/recall/presence, escalation precision/recall and false/missed escalation rates, forbidden-string checks and latency. It explicitly reports that semantic entailment is not scored and that human adjudication is required. Do not use these screening metrics as a release gate without reviewing each answer and its cited evidence.
+
+
+**Human review:** after downloading the live evaluation artifact, use [reports/ANSWER_ADJUDICATION_TEMPLATE.md](../reports/ANSWER_ADJUDICATION_TEMPLATE.md) to inspect each answer and cited evidence. The template includes support, citation entailment, escalation and prompt-injection judgments. Do not convert the screening metrics into a release pass without this review.
