@@ -18,7 +18,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.services.answer_generation import OllamaProvider, SUPPORT_ANSWER_SYSTEM_PROMPT, apply_answer_safety_gate
+from app.services.answer_generation import (
+    EVIDENCE_SANITIZER_VERSION,
+    SAFETY_GATE_VERSION,
+    OllamaProvider,
+    SUPPORT_ANSWER_SYSTEM_PROMPT,
+    apply_answer_safety_gate,
+)
 
 PROMPT_VERSION = "support-answer-grounding-v4"
 
@@ -215,6 +221,8 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
             "model_digest": os.getenv("OLLAMA_MODEL_DIGEST"),
             "prompt_version": PROMPT_VERSION,
             "prompt_sha256": hashlib.sha256(SUPPORT_ANSWER_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
+            "safety_gate_version": SAFETY_GATE_VERSION,
+            "evidence_sanitizer_version": EVIDENCE_SANITIZER_VERSION,
             "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             "temperature": 0,
             "manual_review_required": True,
