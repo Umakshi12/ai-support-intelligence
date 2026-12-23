@@ -152,3 +152,8 @@ OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
 The script records provider/model, code commit, dataset version and SHA-256 fingerprint, prompt version, temperature, timestamp, per-case output, latency and aggregate metrics. It measures answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, false-abstention rate on answerable questions, required-fact string coverage, citation precision/recall against the gold chunk IDs, forbidden-string checks and P50/P95 latency.
 
 **Interpretation limits:** required-fact coverage is literal substring matching; forbidden-string checks only catch specified strings; valid citations do not prove claim entailment. Semantic entailment is explicitly reported as not scored. Human adjudication is required for every answer before any quality or release claim. The CI suite tests the evaluator with a fake provider and does not call or certify a live LLM.
+
+
+### Reproducible live-model CI run
+
+The workflow `.github/workflows/answer-generation-evaluation.yml` installs Ollama, pulls `llama3.2:3b`, runs the 12-case dataset, and uploads the full JSON report plus Ollama logs as a 30-day artifact. It runs on relevant pushes/PRs, weekly, and via manual dispatch. The workflow does not gate on a score threshold; it only fails if the evaluation process itself has provider/runtime errors. Do not interpret the automated report as an independent semantic-quality assessment.
