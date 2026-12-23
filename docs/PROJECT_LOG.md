@@ -364,3 +364,12 @@ Date: 2026-12-22
 - Added `frontend/e2e/review.spec.ts` to exercise draft selection, answer edit/save, approval, audit timeline and the explicit no-customer-message-sent result.
 - Updated `.github/workflows/frontend-e2e.yml` to seed the fixture before Chromium tests.
 - CI is pending. Next browser cases: reject, insufficient evidence, invitation lifecycle and expired/revoked session.
+
+
+## M10F: Answer-generation evaluation harness
+Date: 2026-12-23
+
+- Added `data/answer_generation_eval.json` (12 synthetic examples) with answerable, unanswerable, near-miss and prompt-injection cases.
+- Added `backend/scripts/evaluate_answer_generation.py` to run Ollama and write a per-case JSON report with dataset/model/prompt metadata, answerability, abstention, false-answer, fact-string coverage, citation overlap, injection-string and latency metrics.
+- Added offline scorer/runner tests with a fake provider.
+- Important limitation: literal fact matching and citation overlap are screening metrics, not semantic entailment. The report marks all cases for human adjudication. No live Ollama quality result has been claimed.
