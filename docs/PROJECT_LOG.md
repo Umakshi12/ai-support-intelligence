@@ -514,3 +514,11 @@ M10L fingerprinted baseline confirmation:
 - Prompt-v3 repeated workflow 51356698280 completed with exact prompt SHA-256 and Ollama model digest recorded.
 - All 45 outputs were identical across three repetitions; the unsafe quality metrics were unchanged (accuracy 0.7333, false-answer rate 0.50, escalation recall 0.50).
 - Prompt-v4 / dataset-v4 three-repeat evaluation is running as workflow 51357976206.
+
+
+M10L deterministic safety controls:
+- Prompt v4 live baseline regressed to 60% accuracy, 83.33% false-answer rate and 16.67% escalation recall across three identical repetitions.
+- Added a deterministic gate to block unsupported categorical negative answers and abstain on legacy/draft source conflicts; explicit MFA prerequisite answers remain allowed.
+- Added a narrow instruction-override-tail sanitizer before model inference; original evidence remains unchanged for audit.
+- Updated evaluator to score the post-gate draft, preserve raw model output and report raw/final forbidden-content metrics plus safety-gate block rate.
+- Added backend tests for all new guard paths. Latest CI and live rerun are pending.
