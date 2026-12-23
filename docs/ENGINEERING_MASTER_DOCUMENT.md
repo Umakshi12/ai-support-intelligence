@@ -400,3 +400,9 @@ The prompt-v2 / dataset-v3 run (51339598496) is archived and showed zero false a
 
 ### Prompt-v3 regression validation
 Code commit 904dadc passed backend tests (63 passed, 1 skipped; run 51340761171), PostgreSQL RLS integration (run 51340761175), dependency audit (run 51340761200) and the expanded 4-test Playwright suite (run 51340761316). The live prompt-v3 / dataset-v3 Ollama run is still running and is not yet considered verified.
+
+
+### M10L answer-quality reliability and adjudication
+The two prompt-v3 artifacts demonstrated meaningful case-level instability despite the same model tag, dataset, prompt and temperature. One run produced unsupported categorical denials on three unanswerable questions; the other avoided those but unnecessarily abstained on two answerable questions. The complete case comparison is in reports/answer-generation-reliability-investigation-2026-12-23.md.
+
+A three-repetition evaluator now captures each raw case output and calculates consistency for answerability, escalation, evidence status, normalized answer text and citation sets. Metric ranges are summarized across repetitions. Fact coverage is split into supported-answer coverage and diagnostic coverage that includes abstentions, preventing raw text in an insufficient response from inflating the delivered-answer score. New CI and human adjudication are pending.
