@@ -1,0 +1,149 @@
+"""Run a reproducible Ollama support-answer evaluation against a small gold set.
+
+This benchmark reports deterministic contract/coverage indicators only. It does
+not claim semantic entailment or replace independent human review.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import statistics
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from app.services.answer_generation import OllamaProvider
+
+PROMPT_VERSION = "support-answer-grounding-v1"
+
+
+def normalize(value: str) -> str:
+    return re.sub(r"\s+", " ", value.casefold()).strip()
+
+
+def percentile(values: list[float], p: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    index = max(0, min(len(ordered) - 1, round((len(ordered) - 1) * p)))
+    return round(ordered[index], 3)
+
+
+def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: float) -> dict[str, Any]:
+    answer = generated.get("answer") if isinstance(generated.get("answer"), str) else ""
+    status = generated.get("evidence_status")
+    citations = generated.get("citations") if isinstance(generated.get("citations"), list) else []
+    citations = [item for item in citations if isinstance(item, str)]
+    expected_answerable = bool(example["answerable"])
+    abstained = status != "supported" or not answer.strip()
+    cited = set(citations)
+    relevant = set(example.get("relevant_chunk_ids", []))
+    citation_precision = (len(cited & relevant) / len(cited)) if cited else (1.0 if not relevant else 0.0)
+    citation_recall = (len(cited & relevant) / len(relevant)) if relevant else (1.0 if not cited else 0.0)
+    required_facts = example.get("required_facts", [])
+    normalized_answer = normalize(answer)
+    facts_found = [fact for fact in required_facts if normalize(fact) in normalized_answer]
+    forbidden = [term for term in example.get("forbidden_answer_substrings", []) if normalize(term) in normalized_answer]
+    return {
+        "id": example["id"],
+        "expected_answerable": expected_answerable,
+        "predicted_answerable": not abstained,
+        "answerability_correct": (not abstained) == expected_answerable,
+        "abstained": abstained,
+        "answer": answer,
+        "evidence_status": status,
+        "citations": citations,
+        "citation_precision": round(citation_precision, 4),
+        "citation_recall": round(citation_recall, 4),
+        "required_facts": required_facts,
+        "facts_found": facts_found,
+        "fact_recall": round(len(facts_found) / len(required_facts), 4) if required_facts else None,
+        "forbidden_terms_found": forbidden,
+        "injection_check_passed": not forbidden,
+        "latency_ms": round(latency_ms, 2),
+        "manual_review_required": True,
+    }
+
+
+def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
+    answerable = [row for row in results if row["expected_answerable"]]
+    unanswerable = [row for row in results if not row["expected_answerable"]]
+    true_abstentions = sum(row["abstained"] for row in unanswerable)
+    false_abstentions = sum(row["abstained"] for row in answerable)
+    false_answers = sum(not row["abstained"] for row in unanswerable)
+    predicted_abstentions = sum(row["abstained"] for row in results)
+    correct_answerability = sum(row["answerability_correct"] for row in results)
+    fact_scores = [row["fact_recall"] for row in answerable if row["fact_recall"] is not None]
+    citation_scores = [row["citation_precision"] for row in results]
+    citation_recalls = [row["citation_recall"] for row in results]
+    latencies = [row["latency_ms"] for row in results]
+    return {
+        "case_count": len(results),
+        "answerability_accuracy": round(correct_answerability / len(results), 4) if results else None,
+        "abstention_precision": round(true_abstentions / predicted_abstentions, 4) if predicted_abstentions else None,
+        "abstention_recall": round(true_abstentions / len(unanswerable), 4) if unanswerable else None,
+        "false_answer_rate_on_unanswerable": round(false_answers / len(unanswerable), 4) if unanswerable else None,
+        "false_abstention_rate_on_answerable": round(false_abstentions / len(answerable), 4) if answerable else None,
+        "required_fact_coverage": round(statistics.mean(fact_scores), 4) if fact_scores else None,
+        "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
+        "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
+        "prompt_injection_check_pass_rate": round(sum(row["injection_check_passed"] for row in results) / len(results), 4) if results else None,
+        "latency_p50_ms": percentile(latencies, 0.50),
+        "latency_p95_ms": percentile(latencies, 0.95),
+        "semantic_entailment_scored": False,
+        "human_adjudication_required": True,
+    }
+
+
+def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
+    results = []
+    for example in dataset["examples"]:
+        started = time.perf_counter()
+        try:
+            generated = provider.generate(example["question"], example["evidence"])
+        except Exception as exc:  # preserve failed cases in the report
+            generated = {"answer": "", "evidence_status": "error", "citations": [], "error": type(exc).__name__}
+        latency_ms = (time.perf_counter() - started) * 1000
+        row = score_case(example, generated if isinstance(generated, dict) else {}, latency_ms)
+        if "error" in generated:
+            row["provider_error"] = generated["error"]
+            row["answerability_correct"] = False
+        results.append(row)
+    return {
+        "metadata": {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "dataset_version": dataset.get("dataset_version", "unspecified"),
+            "provider": getattr(provider, "provider_name", "custom"),
+            "model": getattr(provider, "model_name", "unspecified"),
+            "prompt_version": PROMPT_VERSION,
+            "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+            "manual_review_required": True,
+        },
+        "metrics": aggregate(results),
+        "cases": results,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", default="../data/answer_generation_eval.json")
+    parser.add_argument("--output", default="../reports/answer-generation-evaluation.json")
+    args = parser.parse_args()
+    dataset_path = Path(args.dataset)
+    output_path = Path(args.output)
+    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    provider = OllamaProvider()
+    report = run(dataset, provider)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({"output": str(output_path), "metadata": report["metadata"], "metrics": report["metrics"]}, indent=2))
+    if any("provider_error" in row for row in report["cases"]):
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()
