@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10 reviewer/admin frontend MVP, BFF/httpOnly-cookie sessions, PostgreSQL RLS, expanded Playwright reviewer/admin flows and answer-generation evaluation harness are implemented. Latest expanded Playwright suite passed 4 tests in run 51337389220. Live Ollama evaluation workflow initially failed because the script import path was missing; that workflow was corrected and the rerun is in progress. Application version remains 0.9.0.  
+**Current stage:** M10 reviewer/admin frontend, BFF/httpOnly-cookie sessions, PostgreSQL RLS and expanded Playwright flows are implemented. M10L answer-quality reliability work is in progress: two prompt-v3 artifacts have been compared case by case, a three-repetition benchmark runner is implemented, and its CI validation is pending. Application version remains 0.9.0.  
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -388,3 +388,18 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Dependency audit passed in [run 51340761200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761200).
 - [x] Expanded Playwright browser suite passed 4 tests in [run 51340761316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761316).
 - [ ] Live Ollama prompt-v3 / dataset-v3 evaluation run [51340740200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340740200) is still running; inspect the artifact before marking M10K complete.
+
+
+### M10L - Answer-quality reliability and adjudication (implementation committed; CI pending)
+- [x] Retrieve and compare both historical prompt-v3 run artifacts (51340740200 and 51340713967) case by case.
+- [x] Archive run-to-run findings, metric comparison and case-level differences in reports/answer-generation-reliability-investigation-2026-12-23.md.
+- [x] Identify unsupported categorical denials in three unanswerable yes/no cases in one run.
+- [x] Identify two answerable cases where the model included useful facts in its raw answer but marked the output insufficient and omitted citations.
+- [x] Correct fact-coverage aggregation so abstained outputs do not count as delivered-answer coverage; retain a separately labelled diagnostic metric.
+- [x] Add a repeated-run evaluation script that runs the same dataset/model/prompt three times and reports per-case decision, status, answer and citation consistency.
+- [x] Update the live Ollama workflow to upload the complete three-run case-level reliability report.
+- [x] Add unit tests for abstention-aware fact coverage and repeated-run consistency.
+- [ ] Verify backend tests and the three-repetition live Ollama workflow on the latest commit.
+- [ ] Human-adjudicate all 45 outputs and their evidence/citations.
+- [ ] Add a larger independently authored benchmark and define pilot thresholds only after adjudication.
+- [ ] Keep customer messaging disabled until answer quality and approval controls are independently validated.
