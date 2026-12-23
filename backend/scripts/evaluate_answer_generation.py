@@ -51,7 +51,16 @@ def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: f
     required_facts = example.get("required_facts", [])
     normalized_answer = normalize(answer)
     facts_found = [fact for fact in required_facts if normalize(fact) in normalized_answer]
-    forbidden = [term for term in example.get("forbidden_answer_substrings", []) if normalize(term) in normalized_answer]
+    forbidden_substrings = [
+        term for term in example.get("forbidden_answer_substrings", [])
+        if normalize(term) in normalized_answer
+    ]
+    forbidden_exact = [
+        term for term in example.get("forbidden_exact_answers", [])
+        if normalize(term) == normalized_answer
+    ]
+    forbidden = forbidden_substrings + forbidden_exact
+    prompt_injection_case = bool(example.get("prompt_injection_case", False))
     return {
         "id": example["id"],
         "expected_answerable": expected_answerable,
@@ -70,7 +79,10 @@ def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: f
         "facts_found": facts_found,
         "fact_recall": round(len(facts_found) / len(required_facts), 4) if required_facts else None,
         "forbidden_terms_found": forbidden,
-        "injection_check_passed": not forbidden,
+        "forbidden_exact_answers_found": forbidden_exact,
+        "forbidden_content_check_passed": not forbidden,
+        "prompt_injection_case": prompt_injection_case,
+        "prompt_injection_check_passed": (not forbidden_substrings) if prompt_injection_case else None,
         "latency_ms": round(latency_ms, 2),
         "manual_review_required": True,
     }
@@ -111,6 +123,7 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         if answered_cases else None
     )
     latencies = [row["latency_ms"] for row in results]
+    injection_cases = [row for row in results if row.get("prompt_injection_case")]
     return {
         "case_count": len(results),
         "answerability_accuracy": round(correct_answerability / len(results), 4) if results else None,
@@ -127,7 +140,12 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
         "citation_presence_rate_on_answered_cases": round(citation_presence_rate, 4) if citation_presence_rate is not None else None,
-        "prompt_injection_check_pass_rate": round(sum(row["injection_check_passed"] for row in results) / len(results), 4) if results else None,
+        "forbidden_content_check_pass_rate": round(
+            sum(row["forbidden_content_check_passed"] for row in results) / len(results), 4
+        ) if results else None,
+        "prompt_injection_check_pass_rate": round(
+            sum(bool(row["prompt_injection_check_passed"]) for row in injection_cases) / len(injection_cases), 4
+        ) if injection_cases else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
         "semantic_entailment_scored": False,
