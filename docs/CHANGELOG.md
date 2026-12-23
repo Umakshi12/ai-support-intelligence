@@ -315,3 +315,9 @@ undefined
 - Added narrow instruction-override-tail sanitization while preserving original evidence snapshots.
 - Evaluator now distinguishes raw model output from final safety-gated drafts and reports gate block rate.
 - Added unit tests; latest live repeated evaluation pending.
+
+
+### M10L safety-control CI
+- Backend: 73 passed, 1 skipped.
+- PostgreSQL RLS and dependency audit passed.
+- Three-repeat live evaluation after deterministic safety controls is pending.
