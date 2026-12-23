@@ -307,3 +307,15 @@ Covered browser behavior: login response contains no bearer token, httpOnly/Same
 ### Reviewer workflow browser fixture
 
 The E2E workflow now runs `backend/scripts/seed_browser_e2e.py` after creating the synthetic admin. This inserts one deterministic pending draft with a fixture citation and evidence snapshot. The additional Playwright test edits the draft, saves the new text, approves it and verifies the audit timeline and explicit no-message-sent notice. The fixture is only for the disposable E2E database; do not run it against production data. The expanded workflow result is pending.
+
+
+## Answer-generation quality benchmark
+
+The benchmark data is `data/answer_generation_eval.json`. It is synthetic and manually authored. To run against a locally running Ollama model:
+
+```bash
+cd backend
+OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
+```
+
+Optional arguments: `--dataset ../data/answer_generation_eval.json` and `--output ../reports/answer-generation-evaluation.json`. The report includes per-case answers and deterministic screening metrics. The evaluator tests run offline with a fake provider in CI; live Ollama inference is not part of CI. Review every generated answer and cited chunk manually. The score does not establish semantic entailment, real-world factuality or production readiness.
