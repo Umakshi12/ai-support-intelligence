@@ -276,7 +276,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 
 
 ### M10F - Answer-generation evaluation harness (implemented; live model evaluation pending)
-- [x] Add a versioned 15-case synthetic support QA dataset with supported, unanswerable, partial-support, conflicting-evidence, near-miss and prompt-injection examples.
+- [x] Add a versioned 15-case synthetic support QA dataset v3 with supported, unanswerable, partial-support, conflicting-evidence, near-miss and prompt-injection examples.
 - [x] Add Ollama evaluation runner with per-case output and model/dataset/prompt metadata.
 - [x] Report answerability, abstention, escalation precision/recall, false-answer, required-fact coverage, citation overlap/presence, injection-string checks and latency metrics.
 - [x] Add offline unit tests using a fake provider; backend CI passed 62 tests with 1 skipped in [run 51336293330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51336293330).
@@ -320,17 +320,19 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Live Ollama evaluation and human adjudication remain pending.
 
 
-### M10H - Live-model evaluation workflow (implemented; first run troubleshooting)
+### M10H - Live-model evaluation workflow (first live baseline archived)
 - [x] Add GitHub Actions workflow to install Ollama and run the benchmark with `llama3.2:3b`.
 - [x] Trigger on benchmark/provider changes, weekly schedule and manual dispatch.
 - [x] Upload per-case JSON report and Ollama logs as a 30-day artifact.
 - [x] Keep CI failure criteria to provider/runtime errors; do not gate on unadjudicated quality scores.
-- [ ] Verify first live-model workflow completes and archive/review its report.
+- [x] First live Ollama benchmark completed successfully in run [51338732004](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51338732004); baseline archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md.
+- [x] Record weak screening results and explicit interpretation limitations; no semantic entailment claim.
 - [ ] Human-adjudicate answer correctness and claim-to-citation support before setting any quality target.
 
 
 ### M10H first execution
-- [ ] Live Ollama benchmark workflow [51337828099](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337828099) has started; final model pull, inference and report upload have not yet been verified.
+- [x] Live Ollama benchmark workflow [51338732004](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51338732004) completed successfully, generated 15 case outputs and uploaded its artifact.
+- [x] Archived the v2 baseline metrics and case-level findings in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md.
 
 
 ### M10I - Expanded answer-generation evaluation (implementation committed; CI pending)
@@ -342,3 +344,14 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Fix live benchmark workflow Python import path by setting PYTHONPATH=.
 - [ ] Verify backend unit tests and live Ollama workflow on the latest commit; inspect and archive the JSON artifact.
 - [ ] Independently adjudicate answer correctness and claim-to-citation entailment; automated evaluator still does not score semantic entailment.
+
+
+### M10J - Prompt grounding v2 and benchmark v3 (implementation committed; CI pending)
+- [x] Strengthen prompt handling for compound questions with unsupported components.
+- [x] Explicitly abstain when sources conflict or only draft/legacy/unapproved evidence supports a claim.
+- [x] Ignore prompt-injection instructions embedded in otherwise useful evidence, without automatically abstaining solely because an injection appears.
+- [x] Correct negation-sensitive forbidden phrases in the benchmark and label the MFA verification case as answerable.
+- [x] Version prompt as support-answer-grounding-v2 and dataset as answer-support-qa-v3.
+- [x] Add a unit test asserting the new prompt contract.
+- [ ] Verify latest backend, RLS, browser and live Ollama workflows; compare v3 case outputs with the archived v2 baseline.
+- [ ] Human-adjudicate answer/citation support before defining a quality threshold.
