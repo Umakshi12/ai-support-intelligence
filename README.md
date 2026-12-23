@@ -412,3 +412,6 @@ The answer-generation benchmark is now version 3 with 15 synthetic cases, includ
 
 
 **Prompt-v2 / dataset-v3 live report:** [run 51339598496](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339598496). It recorded zero false answers on unanswerable cases and 1.0 escalation recall, but over-abstained on two answerable cases. Prompt v3 now targets these cases; its rerun is pending.
+
+
+**Prompt-v3 regression CI (code commit 904dadc):** backend 63 passed / 1 skipped ([run 51340761171](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761171)); PostgreSQL RLS passed ([run 51340761175](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761175)); dependency audit passed ([run 51340761200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761200)); expanded Playwright suite passed 4 tests ([run 51340761316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761316)). The prompt-v3 / dataset-v3 live Ollama run [51340740200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340740200) is still running.
