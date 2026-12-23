@@ -412,3 +412,9 @@ A three-repetition evaluator now captures each raw case output and calculates co
 Run 51355572664 completed three repetitions (45 observations). All per-case decisions, statuses, normalized answer texts and citation sets were identical across repetitions. However, answerability accuracy remained 0.7333, false-answer rate on unanswerable cases 0.50 and escalation recall 0.50. This confirms stable but unsafe behavior. An assistant-generated preliminary evidence review is available at reports/answer-generation-preliminary-evidence-review-2026-12-23.md; independent human adjudication is still required.
 
 Latest backend regression passed 66 tests with 1 skipped (51356698253); PostgreSQL RLS passed (51356698330); dependency audit passed (51356698183). The next repeated-run workflow captures exact prompt SHA-256 and Ollama model digest (run 51356698280, in progress).
+
+
+### Prompt v4 reliability revision
+The preliminary evidence review found that prompt v3 converted missing policy information into categorical denials for refund eligibility, SLA and trial extension. Prompt v4 now requires abstention when the knowledge base is silent about those decisions and reserves direct negative answers for explicit prohibitions or prerequisites. It also states that factual content remains usable and citable when malicious instructions appear elsewhere in the same chunk.
+
+The benchmark is now dataset v4 with exact-answer guards for those unsupported denials and an explicit prompt-injection case tag. The evaluator reports generic forbidden-content checks separately from prompt-injection-specific checks. Regression CI and the fingerprinted three-repeat live evaluation are pending.
