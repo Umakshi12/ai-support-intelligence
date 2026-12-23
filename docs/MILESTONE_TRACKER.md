@@ -481,7 +481,9 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Keep abstentions out of delivered-answer completeness metrics.
 - [x] Add unit tests for omitted units/scope and abstention-aware completeness aggregation.
 - [x] Include completeness metrics in the repeated-run metric summary.
-- [ ] Verify latest backend CI and all related regression workflows on the current commit.
+- [x] Backend regression suite passed: 75 passed, 1 skipped in [run 51393566797](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393566797) on code-bearing commit `c85e86083bb15ff1e31162a31697d7a0b1c91929`.
+- [x] PostgreSQL RLS integration passed in [run 51393566723](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393566723) on the same commit.
+- [x] Dependency audit completed successfully in [run 51393566880](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393566880) on the same commit.
 - [ ] Run three identical live-model repetitions against all 25 cases and inspect the complete artifact.
 - [ ] Human-adjudicate claim support and claim-to-citation entailment; literal fact matching is not proof of faithfulness.
 - [ ] Establish release thresholds only after independent review; keep customer messaging disabled and human approval mandatory.
