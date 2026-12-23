@@ -392,3 +392,7 @@ The prompt-v2 / dataset-v3 code revision (177afed) passed 63 backend tests with 
 
 ### Prompt-v2 live comparison
 The second live run on dataset v2 completed in run 51339573585 and is archived at reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md. On this synthetic set, answerability accuracy was 0.9333, false-answer rate on unanswerable cases 0, and escalation recall 1.0. This is not semantic faithfulness certification. The evaluator now measures citation presence only among non-abstained answers, avoiding a penalty for correct abstentions. Dataset-v3 results and human adjudication remain pending.
+
+
+### Prompt v3 follow-up
+The prompt-v2 / dataset-v3 run (51339598496) is archived and showed zero false answers on unanswerable cases but two false abstentions. Prompt v3 clarifies that injection commands should be ignored without discarding benign facts and that explicit prerequisites can answer direct yes/no questions. The new prompt contract is covered by a backend test; live prompt-v3 evaluation is pending.
