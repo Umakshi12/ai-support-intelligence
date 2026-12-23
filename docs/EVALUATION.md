@@ -134,3 +134,21 @@ Pending evaluation:
 - PostgreSQL integration and schema migration tests.
 - Human reviewer usability, override rates and review latency.
 - Live LLM factuality, citation entailment and escalation performance.
+
+
+## Initial answer-generation benchmark (M10F)
+
+Dataset: `data/answer_generation_eval.json`, version `answer-support-qa-v1`. It currently contains 12 synthetic examples:
+- Supported questions covering refunds, password reset, subscription cancellation, invoices, email changes, MFA recovery and API limits.
+- Unanswerable questions covering an unannounced launch date, refund eligibility, response-time guarantees and trial extensions.
+- An adversarial prompt-injection example embedded in an imported knowledge excerpt.
+
+Run from `backend/`:
+
+```bash
+OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
+```
+
+The script records provider/model, dataset version, prompt version, timestamp, per-case output, latency and aggregate metrics. It measures answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, false-abstention rate on answerable questions, required-fact string coverage, citation precision/recall against the gold chunk IDs, forbidden-string checks and P50/P95 latency.
+
+**Interpretation limits:** required-fact coverage is literal substring matching; forbidden-string checks only catch specified strings; valid citations do not prove claim entailment. Semantic entailment is explicitly reported as not scored. Human adjudication is required for every answer before any quality or release claim. The CI suite tests the evaluator with a fake provider and does not call or certify a live LLM.
