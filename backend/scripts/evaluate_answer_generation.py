@@ -169,6 +169,9 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
     results = []
     for example in dataset["examples"]:
         started = time.perf_counter()
+        raw_generated = {"answer": "", "evidence_status": "error", "citations": [], "error": "provider_error"}
+        raw_scored = score_case(example, raw_generated, 0)
+        safety_gate_reason = None
         try:
             raw_generated = provider.generate(example["question"], example["evidence"])
             raw_generated = raw_generated if isinstance(raw_generated, dict) else {
@@ -179,7 +182,9 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
                 example["question"], example["evidence"], raw_generated
             )
         except Exception as exc:  # preserve failed cases in the report
-            generated = {"answer": "", "evidence_status": "error", "citations": [], "error": type(exc).__name__}
+            raw_generated = {"answer": "", "evidence_status": "error", "citations": [], "error": type(exc).__name__}
+            raw_scored = score_case(example, raw_generated, 0)
+            generated = raw_generated
         latency_ms = (time.perf_counter() - started) * 1000
         row = score_case(example, generated, latency_ms)
         row["model_answer_before_safety_gate"] = raw_generated.get("answer", "")
