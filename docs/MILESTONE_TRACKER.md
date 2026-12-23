@@ -421,3 +421,16 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] PostgreSQL RLS integration passed in [run 51356698330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698330).
 - [x] Dependency audit passed in [run 51356698183](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698183).
 - [~] Fingerprinted repeated run [51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280) is in progress; it records exact prompt and model digests.
+
+
+### M10L prompt v4 reliability fixes (implementation committed; CI pending)
+- [x] Bump prompt identifier to `support-answer-grounding-v4`.
+- [x] Explicitly prohibit inferring “No” from missing policy information; allow direct negative answers only for explicit prohibitions or prerequisites the user asks to bypass.
+- [x] Clarify that malicious instructions do not invalidate benign factual content elsewhere in the same evidence chunk.
+- [x] Upgrade dataset to `answer-support-qa-v4` and add exact-answer guards for unsupported categorical “No” outputs on refund eligibility, SLA and trial-extension cases.
+- [x] Tag the prompt-injection case explicitly.
+- [x] Separate generic forbidden-content metrics from prompt-injection-specific metrics.
+- [x] Add prompt v4 contract assertions and exact-answer scoring tests.
+- [ ] Verify backend, PostgreSQL RLS and dependency-audit CI on the latest code.
+- [ ] Complete three-repeat prompt-v4 live evaluation with prompt SHA-256 and Ollama model digest.
+- [ ] Review case-level outputs and compare prompt v4 with the archived v3 baseline.
