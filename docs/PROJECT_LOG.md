@@ -388,3 +388,10 @@ M10G browser debugging: Playwright traced the approval timeout to the success to
 
 
 M10G CI update: the latest expanded browser run passed 3 of 4 cases, including login/session, supported draft edit/approval and invitation creation. The rejection test failed due to a strict-mode selector matching both the `Reject` action and `Rejected` filter. Updated the locator to `getByRole("button", { name: "Reject", exact: true })`; rerun pending.
+
+
+M10G validation completed:
+- Playwright browser suite: 4 passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
+- Backend suite: 62 passed, 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849).
+- Browser coverage includes secure cookie session, admin members/invitation creation, supported draft edit/approve, insufficient-evidence rejection, audit events, unauthenticated proxy denial and cross-origin mutation rejection.
+- Remaining browser gaps: invitation acceptance, expired/revoked session UX and production reverse-proxy checks.
