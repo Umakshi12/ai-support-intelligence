@@ -337,4 +337,5 @@ undefined
 - Excluded abstained answers from delivered-answer completeness scores.
 - Added regression tests for missing units/scope and abstention-aware group scoring.
 - Added M10M reproduction and limitation notes to README and engineering/evaluation/testing/milestone documentation.
-- CI and live three-repeat evaluation are pending; no semantic-entailment or release-readiness claim is made.
+- Backend CI passed 75 tests with 1 skipped (run 51393566797), PostgreSQL RLS passed (run 51393566723), and dependency audit completed successfully (run 51393566880); the live three-repeat evaluation is pending.
+- No semantic-entailment or release-readiness claim is made.
