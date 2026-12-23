@@ -272,3 +272,12 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Add offline unit tests using a fake provider.
 - [ ] Run against a pinned local Ollama model and archive the report.
 - [ ] Independently adjudicate answer correctness and claim-to-citation entailment; do not infer semantic quality from literal matching.
+
+
+### M10G - Expanded reviewer and admin browser cases (implementation committed; CI pending)
+- [x] Seed a deterministic insufficient-evidence draft in the disposable E2E database.
+- [x] Verify the UI disables approval for insufficient evidence.
+- [x] Verify a reviewer can reject the insufficient-evidence draft and the audit timeline records it.
+- [x] Verify an admin can create an invitation and the UI clearly reports email delivery as not sent.
+- [ ] Verify all expanded Playwright tests pass in GitHub Actions.
+- [ ] Add invitation acceptance and expired/revoked session browser coverage.
