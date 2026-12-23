@@ -212,3 +212,6 @@ undefined
 - Added insufficient-evidence draft fixture and browser test proving approval is disabled while rejection remains available.
 - Added browser coverage for admin invitation creation and explicit no-email-delivery status.
 - CI validation is pending; invitation acceptance and expired-session flows remain untested.
+
+
+- Fixed a reviewer-workspace interaction bug where the success toast overlay blocked the subsequent approve/reject action after saving.
