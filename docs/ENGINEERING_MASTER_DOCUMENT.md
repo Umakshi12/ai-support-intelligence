@@ -360,3 +360,12 @@ The disposable E2E database now contains a supported draft and an insufficient-e
 
 ### M10G browser CI outcome
 The expanded Playwright Chromium suite passed all 4 tests in [GitHub Actions run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096). It covers BFF login/session, admin member and invitation creation, reviewer edit/save/approve with audit history, insufficient-evidence approval blocking and rejection, and request-origin/session protections. The backend suite passed 62 tests with 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849). Invitation acceptance, expired-session UX and deployed proxy behavior remain open.
+
+
+### Latest CI evidence (23 Dec 2026)
+- Backend: 62 passed, 1 skipped ([run 51337417786](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417786)).
+- PostgreSQL RLS integration: passed ([run 51337417717](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417717)).
+- Dependency audit: passed ([run 51337552782](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337552782)).
+- Frontend production build: passed ([run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878)).
+- Expanded browser suite: 4 passed ([run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096)).
+- Live Ollama answer-quality evaluation has not yet been run.
