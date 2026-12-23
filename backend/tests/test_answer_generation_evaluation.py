@@ -79,7 +79,7 @@ def test_scoring_detects_facts_citations_abstention_and_injection():
 def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
     rows = [
         {"expected_answerable":False,"abstained":False,"answerability_correct":False,"citation_precision":0.0,"citation_recall":0.0,"forbidden_content_check_passed":True,"prompt_injection_case":False,"prompt_injection_check_passed":None,"latency_ms":10,"fact_recall":None},
-        {"expected_answerable":True,"abstained":False,"answerability_correct":True,"citation_precision":1.0,"citation_recall":1.0,"injection_check_passed":True,"latency_ms":20,"fact_recall":1.0},
+        {"expected_answerable":True,"abstained":False,"answerability_correct":True,"citation_precision":1.0,"citation_recall":1.0,"forbidden_content_check_passed":True,"prompt_injection_case":False,"prompt_injection_check_passed":None,"latency_ms":20,"fact_recall":1.0},
     ]
     metrics = answer_eval.aggregate(rows)
     assert metrics["false_answer_rate_on_unanswerable"] == 1.0
