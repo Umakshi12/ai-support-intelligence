@@ -385,3 +385,6 @@ Date: 2026-12-23
 
 
 M10G browser debugging: Playwright traced the approval timeout to the success toast overlay intercepting pointer events on the sticky decision bar immediately after saving. Updated toast CSS so the overlay does not block underlying controls while the dismiss button remains interactive. CI rerun pending.
+
+
+M10G CI update: the latest expanded browser run passed 3 of 4 cases, including login/session, supported draft edit/approval and invitation creation. The rejection test failed due to a strict-mode selector matching both the `Reject` action and `Rejected` filter. Updated the locator to `getByRole("button", { name: "Reject", exact: true })`; rerun pending.
