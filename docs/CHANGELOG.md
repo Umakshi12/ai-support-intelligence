@@ -231,3 +231,9 @@ undefined
 - Dependency audit passed ([run 51337552782](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337552782)).
 - Frontend production build passed ([run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878)).
 - Expanded Playwright suite passed 4 tests ([run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096)).
+
+
+## Unreleased - M10H live answer-quality evaluation
+- Added a GitHub Actions workflow to run the support QA benchmark against Ollama `llama3.2:3b`.
+- Added push/PR, weekly and manual triggers; reports and Ollama logs are uploaded as 30-day artifacts.
+- No unadjudicated model-quality threshold is used as a CI gate.
