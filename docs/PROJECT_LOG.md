@@ -529,3 +529,12 @@ M10L deterministic safety CI:
 - PostgreSQL RLS: passed (run 51360018113).
 - Dependency audit: passed (run 51360018038).
 - Three-repeat live Ollama evaluation with the gate and sanitizer is running (run 51360383656).
+
+
+M10L live safety-gate result:
+- Workflow 51360018313 completed 3 repetitions / 45 observations with exact prompt and model fingerprints.
+- Final gated answerability accuracy 1.0; false-answer rate 0; abstention recall 1.0; escalation recall 1.0.
+- Raw forbidden-content pass rate 0.80; final pass rate 1.0; safety gate blocked 33.33% of cases.
+- Required-fact string coverage remained 0.5926, exposing answer-completeness gaps (missing units, qualifiers and operational steps).
+- Archived report: reports/answer-generation-safety-gate-v4-2026-12-23.md.
+- Autonomous sending remains disabled; human claim-to-citation adjudication is still required.
