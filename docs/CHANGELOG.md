@@ -263,3 +263,9 @@ undefined
 - Playwright Chromium: 4 passed (run 51339671366).
 - Added a human adjudication worksheet for claim-level answer and citation review.
 - Prompt-v2 / dataset-v3 live model evaluation remains in progress.
+
+
+### Live prompt-v2 comparison
+- Archived second live Ollama run on dataset v2 in reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md (run 51339573585).
+- Prompt-v2 screening metrics improved on the same synthetic dataset; human adjudication remains mandatory.
+- Corrected citation-presence rate to measure only non-abstained answers.
