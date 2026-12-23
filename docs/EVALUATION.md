@@ -165,7 +165,7 @@ The workflow `.github/workflows/answer-generation-evaluation.yml` installs Ollam
 
 Dataset v2 adds three abstention/handoff cases: a cancellation request that also asks for an unsupported fee waiver, conflicting support-hours material where an unapproved draft must not be treated as policy, and an MFA recovery request that asks to bypass identity verification. These are labelled unanswerable for the requested complete claim and require escalation.
 
-The evaluator now reports expected vs predicted escalation per case, escalation precision/recall, false-escalation rate on cases that do not require escalation, missed-escalation rate on cases that do, and citation-presence rate. Citation presence is measured independently so a response with no citations cannot appear complete simply because the case has no gold relevant chunk IDs.
+The evaluator now reports expected vs predicted escalation per case, escalation precision/recall, false-escalation rate on cases that do not require escalation, missed-escalation rate on cases that do, and citation-presence rate among non-abstained answers. Citation presence is measured independently so a response with no citations cannot appear complete simply because the case has no gold relevant chunk IDs.
 
 The first live CI workflow initially failed because Python could not import the backend app package when invoked from the backend working directory. The workflow now sets PYTHONPATH=.; a successful v2 run is archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md. These metrics remain deterministic screening signals and do not establish semantic entailment. Human adjudication is still required.
 
@@ -178,3 +178,8 @@ Prompt version support-answer-grounding-v2 adds explicit rules for compound requ
 ### Human adjudication worksheet
 
 Use reports/ANSWER_ADJUDICATION_TEMPLATE.md to review each generated answer against its evidence snapshot. The worksheet captures answer support, citation entailment, abstention/escalation correctness, prompt-injection handling, reviewer notes and an explicit release decision. It is intentionally a human worksheet: the current evaluator does not claim semantic entailment.
+
+
+Prompt v2 was also run against the same v2 dataset in [run 51339573585](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339573585). Its archived report is reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md. On this small synthetic set, answerability accuracy improved from 0.60 to 0.9333, false-answer rate on unanswerable cases from 0.7143 to 0, and escalation recall from 0.2857 to 1.0. These are screening signals only; all outputs still require human adjudication.
+
+The citation-presence metric was corrected after this run: it now measures the fraction of non-abstained answers that include citations, rather than penalizing valid abstentions. The next dataset-v3 run will contain this corrected metric.
