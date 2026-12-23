@@ -522,3 +522,10 @@ M10L deterministic safety controls:
 - Added a narrow instruction-override-tail sanitizer before model inference; original evidence remains unchanged for audit.
 - Updated evaluator to score the post-gate draft, preserve raw model output and report raw/final forbidden-content metrics plus safety-gate block rate.
 - Added backend tests for all new guard paths. Latest CI and live rerun are pending.
+
+
+M10L deterministic safety CI:
+- Backend: 73 passed, 1 skipped (run 51360416483).
+- PostgreSQL RLS: passed (run 51360018113).
+- Dependency audit: passed (run 51360018038).
+- Three-repeat live Ollama evaluation with the gate and sanitizer is running (run 51360383656).
