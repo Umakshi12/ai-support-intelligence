@@ -454,3 +454,10 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Add unit tests for sanitizer behavior, unsupported “No” blocking, explicit prerequisite allowance, source conflict and post-gate evaluator scoring.
 - [ ] Verify latest backend, PostgreSQL RLS and dependency-audit CI.
 - [ ] Complete the three-repeat live v4 evaluation after the safety gate and sanitizer.
+
+
+### M10L safety-control CI evidence
+- [x] Backend suite: 73 passed, 1 skipped in [run 51360416483](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360416483).
+- [x] PostgreSQL RLS integration passed in [run 51360018113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360018113).
+- [x] Dependency audit passed in [run 51360018038](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360018038).
+- [~] Three-repeat live benchmark with deterministic safety gate and evidence sanitizer is running in [run 51360383656](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51360383656).
