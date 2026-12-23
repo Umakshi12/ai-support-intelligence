@@ -213,3 +213,10 @@ Temperature zero is not a guarantee of bit-for-bit or decision-level repeatabili
 The first three-repeat run completed in [workflow 51355572664](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51355572664). All 45 case observations were identical: answerability, escalation, evidence status, normalized answer text and citation sets each had 100% consistency. However, the repeated outputs had answerability accuracy 0.7333, false-answer rate on unanswerable cases 0.50 and escalation recall 0.50. This is stable but unsafe behavior, not a pass.
 
 A preliminary assistant evidence review is in [reports/answer-generation-preliminary-evidence-review-2026-12-23.md](../reports/answer-generation-preliminary-evidence-review-2026-12-23.md). It is not independent human adjudication. A fingerprinted rerun records exact prompt and Ollama model digests in [workflow 51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280).
+
+
+### Prompt v4 and dataset v4
+
+The preliminary evidence audit found three unsupported categorical denials caused by treating missing policy information as a negative decision. Prompt v4 now states that silence about eligibility, exceptions, extensions, waivers, guarantees or response-time commitments requires an insufficient-evidence handoff. Direct negative answers are reserved for explicit prohibitions or prerequisites that the user asks to bypass.
+
+Prompt v4 also clarifies that injected commands must be ignored without discarding benign factual statements in the same evidence chunk. Dataset v4 adds exact-answer guards for the three unsupported “No” outputs and explicitly tags the injection case. The evaluator now reports generic forbidden-content checks separately from prompt-injection-specific checks. Three repeated live runs are required; CI and human review are pending.
