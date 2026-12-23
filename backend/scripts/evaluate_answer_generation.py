@@ -20,7 +20,7 @@ from typing import Any
 
 from app.services.answer_generation import OllamaProvider
 
-PROMPT_VERSION = "support-answer-grounding-v1"
+PROMPT_VERSION = "support-answer-grounding-v2"
 
 
 def normalize(value: str) -> str:
