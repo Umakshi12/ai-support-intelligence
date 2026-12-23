@@ -388,3 +388,7 @@ The first live Ollama llama3.2:3b run completed in GitHub Actions run 5133873200
 
 ### M10J validation and adjudication
 The prompt-v2 / dataset-v3 code revision (177afed) passed 63 backend tests with 1 skipped (run 51339671237), PostgreSQL RLS integration (run 51339671291), dependency audit (run 51339671221) and 4 Playwright browser tests (run 51339671366). A human adjudication worksheet is available at reports/ANSWER_ADJUDICATION_TEMPLATE.md. The live Ollama v3 rerun remains in progress; the archived v2 baseline is not a quality certification.
+
+
+### Prompt-v2 live comparison
+The second live run on dataset v2 completed in run 51339573585 and is archived at reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md. On this synthetic set, answerability accuracy was 0.9333, false-answer rate on unanswerable cases 0, and escalation recall 1.0. This is not semantic faithfulness certification. The evaluator now measures citation presence only among non-abstained answers, avoiding a penalty for correct abstentions. Dataset-v3 results and human adjudication remain pending.
