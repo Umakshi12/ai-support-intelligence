@@ -417,3 +417,16 @@ Date: 2026-12-23
 
 
 M10H first execution: GitHub Actions run [51337828099](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337828099) started. At the latest check it was still in the Ollama installation step; model pull, benchmark execution and report artifact are not yet verified.
+
+
+## M10I: expanded answer-generation evaluation
+Date: 2026-12-23
+
+- Expanded data/answer_generation_eval.json from 12 cases / v1 to 15 cases / v2.
+- Added partially supported fee-waiver and MFA recovery cases, plus conflicting support-hours evidence with an unapproved draft note.
+- Added expected/predicted escalation labels and escalation precision, recall, false-escalation and missed-escalation rates.
+- Added citation-presence rate so zero-citation answers are visible independently of gold-chunk overlap.
+- Updated evaluator unit tests for the new labels and metrics.
+- The first live Ollama workflow failed at benchmark launch with ModuleNotFoundError: No module named app; corrected the workflow by setting PYTHONPATH=. in the benchmark step.
+- The corrected live benchmark and full regression workflows are running; no live-model metrics are claimed yet.
+- Semantic claim entailment remains unscored and requires independent human adjudication.
