@@ -308,3 +308,12 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Frontend production build: passed in [run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878).
 - [x] Expanded Playwright browser suite: 4 passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
 - [ ] Live Ollama evaluation and human adjudication remain pending.
+
+
+### M10H - Live-model evaluation workflow (implemented; first run pending)
+- [x] Add GitHub Actions workflow to install Ollama and run the benchmark with `llama3.2:3b`.
+- [x] Trigger on benchmark/provider changes, weekly schedule and manual dispatch.
+- [x] Upload per-case JSON report and Ollama logs as a 30-day artifact.
+- [x] Keep CI failure criteria to provider/runtime errors; do not gate on unadjudicated quality scores.
+- [ ] Verify first live-model workflow completes and archive/review its report.
+- [ ] Human-adjudicate answer correctness and claim-to-citation support before setting any quality target.
