@@ -13,6 +13,7 @@ on:
     paths:
       - "data/answer_generation_eval.json"
       - "backend/scripts/evaluate_answer_generation.py"
+      - "backend/scripts/evaluate_answer_generation_reliability.py"
       - "backend/app/services/answer_generation.py"
       - ".github/workflows/answer-generation-evaluation.yml"
   workflow_dispatch:
