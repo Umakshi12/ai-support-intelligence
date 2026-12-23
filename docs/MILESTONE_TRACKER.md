@@ -281,3 +281,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Verify an admin can create an invitation and the UI clearly reports email delivery as not sent.
 - [ ] Verify all expanded Playwright tests pass in GitHub Actions.
 - [ ] Add invitation acceptance and expired/revoked session browser coverage.
+
+
+### M10G debugging note
+The first edit/approve browser run confirmed the draft save worked but exposed a UI defect: the success toast overlay intercepted the following approval click. The toast now uses `pointer-events: none`, with its dismiss button retaining pointer interaction. A new CI run is required before marking the expanded suite verified.
