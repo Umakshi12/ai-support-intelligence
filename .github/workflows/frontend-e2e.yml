@@ -45,7 +45,7 @@ jobs:
           curl -fsS -X POST http://127.0.0.1:8000/api/v1/auth/bootstrap -H "Content-Type: application/json" -d '{"bootstrap_token":"test-bootstrap-token-value","tenant_id":"e2e-tenant","email":"e2e-admin@example.com","password":"e2e-test-password-2026","role":"admin"}'
       - name: Seed pending review fixture
         working-directory: backend
-        run: python scripts/seed_browser_e2e.py
+        run: PYTHONPATH=. python scripts/seed_browser_e2e.py
       - name: Start Next.js
         working-directory: frontend
         run: |
