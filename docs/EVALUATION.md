@@ -187,3 +187,22 @@ The citation-presence metric was corrected after this run: it now measures the f
 
 ### Prompt v3 follow-up
 The prompt-v2 / dataset-v3 run completed in [run 51339598496](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51339598496) and is archived at reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md. It had zero false answers on unanswerable cases and 1.0 escalation recall, but over-abstained on two answerable cases: prompt injection embedded in otherwise useful evidence and a direct question answered by an explicit identity-verification prerequisite. Prompt v3 now makes those two cases more explicit. The prompt-v3 / dataset-v3 rerun is pending.
+
+
+## M10L - Repeated-run answer reliability
+
+Two prompt-v3 live runs using Ollama `llama3.2:3b`, temperature 0 and the same dataset SHA-256 produced materially different outputs. The case-level comparison is archived at [reports/answer-generation-reliability-investigation-2026-12-23.md](../reports/answer-generation-reliability-investigation-2026-12-23.md).
+
+The new `backend/scripts/evaluate_answer_generation_reliability.py` runs the same 15-case benchmark three times and records:
+- per-case consistency of answerability and escalation decisions;
+- evidence-status consistency;
+- exact normalized answer consistency;
+- citation-set consistency;
+- min/max/mean of core metrics across repetitions;
+- every raw answer and citation set for human review.
+
+### Metric semantics correction
+
+`required_fact_coverage_on_supported_answers` includes only expected-answerable cases that the model marked supported. Abstained or insufficient raw text cannot improve the delivered-answer coverage score. `diagnostic_fact_coverage_including_abstentions` is retained separately for analysis and must not be described as delivered-answer quality.
+
+Temperature zero is not a guarantee of bit-for-bit or decision-level repeatability. Repetition is a reliability diagnostic, not a statistical guarantee. Record model tag/digest, runtime and configuration when available. Human review of every answer and its evidence remains mandatory; automated citation overlap is not semantic entailment.
