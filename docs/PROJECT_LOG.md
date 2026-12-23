@@ -458,3 +458,11 @@ M10J regression validation (code commit 177afed):
 - Expanded Playwright suite passed 4 tests in run 51339671366.
 - Added reports/ANSWER_ADJUDICATION_TEMPLATE.md to guide human review of answer support, citation entailment, escalation and prompt-injection handling.
 - Prompt-v2 / dataset-v3 live Ollama rerun remains in progress.
+
+
+Prompt-v2 comparison completed:
+- Ollama llama3.2:3b run 51339573585 completed on dataset v2.
+- Archived report: reports/answer-generation-evaluation-2026-12-23-prompt-v2-v2-dataset.md.
+- Screening changes versus prompt v1 on the same synthetic set: answerability accuracy 0.60 -> 0.9333; false-answer rate 0.7143 -> 0; escalation recall 0.2857 -> 1.0.
+- Review of case outputs still needed; prompt injection caused a conservative abstention and citation overlap is not semantic entailment.
+- Corrected citation-presence aggregation to consider only non-abstained answers. Latest backend tests and dataset-v3 live run are pending.
