@@ -473,3 +473,11 @@ M10K prompt-v3 follow-up:
 - It recorded zero false answers on unanswerable cases and escalation recall 1.0, but marked two expected-answerable cases insufficient (prompt injection in a useful document and explicit MFA verification requirement).
 - Prompt v3 now clarifies that instruction-like text should be ignored while benign factual text remains usable, and that explicit prerequisites can support direct negative yes/no answers.
 - Added regression assertions. Prompt-v3 backend and live-model CI runs are pending.
+
+
+M10K validation (code commit 904dadc):
+- Backend: 63 passed, 1 skipped (run 51340761171).
+- PostgreSQL RLS integration: passed (run 51340761175).
+- Dependency audit: passed (run 51340761200).
+- Playwright browser suite: 4 passed (run 51340761316).
+- Prompt-v3 / dataset-v3 live Ollama benchmark is running as workflow 51340740200; result and artifact are not yet available.
