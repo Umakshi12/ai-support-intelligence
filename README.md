@@ -376,3 +376,6 @@ The runner writes a per-case JSON report under `reports/` with answerability acc
 
 
 The expanded Playwright suite now also covers the reviewer decision path: a supported draft can be edited and approved with an audit trail, an insufficient-evidence draft cannot be approved but can be rejected, and the admin invitation screen explicitly reports that invitation email delivery is not configured. The CI workflow is rerunning these expanded cases.
+
+
+A Playwright run exposed a real usability issue: the success toast intercepted pointer clicks on the sticky reviewer decision bar after saving. The toast container now lets pointer events pass through while retaining an interactive dismiss control. The browser workflow is rerunning against this fix.
