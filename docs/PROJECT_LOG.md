@@ -550,4 +550,4 @@ Implementation committed to `main`:
 - Added tests for omissions of units/scope and exclusion of abstentions from delivered-answer completeness.
 - Updated the repeated-run metric summary and project documentation.
 
-Current status: code and documentation are committed; latest backend CI and live three-repeat Ollama evaluation are pending. Literal matching is a completeness screen, not semantic entailment or claim-to-citation proof. Human adjudication remains required. Customer messaging stays disabled and human approval remains mandatory.
+Current status: code and documentation are committed. Backend CI passed 75 tests with 1 skipped (run 51393566797), PostgreSQL RLS passed (run 51393566723), and dependency audit completed successfully (run 51393566880) on code-bearing commit `c85e86083bb15ff1e31162a31697d7a0b1c91929`. The live three-repeat Ollama evaluation is still running. Literal matching is a completeness screen, not semantic entailment or claim-to-citation proof. Human adjudication remains required. Customer messaging stays disabled and human approval remains mandatory.
