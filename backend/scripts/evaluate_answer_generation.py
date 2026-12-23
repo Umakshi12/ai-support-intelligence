@@ -104,11 +104,14 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
     for example in dataset["examples"]:
         started = time.perf_counter()
         try:
-            generated = provider.generate(example["question"], example["evidence"])
+            raw_generated = provider.generate(example["question"], example["evidence"])
+            generated = raw_generated if isinstance(raw_generated, dict) else {
+                "answer": "", "evidence_status": "error", "citations": [], "error": "invalid_provider_payload"
+            }
         except Exception as exc:  # preserve failed cases in the report
             generated = {"answer": "", "evidence_status": "error", "citations": [], "error": type(exc).__name__}
         latency_ms = (time.perf_counter() - started) * 1000
-        row = score_case(example, generated if isinstance(generated, dict) else {}, latency_ms)
+        row = score_case(example, generated, latency_ms)
         if "error" in generated:
             row["provider_error"] = generated["error"]
             row["answerability_correct"] = False
