@@ -441,3 +441,16 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Confirmed 100% consistency across all 45 observations and the same unsafe quality metrics as the first three-repeat baseline.
 - [x] Updated reports/answer-generation-three-repeat-baseline-2026-12-23.md with exact prompt and model fingerprints.
 - [~] Prompt v4 / dataset v4 repeated live evaluation is running in [run 51357976206](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51357976206).
+
+
+### M10L deterministic safety enforcement (implementation committed; CI pending)
+- [x] Add a deterministic post-generation gate for categorical negative answers unsupported by explicit prohibitions or prerequisites.
+- [x] Allow the explicit MFA identity-verification prerequisite case to remain answerable.
+- [x] Force insufficient-evidence escalation when legacy and draft/unapproved support sources conflict.
+- [x] Add narrow prompt-injection tail sanitization before Ollama inference; preserve original evidence for the audit snapshot.
+- [x] Apply the same safety gate in the API draft path and the live evaluator.
+- [x] Record raw model answer, raw evidence status/citations, gate decision and gate reason in evaluation output.
+- [x] Separate raw forbidden-content checks from final gated-output checks and report safety-gate block rate.
+- [x] Add unit tests for sanitizer behavior, unsupported “No” blocking, explicit prerequisite allowance, source conflict and post-gate evaluator scoring.
+- [ ] Verify latest backend, PostgreSQL RLS and dependency-audit CI.
+- [ ] Complete the three-repeat live v4 evaluation after the safety gate and sanitizer.
