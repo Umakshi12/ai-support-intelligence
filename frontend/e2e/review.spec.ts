@@ -41,7 +41,7 @@ test("reviewer cannot approve insufficient evidence and can reject the draft", a
     "I don't have enough verified information to confirm refund eligibility. A support specialist should review this request.",
   );
   await expect(page.getByRole("button", { name: "Approve response" })).toBeDisabled();
-  await page.getByRole("button", { name: "Reject" }).click();
+  await page.getByRole("button", { name: "Reject", exact: true }).click();
 
   await expect(page.locator(".status-chip")).toHaveText("rejected");
   await expect(page.getByText("Draft rejected.")).toBeVisible();
