@@ -246,3 +246,11 @@ undefined
 - Added evaluator regression tests for partial evidence and escalation behavior.
 - Fixed the live Ollama benchmark workflow Python import path; the corrected live run is pending.
 - Semantic entailment and final quality remain subject to human adjudication.
+
+
+## Unreleased - M10H/M10J live evaluation and prompt hardening
+- Completed the first live Ollama llama3.2:3b benchmark on dataset v2 (15 cases) in run 51338732004 and archived the baseline report under reports/.
+- Recorded screening metrics and limitations; the result is not a release pass and semantic entailment is not scored.
+- Advanced prompt to support-answer-grounding-v2 with explicit partial-support, conflicting-source, unapproved-document and prompt-injection handling.
+- Advanced benchmark to answer-support-qa-v3 and corrected negation-sensitive forbidden-string labels.
+- Added prompt contract regression coverage. Latest v3 run is pending.
