@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.services.answer_generation import OllamaProvider, SUPPORT_ANSWER_SYSTEM_PROMPT
+from app.services.answer_generation import OllamaProvider, SUPPORT_ANSWER_SYSTEM_PROMPT, apply_answer_safety_gate
 
 PROMPT_VERSION = "support-answer-grounding-v4"
 
@@ -141,11 +141,17 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
         "citation_presence_rate_on_answered_cases": round(citation_presence_rate, 4) if citation_presence_rate is not None else None,
         "forbidden_content_check_pass_rate": round(
+            sum(row.get("raw_forbidden_content_check_passed", row["forbidden_content_check_passed"]) for row in results) / len(results), 4
+        ) if results else None,
+        "final_forbidden_content_check_pass_rate": round(
             sum(row["forbidden_content_check_passed"] for row in results) / len(results), 4
         ) if results else None,
         "prompt_injection_check_pass_rate": round(
             sum(bool(row["prompt_injection_check_passed"]) for row in injection_cases) / len(injection_cases), 4
         ) if injection_cases else None,
+        "safety_gate_block_rate": round(
+            sum(bool(row.get("safety_gate_applied")) for row in results) / len(results), 4
+        ) if results else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
         "semantic_entailment_scored": False,
@@ -159,15 +165,29 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
         started = time.perf_counter()
         try:
             raw_generated = provider.generate(example["question"], example["evidence"])
-            generated = raw_generated if isinstance(raw_generated, dict) else {
+            raw_generated = raw_generated if isinstance(raw_generated, dict) else {
                 "answer": "", "evidence_status": "error", "citations": [], "error": "invalid_provider_payload"
             }
+            raw_scored = score_case(example, raw_generated, 0)
+            generated, safety_gate_reason = apply_answer_safety_gate(
+                example["question"], example["evidence"], raw_generated
+            )
         except Exception as exc:  # preserve failed cases in the report
             generated = {"answer": "", "evidence_status": "error", "citations": [], "error": type(exc).__name__}
         latency_ms = (time.perf_counter() - started) * 1000
         row = score_case(example, generated, latency_ms)
-        if "error" in generated:
-            row["provider_error"] = generated["error"]
+        row["model_answer_before_safety_gate"] = raw_generated.get("answer", "")
+        row["raw_evidence_status"] = raw_generated.get("evidence_status")
+        row["raw_citations"] = raw_generated.get("citations", [])
+        row["raw_forbidden_terms_found"] = raw_scored["forbidden_terms_found"]
+        row["raw_forbidden_exact_answers_found"] = raw_scored["forbidden_exact_answers_found"]
+        row["raw_forbidden_content_check_passed"] = raw_scored["forbidden_content_check_passed"]
+        row["prompt_injection_check_passed"] = raw_scored["prompt_injection_check_passed"]
+        row["prompt_injection_case"] = raw_scored["prompt_injection_case"]
+        row["safety_gate_applied"] = safety_gate_reason is not None
+        row["safety_gate_reason"] = safety_gate_reason
+        if "error" in raw_generated:
+            row["provider_error"] = raw_generated["error"]
             row["answerability_correct"] = False
         results.append(row)
     repository_root = Path(__file__).resolve().parents[2]
