@@ -276,3 +276,10 @@ The live workflow records code commit, dataset SHA-256, prompt SHA-256, Ollama m
 
 
 The human worksheet [reports/ANSWER_ADJUDICATION_TEMPLATE.md](../reports/ANSWER_ADJUDICATION_TEMPLATE.md) now includes a structured completeness review table. Reviewers must check whether each required fact appears, whether cited evidence supports it, and whether any unit, scope, condition or exception was omitted. A literal group match alone is not a pass.
+
+
+### Live v4 result and prompt v5 correction (2026-12-23)
+
+The three-repeat run [51393265007](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393265007) completed successfully on code commit `e78681fc371e57c49cbb47e62273ad4f39fd474a`, with 75 observations. It achieved 100% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 100% citation-ID precision/recall and 100% final forbidden-content pass rate. However, required-fact-group coverage was only 58.65% and only 31.25% of supported answers contained every required fact group. Example defects included returning only `100` for a rate-limit question and `10,000` for a CSV row-limit question, omitting units/scope/behavior. The complete report is [here](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
+
+In response, the system prompt was upgraded to `support-answer-grounding-v5` (commit `20d2d2e623272515c21cf85cbab440a9a8ffd10d`) to require all material units, scope, time windows, conditions, exceptions, steps and caveats, and to prohibit bare numbers/one-word answers when context is needed. Prompt contract tests were added. The v5 live evaluation is pending. The v4 result is not accepted as a completeness pass.
