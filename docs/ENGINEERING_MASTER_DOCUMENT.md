@@ -356,3 +356,7 @@ Added a 12-case synthetic support QA dataset and an Ollama-backed evaluation run
 ### M10G - expanded reviewer/admin browser coverage
 
 The disposable E2E database now contains a supported draft and an insufficient-evidence draft. Playwright covers edit/save/approve/audit for the supported draft, approval-disabled/reject/audit for the insufficient draft, and admin invitation creation with an explicit `not sent` delivery state. The workflow result is pending; invitation acceptance and expired-session UX remain open.
+
+
+### M10G browser CI outcome
+The expanded Playwright Chromium suite passed all 4 tests in [GitHub Actions run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096). It covers BFF login/session, admin member and invitation creation, reviewer edit/save/approve with audit history, insufficient-evidence approval blocking and rejection, and request-origin/session protections. The backend suite passed 62 tests with 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849). Invitation acceptance, expired-session UX and deployed proxy behavior remain open.
