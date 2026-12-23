@@ -26,7 +26,7 @@ from app.services.answer_generation import (
     apply_answer_safety_gate,
 )
 
-PROMPT_VERSION = "support-answer-grounding-v4"
+PROMPT_VERSION = "support-answer-grounding-v5"
 
 
 def normalize(value: str) -> str:
