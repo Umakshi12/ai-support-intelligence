@@ -283,3 +283,9 @@ undefined
 - Dependency audit passed (run 51340761200).
 - Playwright: 4 passed (run 51340761316).
 - Prompt-v3 / dataset-v3 live model run remains in progress.
+
+
+### M10L answer-quality reliability
+- Added three-repetition live evaluation and per-case decision/answer/citation consistency reporting.
+- Corrected fact coverage so abstentions cannot inflate delivered-answer coverage.
+- Archived the prompt-v3 two-run case-level comparison and added unit tests; CI validation pending.
