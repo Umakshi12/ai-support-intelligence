@@ -57,6 +57,25 @@ def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: f
     required_facts = example.get("required_facts", [])
     normalized_answer = normalize(answer)
     facts_found = [fact for fact in required_facts if normalize(fact) in normalized_answer]
+
+    # Structured fact groups make units, scopes, time windows and qualifiers
+    # explicit. Each group is satisfied only when one approved wording variant
+    # is present in the delivered answer. This is a deterministic completeness
+    # check, not semantic entailment or proof that the claim is true.
+    fact_groups = example.get("required_fact_groups", [])
+    fact_groups_found = []
+    missing_fact_groups = []
+    for group in fact_groups:
+        alternatives = group.get("required_any_of", []) if isinstance(group, dict) else []
+        group_id = group.get("id", "unnamed") if isinstance(group, dict) else "unnamed"
+        matched = any(
+            isinstance(option, str) and normalize(option) in normalized_answer
+            for option in alternatives
+        )
+        (fact_groups_found if matched else missing_fact_groups).append(group_id)
+    fact_group_recall = (
+        round(len(fact_groups_found) / len(fact_groups), 4) if fact_groups else None
+    )
     forbidden_substrings = [
         term for term in example.get("forbidden_answer_substrings", [])
         if normalize(term) in normalized_answer
@@ -84,6 +103,13 @@ def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: f
         "required_facts": required_facts,
         "facts_found": facts_found,
         "fact_recall": round(len(facts_found) / len(required_facts), 4) if required_facts else None,
+        "required_fact_groups": fact_groups,
+        "fact_groups_found": fact_groups_found,
+        "missing_fact_groups": missing_fact_groups,
+        "fact_group_recall": fact_group_recall,
+        "completeness_passed": (
+            len(fact_groups_found) == len(fact_groups) if fact_groups else None
+        ),
         "forbidden_terms_found": forbidden,
         "forbidden_exact_answers_found": forbidden_exact,
         "forbidden_content_check_passed": not forbidden,
@@ -121,6 +147,14 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
     diagnostic_fact_scores = [
         row["fact_recall"] for row in answerable if row["fact_recall"] is not None
     ]
+    fact_group_scores = [
+        row["fact_group_recall"] for row in answerable
+        if row.get("fact_group_recall") is not None and not row["abstained"]
+    ]
+    completeness_scores = [
+        float(row["completeness_passed"]) for row in answerable
+        if row.get("completeness_passed") is not None and not row["abstained"]
+    ]
     citation_scores = [row["citation_precision"] for row in results]
     citation_recalls = [row["citation_recall"] for row in results]
     answered_cases = [row for row in results if not row["abstained"]]
@@ -143,6 +177,8 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "missed_escalation_rate": round(missed_escalations / expected_escalations, 4) if expected_escalations else None,
         "required_fact_coverage_on_supported_answers": round(statistics.mean(fact_scores), 4) if fact_scores else None,
         "diagnostic_fact_coverage_including_abstentions": round(statistics.mean(diagnostic_fact_scores), 4) if diagnostic_fact_scores else None,
+        "required_fact_group_coverage_on_supported_answers": round(statistics.mean(fact_group_scores), 4) if fact_group_scores else None,
+        "complete_fact_group_pass_rate_on_supported_answers": round(statistics.mean(completeness_scores), 4) if completeness_scores else None,
         "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
         "citation_presence_rate_on_answered_cases": round(citation_presence_rate, 4) if citation_presence_rate is not None else None,
