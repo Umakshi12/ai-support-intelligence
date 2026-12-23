@@ -430,3 +430,8 @@ PYTHONPATH=. python scripts/evaluate_answer_generation_reliability.py \
 ```
 
 The GitHub Actions workflow also runs this live benchmark and uploads a JSON artifact. Compare prompt SHA-256, model digest, dataset SHA-256 and code commit before comparing repetitions. Read each answer and its evidence; literal matching and citation overlap do not establish semantic entailment. Complete the human adjudication worksheet before any release decision. Customer messaging remains disabled.
+
+
+### M10M prompt v5 regression and live run
+
+The generation prompt is now `support-answer-grounding-v5`. It requires concise but complete answers, including material units, scope, time windows, conditions, exceptions, ordered steps and caveats, and prohibits bare numbers or one-word answers when context is needed. Run the full backend suite with `cd backend && pytest -q`; the latest run passed 75 tests with 1 skipped on commit `260baa615ee665084ecbda804c55f16ad8222753` ([run 51404237376](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404237376)). The prompt-v5 live evaluation is [run 51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304); inspect its artifact and compare required-fact-group coverage and complete-answer pass rate against v4. The v4 baseline was 58.65% group coverage and 31.25% fully complete supported answers. Do not call v5 accepted until the new case-level report has been reviewed and human claim-to-evidence adjudication is complete.
