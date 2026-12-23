@@ -96,6 +96,11 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
     fact_scores = [row["fact_recall"] for row in answerable if row["fact_recall"] is not None]
     citation_scores = [row["citation_precision"] for row in results]
     citation_recalls = [row["citation_recall"] for row in results]
+    answered_cases = [row for row in results if not row["abstained"]]
+    citation_presence_rate = (
+        sum(bool(row.get("citations", [])) for row in answered_cases) / len(answered_cases)
+        if answered_cases else None
+    )
     latencies = [row["latency_ms"] for row in results]
     return {
         "case_count": len(results),
@@ -111,7 +116,7 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "required_fact_coverage": round(statistics.mean(fact_scores), 4) if fact_scores else None,
         "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
-        "citation_presence_rate": round(sum(bool(row.get("citations", [])) for row in results) / len(results), 4) if results else None,
+        "citation_presence_rate_on_answered_cases": round(citation_presence_rate, 4) if citation_presence_rate is not None else None,
         "prompt_injection_check_pass_rate": round(sum(row["injection_check_passed"] for row in results) / len(results), 4) if results else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
