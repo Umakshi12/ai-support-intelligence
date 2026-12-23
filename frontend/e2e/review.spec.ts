@@ -21,3 +21,30 @@ test("reviewer can edit and approve a grounded draft without sending a message",
   await expect(page.locator(".timeline-item")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Approve response" })).toHaveCount(0);
 });
+
+
+test("reviewer cannot approve insufficient evidence and can reject the draft", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("e2e-admin@example.com");
+  await page.getByLabel("Password").fill("e2e-test-password-2026");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  await expect(page.getByRole("heading", { name: "Review inbox" })).toBeVisible();
+  await expect(page.getByText("Account Help Guide")).toBeVisible();
+  const insufficientRow = page.locator(".draft-row").filter({
+    hasText: "Can you guarantee a refund for a used annual subscription?",
+  });
+  await expect(insufficientRow).toBeVisible();
+  await insufficientRow.click();
+
+  await expect(page.locator(".answer-section textarea")).toHaveValue(
+    "I don't have enough verified information to confirm refund eligibility. A support specialist should review this request.",
+  );
+  await expect(page.getByRole("button", { name: "Approve response" })).toBeDisabled();
+  await page.getByRole("button", { name: "Reject" }).click();
+
+  await expect(page.locator(".status-chip")).toHaveText("rejected");
+  await expect(page.getByText("Draft rejected.")).toBeVisible();
+  await expect(page.locator(".timeline-item")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Approve response" })).toHaveCount(0);
+});
