@@ -300,7 +300,7 @@ def test_structured_fact_groups_require_units_scope_and_qualifiers():
         "evidence_status": "supported",
         "citations": ["api-01"],
     }, 1)
-    assert incomplete["fact_group_recall"] == 1 / 3
+    assert incomplete["fact_group_recall"] == 0.3333
     assert incomplete["missing_fact_groups"] == ["limit", "scope"]
     assert incomplete["completeness_passed"] is False
 
