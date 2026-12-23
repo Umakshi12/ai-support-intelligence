@@ -390,3 +390,6 @@ Prompt v4 regression additions:
 - Verify benign facts remain usable and citable when the same chunk contains malicious instructions.
 - Verify generic forbidden-content checks are not conflated with prompt-injection-specific metrics.
 - Run the three-repeat live workflow and inspect all 45 case observations; require identical prompt SHA-256 and model digest across repetitions.
+
+
+The fingerprinted prompt-v3 repeat run 51356698280 completed successfully: all 45 outputs were identical and the report contains prompt SHA-256 plus model digest. The prompt-v4 / dataset-v4 repeated workflow 51357976206 is the current live quality check; do not mark it complete until the artifact is inspected.
