@@ -7,12 +7,10 @@ test("reviewer can edit and approve a grounded draft without sending a message",
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page.getByRole("heading", { name: "Review inbox" })).toBeVisible();
-  const draftRow = page.locator(".draft-row").filter({ hasText: "How do I reset my account password?" });
-  await expect(draftRow).toBeVisible();
-  await draftRow.click();
-
+  await expect(page.getByText("Account Help Guide")).toBeVisible();
   const answer = page.locator(".answer-section textarea");
   await expect(answer).toBeEnabled();
+  await expect(answer).toHaveValue("Use the password reset link on the sign-in screen. Follow the email instructions to choose a new password.");
   await answer.fill("Select Forgot password on the sign-in page, then follow the instructions sent to your registered email.");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(answer).toHaveValue("Select Forgot password on the sign-in page, then follow the instructions sent to your registered email.");
