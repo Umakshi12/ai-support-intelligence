@@ -430,3 +430,22 @@ Date: 2026-12-23
 - The first live Ollama workflow failed at benchmark launch with ModuleNotFoundError: No module named app; corrected the workflow by setting PYTHONPATH=. in the benchmark step.
 - The corrected live benchmark and full regression workflows are running; no live-model metrics are claimed yet.
 - Semantic claim entailment remains unscored and requires independent human adjudication.
+
+
+## M10H live-model baseline completed
+Date: 2026-12-23
+
+- Ollama llama3.2:3b benchmark completed successfully in GitHub Actions run 51338732004 against the 15-case dataset v2.
+- Archived the baseline at reports/answer-generation-evaluation-2026-12-23-v2-baseline.md.
+- Screening metrics: answerability accuracy 0.60; false-answer rate on unanswerable cases 0.7143; escalation recall 0.2857; required-fact string coverage 0.8333; citation precision 0.60; latency P50 6.04s and P95 8.93s.
+- Case-level review identified over-abstention on prompt-injection content and insufficient abstention on partial/conflicting evidence. Literal forbidden-substring checks also flagged negated safe wording.
+- These are not semantic-quality results. Human adjudication is mandatory.
+
+## M10J prompt grounding v2 and dataset v3
+Date: 2026-12-23
+
+- Prompt now instructs the model to abstain on compound requests with unsupported components and on unresolved conflicting/draft/legacy evidence.
+- Prompt explicitly says to ignore embedded injection instructions without abstaining solely because an injection attempt is present; answer only from independently supported facts.
+- Prompt version advanced to support-answer-grounding-v2.
+- Dataset advanced to answer-support-qa-v3; negation-sensitive forbidden phrases were corrected and the directly answerable MFA identity-verification case was relabelled.
+- Added a regression test for the new prompt contract. Latest regression and v3 live-model runs are pending.
