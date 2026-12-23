@@ -449,3 +449,12 @@ Date: 2026-12-23
 - Prompt version advanced to support-answer-grounding-v2.
 - Dataset advanced to answer-support-qa-v3; negation-sensitive forbidden phrases were corrected and the directly answerable MFA identity-verification case was relabelled.
 - Added a regression test for the new prompt contract. Latest regression and v3 live-model runs are pending.
+
+
+M10J regression validation (code commit 177afed):
+- Backend suite passed 63 tests with 1 skipped in run 51339671237.
+- PostgreSQL RLS integration passed in run 51339671291.
+- Dependency audit passed in run 51339671221.
+- Expanded Playwright suite passed 4 tests in run 51339671366.
+- Added reports/ANSWER_ADJUDICATION_TEMPLATE.md to guide human review of answer support, citation entailment, escalation and prompt-injection handling.
+- Prompt-v2 / dataset-v3 live Ollama rerun remains in progress.
