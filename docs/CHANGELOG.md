@@ -308,3 +308,10 @@ undefined
 ### M10L fingerprinted evaluation
 - Completed prompt-v3 three-repeat run with exact prompt and model fingerprints; all 45 outputs were identical, while quality failures persisted.
 - Prompt-v4 / dataset-v4 repeated evaluation is pending.
+
+
+### M10L deterministic answer safety
+- Added a post-generation gate for unsupported categorical denials and legacy/draft conflicts.
+- Added narrow instruction-override-tail sanitization while preserving original evidence snapshots.
+- Evaluator now distinguishes raw model output from final safety-gated drafts and reports gate block rate.
+- Added unit tests; latest live repeated evaluation pending.
