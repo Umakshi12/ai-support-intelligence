@@ -369,3 +369,8 @@ The expanded Playwright Chromium suite passed all 4 tests in [GitHub Actions run
 - Frontend production build: passed ([run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878)).
 - Expanded browser suite: 4 passed ([run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096)).
 - Live Ollama answer-quality evaluation has not yet been run.
+
+
+## M10H - live Ollama evaluation workflow
+
+Added `.github/workflows/answer-generation-evaluation.yml`. It runs the 12-case QA set against `llama3.2:3b` via Ollama on relevant pushes/PRs, weekly, or manual dispatch. It uploads the full per-case JSON report and server logs as a 30-day artifact. CI fails on evaluation runtime/provider errors, not on answer-quality thresholds; the results are not automatically treated as a quality certification.
