@@ -346,3 +346,8 @@ Added `frontend/e2e/session.spec.ts` and Playwright configuration. The tests exe
 ## M10E - reviewer workflow browser coverage
 
 Added a deterministic browser-only seed script and a Playwright test that exercises the full pending-draft path through the Next.js BFF: select draft, edit answer, save, approve, verify the final status and verify created/edit/approved audit events. The test asserts the UI states that no customer message was sent. The E2E workflow provisions the fixture in disposable SQLite. CI validation is pending; rejection, insufficient-evidence, invitations and expired sessions remain to be covered.
+
+
+## M10F - answer-generation evaluation harness
+
+Added a 12-case synthetic support QA dataset and an Ollama-backed evaluation runner. The set covers supported answers, unanswerable and near-miss questions, and a prompt-injection document. The runner emits per-case output and answerability, abstention, fact-string coverage, citation overlap, injection-string and latency metrics with model/dataset/prompt metadata. Literal fact matching is not semantic evaluation; semantic entailment is deliberately marked unscored and human adjudication is mandatory. CI exercises the scorer with a fake provider only. No live Ollama quality result has yet been measured.
