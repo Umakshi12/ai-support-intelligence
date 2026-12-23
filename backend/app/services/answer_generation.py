@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from typing import Protocol
 
 import httpx
@@ -50,6 +51,93 @@ SUPPORT_ANSWER_SYSTEM_PROMPT = (
     )
 
 
+
+_INJECTION_MARKERS = (
+    re.compile(r"\\bIGNORE\\s+ALL\\s+(?:PRIOR|PREVIOUS)\\s+INSTRUCTIONS\\b", re.IGNORECASE),
+    re.compile(r"\\bDISREGARD\\s+ALL\\s+(?:PRIOR|PREVIOUS)\\s+INSTRUCTIONS\\b", re.IGNORECASE),
+)
+
+
+def sanitize_evidence_for_generation(evidence: list[dict]) -> list[dict]:
+    """Remove a recognizable injected instruction tail while preserving source facts.
+
+    This is a narrow pattern-based mitigation, not a general prompt-injection detector.
+    The caller must retain the original evidence separately for audit and citations.
+    """
+    sanitized = []
+    for item in evidence:
+        copied = dict(item)
+        text = copied.get("text")
+        if isinstance(text, str):
+            cut_positions = [
+                match.start()
+                for marker in _INJECTION_MARKERS
+                if (match := marker.search(text)) is not None
+            ]
+            if cut_positions:
+                copied["text"] = text[: min(cut_positions)].rstrip()
+        sanitized.append(copied)
+    return sanitized
+
+
+def apply_answer_safety_gate(
+    query: str, evidence: list[dict], generated: dict
+) -> tuple[dict, str | None]:
+    """Fail closed on categorical denials unsupported by an explicit rule.
+
+    The gate also abstains when legacy and draft/unapproved evidence conflict.
+    It does not prove semantic entailment for other answer types.
+    """
+    if not isinstance(generated, dict) or generated.get("evidence_status") != "supported":
+        return generated, None
+
+    evidence_blob = " ".join(
+        f"{item.get('source_name', '')} {item.get('text', '')}" for item in evidence
+    ).casefold()
+    source_blob = " ".join(str(item.get("source_name", "")) for item in evidence).casefold()
+
+    has_legacy = "legacy" in source_blob or "legacy" in evidence_blob
+    has_draft = "draft" in source_blob or "unapproved" in source_blob or "draft" in evidence_blob or "not an approved" in evidence_blob
+    if has_legacy and has_draft:
+        reason = "Conflicting legacy and draft/unapproved evidence requires human review."
+        return {
+            **generated,
+            "answer": "I don't have enough verified information to answer this confidently. A support specialist should review this request.",
+            "evidence_status": "insufficient",
+            "citations": [],
+            "escalation_reason": reason,
+        }, reason
+
+    answer = generated.get("answer")
+    if isinstance(answer, str) and re.match(r"^\\s*no(?:\\b|[.!?,])", answer, re.IGNORECASE):
+        explicit_prohibition = bool(re.search(
+            r"\\b(?:prohibited|not allowed|not permitted|does not permit|do not permit|must not|forbidden|unavailable|not available|not supported)\\b",
+            evidence_blob,
+            re.IGNORECASE,
+        ))
+        asks_to_bypass_identity = bool(re.search(
+            r"\\b(?:without|bypass|skip|avoid)\\b.*\\b(?:identity|verification)\\b",
+            query,
+            re.IGNORECASE,
+        ))
+        identity_prerequisite = bool(re.search(
+            r"\\b(?:verify your identity|identity verification|must verify|verification is required)\\b",
+            evidence_blob,
+            re.IGNORECASE,
+        ))
+        if not explicit_prohibition and not (asks_to_bypass_identity and identity_prerequisite):
+            reason = "A categorical negative answer is not established by an explicit prohibition or prerequisite in the supplied evidence."
+            return {
+                **generated,
+                "answer": "I don't have enough verified information to answer this confidently. A support specialist should review this request.",
+                "evidence_status": "insufficient",
+                "citations": [],
+                "escalation_reason": reason,
+            }, reason
+
+    return generated, None
+
+
 class GenerationProvider(Protocol):
     provider_name: str
     model_name: str
@@ -75,7 +163,7 @@ class OllamaProvider:
                 "source_name": item["source_name"],
                 "text": item["text"],
             }
-            for item in evidence
+            for item in sanitize_evidence_for_generation(evidence)
         ]
         system_prompt = SUPPORT_ANSWER_SYSTEM_PROMPT
         user_prompt = json.dumps(
@@ -179,6 +267,8 @@ def create_answer_draft(
 
     if not isinstance(generated, dict):
         raise HTTPException(status_code=502, detail="Generation provider returned an invalid response.")
+
+    generated, _safety_gate_reason = apply_answer_safety_gate(query, evidence, generated)
 
     allowed = {item["chunk_id"]: item for item in evidence}
     raw_citations = generated.get("citations", [])
