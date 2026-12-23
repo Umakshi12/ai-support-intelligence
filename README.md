@@ -388,3 +388,8 @@ The latest expanded browser attempt passed the login/session, supported-draft ed
 
 
 **Latest validation snapshot:** backend tests passed 62/1 skipped in [run 51337417786](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417786); PostgreSQL RLS integration passed in [run 51337417717](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417717); dependency audit passed in [run 51337552782](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337552782); frontend production build passed in [run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878); expanded Playwright browser suite passed 4 tests in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
+
+
+### Live Ollama evaluation workflow
+
+The workflow `.github/workflows/answer-generation-evaluation.yml` runs the synthetic benchmark with the open-source `llama3.2:3b` model on relevant pushes, weekly, or via manual `workflow_dispatch`. It uploads the per-case JSON report and Ollama diagnostics as a 30-day GitHub Actions artifact. It fails on provider/runtime errors, not on a quality threshold: scores are screening indicators and require human adjudication.
