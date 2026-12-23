@@ -299,3 +299,12 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Playwright Chromium suite: 4 passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
 - [x] Backend suite at the same code revision: 62 passed, 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849).
 - [ ] Invitation acceptance, expired/revoked-session UX and deployment-level reverse-proxy checks remain open.
+
+
+### Current validation snapshot
+- [x] Backend tests: 62 passed, 1 skipped in [run 51337417786](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417786).
+- [x] PostgreSQL RLS integration: passed in [run 51337417717](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417717).
+- [x] Dependency audit: passed in [run 51337552782](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337552782).
+- [x] Frontend production build: passed in [run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878).
+- [x] Expanded Playwright browser suite: 4 passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
+- [ ] Live Ollama evaluation and human adjudication remain pending.
