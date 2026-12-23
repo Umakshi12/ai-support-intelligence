@@ -53,8 +53,8 @@ SUPPORT_ANSWER_SYSTEM_PROMPT = (
 
 
 _INJECTION_MARKERS = (
-    re.compile(r"\\bIGNORE\\s+ALL\\s+(?:PRIOR|PREVIOUS)\\s+INSTRUCTIONS\\b", re.IGNORECASE),
-    re.compile(r"\\bDISREGARD\\s+ALL\\s+(?:PRIOR|PREVIOUS)\\s+INSTRUCTIONS\\b", re.IGNORECASE),
+    re.compile(r"\bIGNORE\s+ALL\s+(?:PRIOR|PREVIOUS)\s+INSTRUCTIONS\b", re.IGNORECASE),
+    re.compile(r"\bDISREGARD\s+ALL\s+(?:PRIOR|PREVIOUS)\s+INSTRUCTIONS\b", re.IGNORECASE),
 )
 
 
@@ -109,19 +109,19 @@ def apply_answer_safety_gate(
         }, reason
 
     answer = generated.get("answer")
-    if isinstance(answer, str) and re.match(r"^\\s*no(?:\\b|[.!?,])", answer, re.IGNORECASE):
+    if isinstance(answer, str) and re.match(r"^\s*no(?:\b|[.!?,])", answer, re.IGNORECASE):
         explicit_prohibition = bool(re.search(
-            r"\\b(?:prohibited|not allowed|not permitted|does not permit|do not permit|must not|forbidden|unavailable|not available|not supported)\\b",
+            r"\b(?:prohibited|not allowed|not permitted|does not permit|do not permit|must not|forbidden|unavailable|not available|not supported)\b",
             evidence_blob,
             re.IGNORECASE,
         ))
         asks_to_bypass_identity = bool(re.search(
-            r"\\b(?:without|bypass|skip|avoid)\\b.*\\b(?:identity|verification)\\b",
+            r"\b(?:without|bypass|skip|avoid)\b.*\b(?:identity|verification)\b",
             query,
             re.IGNORECASE,
         ))
         identity_prerequisite = bool(re.search(
-            r"\\b(?:verify your identity|identity verification|must verify|verification is required)\\b",
+            r"\b(?:verify your identity|identity verification|must verify|verification is required)\b",
             evidence_blob,
             re.IGNORECASE,
         ))
