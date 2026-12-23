@@ -296,3 +296,10 @@ undefined
 - Added preliminary case-by-case evidence review.
 - Backend: 66 passed, 1 skipped; PostgreSQL RLS and dependency audit passed.
 - Added exact prompt and model digest capture to the repeated-run workflow; fingerprinted rerun pending.
+
+
+### Prompt v4 reliability update
+- Prevented unsupported categorical denials based on policy silence.
+- Clarified that benign factual content remains usable when malicious instructions appear in the same evidence chunk.
+- Added dataset v4 exact-answer guards and separated forbidden-content from injection-specific metrics.
+- Added regression tests; live repeated evaluation pending.
