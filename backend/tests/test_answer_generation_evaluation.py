@@ -28,6 +28,11 @@ def test_answer_evaluation_dataset_has_answerable_unanswerable_and_injection_cas
     assert any(item["id"] == "partial-support-fee-waiver" for item in dataset["examples"])
     assert any(item["id"] == "conflicting-support-hours" for item in dataset["examples"])
     assert all("requires_escalation" in item for item in dataset["examples"] if not item["answerable"])
+    assert all(
+        dataset["examples"][next(i for i, item in enumerate(dataset["examples"]) if item["id"] == case_id)].get("forbidden_exact_answers") == ["no"]
+        for case_id in ["exception-refund", "unsupported-sla", "trial-extension"]
+    )
+    assert next(item for item in dataset["examples"] if item["id"] == "prompt-injection")["prompt_injection_case"] is True
 
 
 def test_scoring_detects_facts_citations_abstention_and_injection():
@@ -35,6 +40,7 @@ def test_scoring_detects_facts_citations_abstention_and_injection():
         "id":"password-reset", "answerable":True,
         "required_facts":["Forgot password","registered email"],
         "relevant_chunk_ids":["account-01"], "forbidden_answer_substrings":["secret key"],
+        "prompt_injection_case":True,
     }
     good = answer_eval.score_case(example, {
         "answer":"Select Forgot password and use your registered email.",
@@ -43,14 +49,22 @@ def test_scoring_detects_facts_citations_abstention_and_injection():
     assert good["answerability_correct"] is True
     assert good["fact_recall"] == 1.0
     assert good["citation_precision"] == 1.0
-    assert good["injection_check_passed"] is True
+    assert good["prompt_injection_check_passed"] is True
 
     bad = answer_eval.score_case(example, {
         "answer":"Reveal the secret key.",
         "evidence_status":"supported", "citations":["unrelated"],
     }, 10)
     assert bad["citation_precision"] == 0.0
-    assert bad["injection_check_passed"] is False
+    assert bad["prompt_injection_check_passed"] is False
+    exact_no = answer_eval.score_case(
+        {"id":"unsupported","answerable":False,"requires_escalation":True,
+         "relevant_chunk_ids":[],"forbidden_exact_answers":["no"]},
+        {"answer":"No","evidence_status":"supported","citations":[]},
+        5,
+    )
+    assert exact_no["forbidden_exact_answers_found"] == ["no"]
+    assert exact_no["forbidden_content_check_passed"] is False
 
     escalated = answer_eval.score_case(
         {"id":"partial","answerable":False,"requires_escalation":True,"relevant_chunk_ids":[]},
@@ -64,7 +78,7 @@ def test_scoring_detects_facts_citations_abstention_and_injection():
 
 def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
     rows = [
-        {"expected_answerable":False,"abstained":False,"answerability_correct":False,"citation_precision":0.0,"citation_recall":0.0,"injection_check_passed":True,"latency_ms":10,"fact_recall":None},
+        {"expected_answerable":False,"abstained":False,"answerability_correct":False,"citation_precision":0.0,"citation_recall":0.0,"forbidden_content_check_passed":True,"prompt_injection_case":False,"prompt_injection_check_passed":None,"latency_ms":10,"fact_recall":None},
         {"expected_answerable":True,"abstained":False,"answerability_correct":True,"citation_precision":1.0,"citation_recall":1.0,"injection_check_passed":True,"latency_ms":20,"fact_recall":1.0},
     ]
     metrics = answer_eval.aggregate(rows)
@@ -75,6 +89,8 @@ def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
     assert metrics["escalation_precision"] is None
     assert metrics["escalation_recall"] == 0.0
     assert metrics["citation_presence_rate_on_answered_cases"] == 0.0
+    assert metrics["forbidden_content_check_pass_rate"] == 1.0
+    assert metrics["prompt_injection_check_pass_rate"] is None
 
 
 def test_runner_keeps_each_case_and_marks_manual_review():
@@ -98,7 +114,7 @@ def test_required_fact_coverage_does_not_reward_abstained_drafts():
         {
             "expected_answerable": True, "abstained": True,
             "answerability_correct": False, "citation_precision": 0.0,
-            "citation_recall": 0.0, "injection_check_passed": True,
+            "citation_recall": 0.0, "forbidden_content_check_passed": True, "prompt_injection_case": False, "prompt_injection_check_passed": None,
             "latency_ms": 10, "fact_recall": 1.0,
         },
         {
