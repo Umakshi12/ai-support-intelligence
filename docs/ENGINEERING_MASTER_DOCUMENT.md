@@ -384,3 +384,7 @@ The synthetic answer-generation benchmark is now dataset v2 with 15 cases, inclu
 ## Live answer-generation baseline and prompt v2
 
 The first live Ollama llama3.2:3b run completed in GitHub Actions run 51338732004 on dataset v2. The baseline is archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md. It recorded answerability accuracy 0.60, false-answer rate on unanswerable cases 0.7143, escalation recall 0.2857, and P50/P95 latency of 6.04s/8.93s. Several labels and literal forbidden-string checks require human review; this is not a quality pass. Prompt v2 now handles compound unsupported requests, conflicting or unapproved evidence, and embedded prompt injection more explicitly. Dataset v3 corrects negation-sensitive forbidden phrases and the MFA case label. The v3 run and human adjudication remain outstanding; semantic entailment is not automatically scored.
+
+
+### M10J validation and adjudication
+The prompt-v2 / dataset-v3 code revision (177afed) passed 63 backend tests with 1 skipped (run 51339671237), PostgreSQL RLS integration (run 51339671291), dependency audit (run 51339671221) and 4 Playwright browser tests (run 51339671366). A human adjudication worksheet is available at reports/ANSWER_ADJUDICATION_TEMPLATE.md. The live Ollama v3 rerun remains in progress; the archived v2 baseline is not a quality certification.
