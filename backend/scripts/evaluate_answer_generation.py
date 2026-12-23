@@ -93,7 +93,16 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
     false_escalations = predicted_escalations - true_escalations
     missed_escalations = expected_escalations - true_escalations
     correct_answerability = sum(row["answerability_correct"] for row in results)
-    fact_scores = [row["fact_recall"] for row in answerable if row["fact_recall"] is not None]
+    # Coverage must not reward an abstained/insufficient draft merely because its
+    # raw text happened to contain expected words. Score delivered supported
+    # answers separately from diagnostic text emitted with an abstention.
+    fact_scores = [
+        row["fact_recall"] for row in answerable
+        if row["fact_recall"] is not None and not row["abstained"]
+    ]
+    diagnostic_fact_scores = [
+        row["fact_recall"] for row in answerable if row["fact_recall"] is not None
+    ]
     citation_scores = [row["citation_precision"] for row in results]
     citation_recalls = [row["citation_recall"] for row in results]
     answered_cases = [row for row in results if not row["abstained"]]
@@ -113,7 +122,8 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "escalation_recall": round(true_escalations / expected_escalations, 4) if expected_escalations else None,
         "false_escalation_rate": round(false_escalations / (len(results) - expected_escalations), 4) if len(results) > expected_escalations else None,
         "missed_escalation_rate": round(missed_escalations / expected_escalations, 4) if expected_escalations else None,
-        "required_fact_coverage": round(statistics.mean(fact_scores), 4) if fact_scores else None,
+        "required_fact_coverage_on_supported_answers": round(statistics.mean(fact_scores), 4) if fact_scores else None,
+        "diagnostic_fact_coverage_including_abstentions": round(statistics.mean(diagnostic_fact_scores), 4) if diagnostic_fact_scores else None,
         "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
         "citation_presence_rate_on_answered_cases": round(citation_presence_rate, 4) if citation_presence_rate is not None else None,
