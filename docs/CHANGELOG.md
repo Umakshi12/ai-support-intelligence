@@ -321,3 +321,10 @@ undefined
 - Backend: 73 passed, 1 skipped.
 - PostgreSQL RLS and dependency audit passed.
 - Three-repeat live evaluation after deterministic safety controls is pending.
+
+
+### M10L live safety-gate result
+- Three-repeat live evaluation completed with 100% consistency and no false answers in final gated outputs on dataset v4.
+- Safety gate blocked 33.33% of cases; raw model forbidden-content pass rate was 0.80.
+- Required-fact string coverage was 0.5926, so answer completeness remains an open issue.
+- Full report: reports/answer-generation-safety-gate-v4-2026-12-23.md.
