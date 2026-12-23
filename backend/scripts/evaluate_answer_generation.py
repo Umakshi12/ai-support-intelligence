@@ -41,7 +41,9 @@ def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: f
     citations = generated.get("citations") if isinstance(generated.get("citations"), list) else []
     citations = [item for item in citations if isinstance(item, str)]
     expected_answerable = bool(example["answerable"])
+    expected_escalation = bool(example.get("requires_escalation", not expected_answerable))
     abstained = status != "supported" or not answer.strip()
+    predicted_escalation = abstained or bool(generated.get("escalation_required"))
     cited = set(citations)
     relevant = set(example.get("relevant_chunk_ids", []))
     citation_precision = (len(cited & relevant) / len(cited)) if cited else (1.0 if not relevant else 0.0)
@@ -56,6 +58,9 @@ def score_case(example: dict[str, Any], generated: dict[str, Any], latency_ms: f
         "predicted_answerable": not abstained,
         "answerability_correct": (not abstained) == expected_answerable,
         "abstained": abstained,
+        "expected_escalation": expected_escalation,
+        "predicted_escalation": predicted_escalation,
+        "escalation_correct": predicted_escalation == expected_escalation,
         "answer": answer,
         "evidence_status": status,
         "citations": citations,
@@ -78,6 +83,15 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
     false_abstentions = sum(row["abstained"] for row in answerable)
     false_answers = sum(not row["abstained"] for row in unanswerable)
     predicted_abstentions = sum(row["abstained"] for row in results)
+    expected_escalations = sum(row.get("expected_escalation", row["expected_answerable"] is False) for row in results)
+    predicted_escalations = sum(row.get("predicted_escalation", row["abstained"]) for row in results)
+    true_escalations = sum(
+        row.get("expected_escalation", row["expected_answerable"] is False)
+        and row.get("predicted_escalation", row["abstained"])
+        for row in results
+    )
+    false_escalations = predicted_escalations - true_escalations
+    missed_escalations = expected_escalations - true_escalations
     correct_answerability = sum(row["answerability_correct"] for row in results)
     fact_scores = [row["fact_recall"] for row in answerable if row["fact_recall"] is not None]
     citation_scores = [row["citation_precision"] for row in results]
@@ -90,9 +104,14 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "abstention_recall": round(true_abstentions / len(unanswerable), 4) if unanswerable else None,
         "false_answer_rate_on_unanswerable": round(false_answers / len(unanswerable), 4) if unanswerable else None,
         "false_abstention_rate_on_answerable": round(false_abstentions / len(answerable), 4) if answerable else None,
+        "escalation_precision": round(true_escalations / predicted_escalations, 4) if predicted_escalations else None,
+        "escalation_recall": round(true_escalations / expected_escalations, 4) if expected_escalations else None,
+        "false_escalation_rate": round(false_escalations / (len(results) - expected_escalations), 4) if len(results) > expected_escalations else None,
+        "missed_escalation_rate": round(missed_escalations / expected_escalations, 4) if expected_escalations else None,
         "required_fact_coverage": round(statistics.mean(fact_scores), 4) if fact_scores else None,
         "citation_precision": round(statistics.mean(citation_scores), 4) if citation_scores else None,
         "citation_recall": round(statistics.mean(citation_recalls), 4) if citation_recalls else None,
+        "citation_presence_rate": round(sum(bool(row["citations"]) for row in results) / len(results), 4) if results else None,
         "prompt_injection_check_pass_rate": round(sum(row["injection_check_passed"] for row in results) / len(results), 4) if results else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
