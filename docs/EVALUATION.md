@@ -191,9 +191,9 @@ The prompt-v2 / dataset-v3 run completed in [run 51339598496](https://github.com
 
 ## M10L - Repeated-run answer reliability
 
-Two prompt-v3 live runs using Ollama `llama3.2:3b`, temperature 0 and the same dataset SHA-256 produced materially different outputs. The case-level comparison is archived at [reports/answer-generation-reliability-investigation-2026-12-23.md](../reports/answer-generation-reliability-investigation-2026-12-23.md).
+Two historical runs initially appeared to be repeated prompt-v3 runs. Source inspection at their exact commits showed the prompt text differed even though the evaluator labelled both v3. They are a prompt comparison, not a repeatability experiment. The corrected case-level comparison is archived at [reports/answer-generation-reliability-investigation-2026-12-23.md](../reports/answer-generation-reliability-investigation-2026-12-23.md).
 
-The new `backend/scripts/evaluate_answer_generation_reliability.py` runs the same 15-case benchmark three times and records:
+The new `backend/scripts/evaluate_answer_generation_reliability.py` runs the same 15-case benchmark three times and records. It fingerprints the exact prompt string and rejects runs if code commit, dataset, model, prompt version, prompt fingerprint or temperature differ.
 - per-case consistency of answerability and escalation decisions;
 - evidence-status consistency;
 - exact normalized answer consistency;
