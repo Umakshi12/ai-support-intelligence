@@ -379,3 +379,8 @@ Added `.github/workflows/answer-generation-evaluation.yml`. It runs the 12-case 
 ## M10I - expanded answer-generation evaluation
 
 The synthetic answer-generation benchmark is now dataset v2 with 15 cases, including partially supported requests and conflicting evidence. The evaluator reports expected/predicted escalation, escalation precision/recall, false-escalation and missed-escalation rates, and citation-presence rate. The live Ollama workflow was corrected to set PYTHONPATH=. after the first attempt failed to import the backend package. The rerun is pending. The evaluator does not claim semantic entailment; every generated answer still requires human adjudication before quality claims or production release.
+
+
+## Live answer-generation baseline and prompt v2
+
+The first live Ollama llama3.2:3b run completed in GitHub Actions run 51338732004 on dataset v2. The baseline is archived in reports/answer-generation-evaluation-2026-12-23-v2-baseline.md. It recorded answerability accuracy 0.60, false-answer rate on unanswerable cases 0.7143, escalation recall 0.2857, and P50/P95 latency of 6.04s/8.93s. Several labels and literal forbidden-string checks require human review; this is not a quality pass. Prompt v2 now handles compound unsupported requests, conflicting or unapproved evidence, and embedded prompt injection more explicitly. Dataset v3 corrects negation-sensitive forbidden phrases and the MFA case label. The v3 run and human adjudication remain outstanding; semantic entailment is not automatically scored.
