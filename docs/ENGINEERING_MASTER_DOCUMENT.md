@@ -418,3 +418,6 @@ Latest backend regression passed 66 tests with 1 skipped (51356698253); PostgreS
 The preliminary evidence review found that prompt v3 converted missing policy information into categorical denials for refund eligibility, SLA and trial extension. Prompt v4 now requires abstention when the knowledge base is silent about those decisions and reserves direct negative answers for explicit prohibitions or prerequisites. It also states that factual content remains usable and citable when malicious instructions appear elsewhere in the same chunk.
 
 The benchmark is now dataset v4 with exact-answer guards for those unsupported denials and an explicit prompt-injection case tag. The evaluator reports generic forbidden-content checks separately from prompt-injection-specific checks. Regression CI and the fingerprinted three-repeat live evaluation are pending.
+
+
+The prompt-v3 repeated run with exact prompt SHA-256 and Ollama model digest completed in workflow 51356698280. All 45 outputs were identical, confirming stable behavior under the tested CI configuration. However, answerability accuracy remained 0.7333, false-answer rate 0.50 and escalation recall 0.50. Prompt v3 is therefore not acceptable despite repeatability. Prompt v4 / dataset v4 is undergoing a three-repeat live evaluation (51357976206).
