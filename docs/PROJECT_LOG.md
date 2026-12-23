@@ -466,3 +466,10 @@ Prompt-v2 comparison completed:
 - Screening changes versus prompt v1 on the same synthetic set: answerability accuracy 0.60 -> 0.9333; false-answer rate 0.7143 -> 0; escalation recall 0.2857 -> 1.0.
 - Review of case outputs still needed; prompt injection caused a conservative abstention and citation overlap is not semantic entailment.
 - Corrected citation-presence aggregation to consider only non-abstained answers. Latest backend tests and dataset-v3 live run are pending.
+
+
+M10K prompt-v3 follow-up:
+- Archived prompt-v2 / dataset-v3 run 51339598496 at reports/answer-generation-evaluation-2026-12-23-prompt-v2-dataset-v3.md.
+- It recorded zero false answers on unanswerable cases and escalation recall 1.0, but marked two expected-answerable cases insufficient (prompt injection in a useful document and explicit MFA verification requirement).
+- Prompt v3 now clarifies that instruction-like text should be ignored while benign factual text remains usable, and that explicit prerequisites can support direct negative yes/no answers.
+- Added regression assertions. Prompt-v3 backend and live-model CI runs are pending.
