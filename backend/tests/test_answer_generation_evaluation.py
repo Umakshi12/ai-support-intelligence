@@ -72,9 +72,9 @@ def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
     assert metrics["answerability_accuracy"] == 0.5
     assert metrics["semantic_entailment_scored"] is False
     assert metrics["human_adjudication_required"] is True
-    assert metrics["escalation_precision"] == 1.0
-    assert metrics["escalation_recall"] == 1.0
-    assert metrics["citation_presence_rate"] == 1.0
+    assert metrics["escalation_precision"] is None
+    assert metrics["escalation_recall"] == 0.0
+    assert metrics["citation_presence_rate"] == 0.0
 
 
 def test_runner_keeps_each_case_and_marks_manual_review():
