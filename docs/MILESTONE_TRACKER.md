@@ -293,3 +293,9 @@ The first edit/approve browser run confirmed the draft save worked but exposed a
 
 
 M10G test-debugging update: the latest run passed 3 of 4 browser cases. The remaining case failed because the accessible-name query for `Reject` also matched the `Rejected` filter. The test now uses an exact accessible-name selector; the rerun is pending.
+
+
+### M10G CI validation result
+- [x] Playwright Chromium suite: 4 passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
+- [x] Backend suite at the same code revision: 62 passed, 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849).
+- [ ] Invitation acceptance, expired/revoked-session UX and deployment-level reverse-proxy checks remain open.
