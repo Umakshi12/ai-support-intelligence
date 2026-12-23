@@ -1,7 +1,7 @@
 """Seed a deterministic pending review draft for the Playwright browser suite."""
 import hashlib
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
@@ -76,7 +76,7 @@ def main() -> None:
         insufficient_id = str(uuid.uuid4())
         insufficient_answer = "I don't have enough verified information to confirm refund eligibility. A support specialist should review this request."
         insufficient_digest = hashlib.sha256(insufficient_answer.encode("utf-8")).hexdigest()
-        older = now.replace(microsecond=max(0, now.microsecond - 1))
+        older = now - timedelta(seconds=1)
         db.add(AnswerDraftRecord(
             id=insufficient_id,
             tenant_id=user.tenant_id,
