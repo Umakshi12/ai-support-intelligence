@@ -223,3 +223,11 @@ undefined
 ### M10G validation
 - Expanded Playwright Chromium suite passed 4 tests in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096).
 - Backend suite passed 62 tests with 1 skipped in [run 51337150849](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150849).
+
+
+### Latest CI snapshot
+- Backend suite: 62 passed, 1 skipped ([run 51337417786](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417786)).
+- PostgreSQL RLS integration passed ([run 51337417717](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337417717)).
+- Dependency audit passed ([run 51337552782](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337552782)).
+- Frontend production build passed ([run 51337150878](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337150878)).
+- Expanded Playwright suite passed 4 tests ([run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096)).
