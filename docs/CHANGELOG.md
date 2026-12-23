@@ -215,3 +215,6 @@ undefined
 
 
 - Fixed a reviewer-workspace interaction bug where the success toast overlay blocked the subsequent approve/reject action after saving.
+
+
+- Made the insufficient-evidence rejection browser locator exact to avoid ambiguity with the “Rejected” status filter.
