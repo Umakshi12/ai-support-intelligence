@@ -21,6 +21,8 @@ METRICS = (
     "false_abstention_rate_on_answerable",
     "escalation_recall",
     "required_fact_coverage_on_supported_answers",
+    "required_fact_group_coverage_on_supported_answers",
+    "complete_fact_group_pass_rate_on_supported_answers",
     "citation_precision",
     "citation_recall",
     "forbidden_content_check_pass_rate",
