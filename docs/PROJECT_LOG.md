@@ -484,9 +484,11 @@ M10K validation (code commit 904dadc):
 
 
 M10L answer-quality reliability investigation:
-- Retrieved both prompt-v3 artifacts and compared all 15 cases. Run 51340740200 had answerability accuracy 0.7333, false-answer rate 0.50 and escalation recall 0.50. Run 51340713967 had 0.8667, 0 and 1.0 respectively.
+- Retrieved both historical artifacts and compared all 15 cases. Source inspection found that commit dff843d used the revised v3 prompt body, while commit 77692f0 used the earlier prompt body even though both reports were labelled v3. These are a prompt comparison, not a repeatability test. The revised prompt run had accuracy 0.7333, false-answer rate 0.50 and escalation recall 0.50; the earlier prompt run had 0.8667, 0 and 1.0.
 - Found unsupported categorical denials on exception-refund, unsupported-sla and trial-extension in the first run.
 - Found unnecessary abstentions on prompt-injection and partial-mfa-recovery in the second run; useful facts appeared in raw text but the model did not return supported status or citations.
 - Archived comparison at reports/answer-generation-reliability-investigation-2026-12-23.md.
 - Corrected fact coverage to exclude abstained answers from delivered-answer coverage and added a separately named diagnostic metric.
 - Added a three-repetition runner with per-case consistency summaries; workflow and unit tests updated. CI verification pending.
+
+- Exposed canonical prompt string and added SHA-256 fingerprint; repeated-run workflow now rejects mismatched prompt fingerprints and other configuration metadata.
