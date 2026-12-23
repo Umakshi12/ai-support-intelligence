@@ -63,3 +63,16 @@ Use this worksheet with a specific archived JSON evaluation report. Do not fill 
 **Rationale:** [write the decision and evidence here]
 
 This worksheet is an annotation aid, not an automated scoring mechanism. Semantic entailment remains a human judgment unless a separately validated evaluation method is introduced.
+
+
+## M10M answer-completeness review
+
+For each supported answer, compare every `required_fact_groups` entry with the answer and the evidence snapshot. Record:
+
+| Case ID | Required fact group | Present in answer? | Supported by cited evidence? | Missing unit/scope/condition/exception? | Reviewer note |
+|---|---|---|---|---|---|
+| | | | | | |
+
+A literal match is not enough: verify that the evidence actually supports the statement and that the answer preserves all material qualifiers. Review each factual claim against at least one cited chunk. Mark citation support as supported, partial, unsupported or contradicted. If an answer omits a material condition or overstates the evidence, classify it as incomplete/unsupported and require correction or escalation.
+
+Do not use automated `fact_group_recall`, citation-ID overlap or prompt-injection string checks as a substitute for human entailment review. Record reviewer identity/date and a release decision for the complete case set.
