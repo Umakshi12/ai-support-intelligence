@@ -427,3 +427,8 @@ The live evaluation workflow now runs the current prompt three times and reports
 **M10L preliminary evidence review:** [case-by-case evidence audit](reports/answer-generation-preliminary-evidence-review-2026-12-23.md). The first three-repeat baseline completed in [run 51355572664](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51355572664): all 45 observations were identical (100% decision, answer and citation-set consistency), but the same systematic false denials persisted. A fingerprinted rerun that records exact prompt SHA-256 and Ollama model digest is running in [run 51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280).
 
 Latest code regression checks: backend 66 passed / 1 skipped ([run 51356698253](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698253)); PostgreSQL RLS passed ([run 51356698330](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698330)); dependency audit passed ([run 51356698183](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698183)).
+
+
+### Prompt v4 follow-up (CI pending)
+
+The preliminary evidence audit identified three unsupported categorical “No” answers where the knowledge base was silent, plus a false abstention when valid password-reset instructions shared a chunk with injected commands. Prompt v4 now distinguishes explicit prohibitions/prerequisites from missing information and explicitly preserves benign factual content in injection-containing chunks. Dataset v4 adds exact-answer guards for the three unsupported denials, and the evaluator separates general forbidden-content checks from the actual prompt-injection case. The new repeated live run and regression CI are pending.
