@@ -382,3 +382,6 @@ A Playwright run exposed a real usability issue: the success toast intercepted p
 
 
 The latest expanded browser attempt passed the login/session, supported-draft edit/approval and invitation creation checks; the insufficient-evidence rejection case exposed an ambiguous Playwright selector matching both the “Rejected” filter and “Reject” action. The selector now uses an exact accessible-name match, and the complete suite is rerunning.
+
+
+**Expanded browser CI verified:** [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096) passed all 4 Playwright tests. Coverage includes cookie-backed login/session restoration, admin member access and invitation creation (with email delivery explicitly not sent), supported draft edit/save/approve with audit history, insufficient-evidence approval blocking and rejection, unauthenticated proxy denial, and cross-origin mutation rejection. The success-toast pointer-event bug and ambiguous Reject locator were corrected before this passing run.
