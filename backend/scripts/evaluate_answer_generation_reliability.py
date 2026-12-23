@@ -36,6 +36,23 @@ def summarize_reliability(reports: list[dict[str, Any]]) -> dict[str, Any]:
     if not reports:
         raise ValueError("At least one evaluation report is required.")
 
+    identity_fields = (
+        "code_commit", "dataset_sha256", "dataset_version", "provider",
+        "model", "prompt_version", "prompt_sha256", "temperature",
+    )
+    baseline = reports[0].get("metadata", {})
+    for index, report in enumerate(reports[1:], start=2):
+        metadata = report.get("metadata", {})
+        mismatches = [
+            field for field in identity_fields
+            if metadata.get(field) != baseline.get(field)
+        ]
+        if mismatches:
+            raise ValueError(
+                f"Repetition {index} does not share the same evaluation configuration: "
+                + ", ".join(mismatches)
+            )
+
     by_case: dict[str, list[dict[str, Any]]] = {}
     for repetition, report in enumerate(reports, start=1):
         for case in report.get("cases", []):
