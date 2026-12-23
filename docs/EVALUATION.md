@@ -149,6 +149,6 @@ Run from `backend/`:
 OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
 ```
 
-The script records provider/model, dataset version, prompt version, timestamp, per-case output, latency and aggregate metrics. It measures answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, false-abstention rate on answerable questions, required-fact string coverage, citation precision/recall against the gold chunk IDs, forbidden-string checks and P50/P95 latency.
+The script records provider/model, code commit, dataset version and SHA-256 fingerprint, prompt version, temperature, timestamp, per-case output, latency and aggregate metrics. It measures answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, false-abstention rate on answerable questions, required-fact string coverage, citation precision/recall against the gold chunk IDs, forbidden-string checks and P50/P95 latency.
 
 **Interpretation limits:** required-fact coverage is literal substring matching; forbidden-string checks only catch specified strings; valid citations do not prove claim entailment. Semantic entailment is explicitly reported as not scored. Human adjudication is required for every answer before any quality or release claim. The CI suite tests the evaluator with a fake provider and does not call or certify a live LLM.
