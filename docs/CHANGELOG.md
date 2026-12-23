@@ -328,3 +328,13 @@ undefined
 - Safety gate blocked 33.33% of cases; raw model forbidden-content pass rate was 0.80.
 - Required-fact string coverage was 0.5926, so answer completeness remains an open issue.
 - Full report: reports/answer-generation-safety-gate-v4-2026-12-23.md.
+
+
+## M10M - Answer completeness and factual faithfulness screening
+- Expanded the synthetic answer QA dataset from 15 to 25 cases and versioned it as `answer-support-qa-v5`.
+- Added structured required-fact groups with accepted literal variants to explicitly test numbers, units, scope, time windows, conditions, exceptions and operational steps.
+- Added per-case matched/missing fact-group output and aggregate group-coverage and complete-group pass-rate metrics.
+- Excluded abstained answers from delivered-answer completeness scores.
+- Added regression tests for missing units/scope and abstention-aware group scoring.
+- Added M10M reproduction and limitation notes to README and engineering/evaluation/testing/milestone documentation.
+- CI and live three-repeat evaluation are pending; no semantic-entailment or release-readiness claim is made.
