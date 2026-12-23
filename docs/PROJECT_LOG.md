@@ -373,3 +373,12 @@ Date: 2026-12-23
 - Added `backend/scripts/evaluate_answer_generation.py` to run Ollama and write a per-case JSON report with dataset/model/prompt metadata, answerability, abstention, false-answer, fact-string coverage, citation overlap, injection-string and latency metrics.
 - Added offline scorer/runner tests with a fake provider.
 - Important limitation: literal fact matching and citation overlap are screening metrics, not semantic entailment. The report marks all cases for human adjudication. No live Ollama quality result has been claimed.
+
+
+## M10G: expanded browser coverage
+Date: 2026-12-23
+
+- Added a second deterministic fixture draft with insufficient evidence and no citations.
+- Added Playwright coverage that verifies approval is disabled and rejection is recorded in the audit timeline.
+- Extended the admin session test to create a team invitation and verify the UI says email delivery is not sent.
+- Expanded workflow CI is pending. Invitation acceptance and expired/revoked session browser coverage remain outstanding.
