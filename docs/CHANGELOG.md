@@ -275,3 +275,11 @@ undefined
 - Archived prompt-v2 / dataset-v3 live evaluation report (run 51339598496).
 - Updated grounding instructions to reduce unnecessary abstention on prompt-injection-containing evidence and direct answers supported by explicit policy prerequisites.
 - Added prompt regression assertions. Prompt-v3 live rerun is pending.
+
+
+### M10K regression evidence
+- Backend: 63 passed, 1 skipped (run 51340761171).
+- PostgreSQL RLS integration passed (run 51340761175).
+- Dependency audit passed (run 51340761200).
+- Playwright: 4 passed (run 51340761316).
+- Prompt-v3 / dataset-v3 live model run remains in progress.
