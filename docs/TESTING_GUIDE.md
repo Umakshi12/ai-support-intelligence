@@ -404,3 +404,6 @@ Deterministic safety-gate regression tests now cover:
 
 
 Safety-control CI result: 73 backend tests passed with 1 skipped in run 51360416483; PostgreSQL RLS passed in run 51360018113; dependency audit passed in run 51360018038. The live three-repeat benchmark with the safety gate and evidence sanitizer is run 51360383656 and must be inspected before marking this milestone complete.
+
+
+Live safety-gate benchmark result: run 51360018313 completed 3 repetitions / 45 observations. The final gated draft achieved answerability accuracy 1.0, false-answer rate 0, abstention recall 1.0 and escalation recall 1.0. Raw forbidden-content pass rate was 0.80, final gated pass rate 1.0, and safety-gate block rate 0.3333. Required-fact string coverage remained 0.5926; review reports/answer-generation-safety-gate-v4-2026-12-23.md and complete the human adjudication worksheet before considering a pilot.
