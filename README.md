@@ -415,3 +415,10 @@ The answer-generation benchmark is now version 3 with 15 synthetic cases, includ
 
 
 **Prompt-v3 regression CI (code commit 904dadc):** backend 63 passed / 1 skipped ([run 51340761171](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761171)); PostgreSQL RLS passed ([run 51340761175](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761175)); dependency audit passed ([run 51340761200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761200)); expanded Playwright suite passed 4 tests ([run 51340761316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340761316)). The prompt-v3 / dataset-v3 live Ollama run [51340740200](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51340740200) is still running.
+
+
+## Answer-quality reliability work (M10L)
+
+Two prompt-v3 live runs on the same 15-case dataset showed material case-level instability: one run produced unsupported categorical denials on three unanswerable questions, while the other avoided those false answers but unnecessarily abstained on two answerable cases. The investigation is archived in [reports/answer-generation-reliability-investigation-2026-12-23.md](reports/answer-generation-reliability-investigation-2026-12-23.md).
+
+The live evaluation workflow now runs the benchmark three times and reports per-case answerability, escalation, evidence-status, answer-text and citation-set consistency. The evaluator also separates fact coverage on supported answers from diagnostic text coverage in abstentions. New CI validation is pending. This remains a small synthetic benchmark; human adjudication is mandatory and customer messaging remains disabled.
