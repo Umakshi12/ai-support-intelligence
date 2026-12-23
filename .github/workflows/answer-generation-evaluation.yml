@@ -55,6 +55,8 @@ jobs:
         run: ollama pull "$OLLAMA_MODEL"
       - name: Run answer-generation benchmark
         working-directory: backend
+        env:
+          PYTHONPATH: .
         run: |
           python scripts/evaluate_answer_generation.py \
             --dataset ../data/answer_generation_eval.json \
