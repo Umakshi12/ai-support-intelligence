@@ -481,3 +481,12 @@ M10K validation (code commit 904dadc):
 - Dependency audit: passed (run 51340761200).
 - Playwright browser suite: 4 passed (run 51340761316).
 - Prompt-v3 / dataset-v3 live Ollama benchmark is running as workflow 51340740200; result and artifact are not yet available.
+
+
+M10L answer-quality reliability investigation:
+- Retrieved both prompt-v3 artifacts and compared all 15 cases. Run 51340740200 had answerability accuracy 0.7333, false-answer rate 0.50 and escalation recall 0.50. Run 51340713967 had 0.8667, 0 and 1.0 respectively.
+- Found unsupported categorical denials on exception-refund, unsupported-sla and trial-extension in the first run.
+- Found unnecessary abstentions on prompt-injection and partial-mfa-recovery in the second run; useful facts appeared in raw text but the model did not return supported status or citations.
+- Archived comparison at reports/answer-generation-reliability-investigation-2026-12-23.md.
+- Corrected fact coverage to exclude abstained answers from delivered-answer coverage and added a separately named diagnostic metric.
+- Added a three-repetition runner with per-case consistency summaries; workflow and unit tests updated. CI verification pending.
