@@ -28,6 +28,11 @@ test("BFF login keeps bearer token out of browser storage and restores session",
   await page.getByRole("button", { name: /Team members/ }).click();
   await expect(page.locator(".member-row").getByText("e2e-admin@example.com")).toBeVisible();
 
+  await page.getByLabel("Email address").fill("e2e-reviewer@example.com");
+  await page.getByRole("button", { name: "Create invitation" }).click();
+  await expect(page.locator(".invite-result")).toContainText("Invitation token (shown once)");
+  await expect(page.locator(".invite-result")).toContainText("delivery: not sent");
+
   await page.reload();
   await expect(page.getByRole("heading", { name: "Review inbox" })).toBeVisible();
 
