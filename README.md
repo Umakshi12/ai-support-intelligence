@@ -361,3 +361,15 @@ Playwright tests live in `frontend/e2e/` and run through `npm run test:e2e`. The
 \n\n**M10D browser test evidence:** Playwright Chromium passed in [GitHub Actions run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262). The tests cover cookie-backed login/session restoration, admin member access, logout, unauthenticated proxy denial and cross-origin mutation rejection. Reviewer edit/approve/reject and invitation lifecycle coverage remains outstanding.\n\n\n**Latest combined CI (code commit `d1c7a81`):** backend 58 passed/1 skipped ([run 51078033269](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033269)); PostgreSQL RLS passed ([run 51078033113](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033113)); dependency audit passed ([run 51078033322](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078033322)); frontend build passed ([run 51078193178](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193178)); Playwright BFF browser suite passed 2 tests ([run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262)).\n
 
 The browser suite is being expanded to exercise the actual review workflow. A deterministic synthetic pending draft is seeded in the disposable CI database; Playwright edits and saves the answer, approves it, verifies the audit timeline and checks that no customer message was sent. The expanded workflow result is pending.
+
+
+## Grounded answer-generation evaluation
+
+A small, manually authored support QA set is available at `data/answer_generation_eval.json`. It includes answerable, unanswerable, near-miss and prompt-injection cases. Run the Ollama-backed benchmark from the backend directory:
+
+```bash
+cd backend
+OLLAMA_MODEL=llama3.2:3b python scripts/evaluate_answer_generation.py
+```
+
+The runner writes a per-case JSON report under `reports/` with answerability accuracy, abstention precision/recall, false-answer rate on unanswerable questions, required-fact coverage, citation precision/recall, injection-string checks and latency percentiles. This is an initial deterministic screening benchmark, not a semantic entailment judge. Every generated case is marked for independent human review; no live-model score is claimed until a real Ollama run is performed and reviewed.
