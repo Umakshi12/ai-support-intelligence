@@ -89,6 +89,7 @@ def test_runner_keeps_each_case_and_marks_manual_review():
     assert report["metadata"]["prompt_version"] == answer_eval.PROMPT_VERSION
     assert len(report["metadata"]["dataset_sha256"]) == 64
     assert "code_commit" in report["metadata"]
+    assert len(report["metadata"]["prompt_sha256"]) == 64
 
 
 
@@ -156,3 +157,29 @@ def test_reliability_summary_detects_decision_and_answer_variation():
     assert summary["cases"][0]["citation_set_consistency"] == 0.0
     assert summary["metric_ranges"]["answerability_accuracy"]["minimum"] == 0.8
     assert summary["human_adjudication_required"] is True
+
+
+
+def test_reliability_summary_rejects_mismatched_prompt_fingerprints():
+    import sys
+    scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    reliability_spec = importlib.util.spec_from_file_location(
+        "answer_eval_reliability_prompt_guard",
+        Path(scripts_dir) / "evaluate_answer_generation_reliability.py"
+    )
+    reliability = importlib.util.module_from_spec(reliability_spec)
+    reliability_spec.loader.exec_module(reliability)
+    base_metadata = {
+        "code_commit": "same", "dataset_sha256": "dataset", "dataset_version": "v3",
+        "provider": "ollama", "model": "llama3.2:3b", "prompt_version": "v3",
+        "prompt_sha256": "prompt-a", "temperature": 0,
+    }
+    reports = [
+        {"metadata": base_metadata, "metrics": {}, "cases": []},
+        {"metadata": {**base_metadata, "prompt_sha256": "prompt-b"}, "metrics": {}, "cases": []},
+    ]
+    import pytest
+    with pytest.raises(ValueError, match="prompt_sha256"):
+        reliability.summarize_reliability(reports)
