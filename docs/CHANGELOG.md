@@ -199,3 +199,10 @@ undefined
 - Added Playwright coverage for selecting a draft, editing/saving its response, approving it, checking the audit timeline and confirming no customer message is sent.
 - Updated the browser CI workflow to seed the fixture before tests.
 - CI validation is pending; rejection, insufficient-evidence and invitation flows remain outstanding.
+
+
+## Unreleased - M10F answer-generation evaluation
+- Added a 12-case synthetic QA benchmark for supported, unsupported, near-miss and prompt-injection support questions.
+- Added an Ollama-backed runner that writes per-case results and reproducibility metadata.
+- Added deterministic screening metrics for answerability, abstention, false-answer rate, fact-string coverage, citation overlap, prompt-injection forbidden strings and latency.
+- Added offline evaluator tests with a fake provider. Live-model quality and semantic entailment remain unverified.
