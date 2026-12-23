@@ -317,3 +317,7 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Keep CI failure criteria to provider/runtime errors; do not gate on unadjudicated quality scores.
 - [ ] Verify first live-model workflow completes and archive/review its report.
 - [ ] Human-adjudicate answer correctness and claim-to-citation support before setting any quality target.
+
+
+### M10H first execution
+- [ ] Live Ollama benchmark workflow [51337828099](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337828099) has started; final model pull, inference and report upload have not yet been verified.
