@@ -492,3 +492,11 @@ M10L answer-quality reliability investigation:
 - Added a three-repetition runner with per-case consistency summaries; workflow and unit tests updated. CI verification pending.
 
 - Exposed canonical prompt string and added SHA-256 fingerprint; repeated-run workflow now rejects mismatched prompt fingerprints and other configuration metadata.
+
+
+M10L validation update:
+- Three-repeat run 51355572664 completed with 45 observations and 100% consistency for answerability, escalation, evidence status, normalized answers and citation sets.
+- Its quality metrics remained unsafe: accuracy 0.7333, false-answer rate 0.50, escalation recall 0.50. Repeatability is not correctness.
+- Added assistant-generated preliminary evidence review at reports/answer-generation-preliminary-evidence-review-2026-12-23.md; independent human adjudication remains pending.
+- Latest backend tests passed 66 tests with 1 skipped (51356698253); PostgreSQL RLS passed (51356698330); dependency audit passed (51356698183).
+- Prompt-fingerprinted/model-digest repeated run 51356698280 is in progress.
