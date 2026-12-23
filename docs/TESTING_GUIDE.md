@@ -325,3 +325,6 @@ The expanded Playwright suite additionally checks that insufficient-evidence dra
 
 
 The review browser test also checks the save-then-approve sequence. A regression previously found that the success toast intercepted clicks on the sticky decision bar; the toast now allows pointer events to pass through except for its dismiss button. The rerun will verify this behavior.
+
+
+**Expanded browser CI result:** all 4 Playwright tests passed in [run 51337151096](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51337151096). The suite verifies cookie-backed session behavior, admin member access and invitation creation, supported-draft edit/save/approve, insufficient-evidence approval blocking and rejection, unauthenticated proxy denial and cross-origin mutation rejection. Invitation acceptance and expired-session UX are still not covered.
