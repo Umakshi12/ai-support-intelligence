@@ -391,15 +391,22 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 
 
 ### M10L - Answer-quality reliability and adjudication (implementation committed; CI pending)
-- [x] Retrieve and compare both historical prompt-v3 run artifacts (51340740200 and 51340713967) case by case.
+- [x] Retrieve and compare both historical run artifacts (51340740200 and 51340713967) case by case; source inspection found the prompt text differed although both artifacts were labelled v3.
 - [x] Archive run-to-run findings, metric comparison and case-level differences in reports/answer-generation-reliability-investigation-2026-12-23.md.
-- [x] Identify unsupported categorical denials in three unanswerable yes/no cases in one run.
+- [x] Identify unsupported categorical denials in three unanswerable yes/no cases under the revised prompt; the earlier prompt body abstained on those cases.
 - [x] Identify two answerable cases where the model included useful facts in its raw answer but marked the output insufficient and omitted citations.
 - [x] Correct fact-coverage aggregation so abstained outputs do not count as delivered-answer coverage; retain a separately labelled diagnostic metric.
-- [x] Add a repeated-run evaluation script that runs the same dataset/model/prompt three times and reports per-case decision, status, answer and citation consistency.
+- [x] Add a repeated-run evaluation script that runs the same dataset/model/prompt three times, fingerprints exact prompt text and reports per-case decision, status, answer and citation consistency.
 - [x] Update the live Ollama workflow to upload the complete three-run case-level reliability report.
 - [x] Add unit tests for abstention-aware fact coverage and repeated-run consistency.
 - [ ] Verify backend tests and the three-repetition live Ollama workflow on the latest commit.
 - [ ] Human-adjudicate all 45 outputs and their evidence/citations.
 - [ ] Add a larger independently authored benchmark and define pilot thresholds only after adjudication.
 - [ ] Keep customer messaging disabled until answer quality and approval controls are independently validated.
+
+
+### M10L provenance correction
+- [x] Confirmed the historical artifacts did not use identical prompt text: commit dff843d contains the revised v3 prompt body; commit 77692f0 contains the earlier prompt body despite the evaluator's v3 label.
+- [x] Corrected the investigation report so these are treated as a prompt comparison, not as evidence of stochastic repeatability.
+- [x] Added exact prompt SHA-256 metadata and a guard that rejects repeated reports with mismatched configuration.
+- [ ] Validate the fingerprinted repeated-run workflow on one unchanged commit.
