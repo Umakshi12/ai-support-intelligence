@@ -244,3 +244,32 @@ The three-repeat live evaluation completed in [run 51360018313](https://github.c
 Across 45 observations, answerability, escalation, evidence status, normalized answer text and citation sets were 100% consistent. After the safety gate, answerability accuracy, abstention recall and escalation recall were each 1.0; false-answer rate was 0. The gate blocked 33.33% of cases. The raw model forbidden-content pass rate was 0.80, while the final gated pass rate was 1.0.
 
 **Important limitation:** required-fact string coverage on supported answers was only 0.5926. Some answers omitted units, scope, qualifiers or operational steps. Citation ID overlap does not establish claim entailment. The result is not a production-quality or autonomous-send approval.
+
+
+
+## M10M - Answer completeness and factual faithfulness screening
+
+### Dataset v5
+
+`data/answer_generation_eval.json` is now dataset `answer-support-qa-v5` with 25 synthetic cases. The original 15 cases are retained and 10 new cases cover upload size and formats, CSV row limits, webhook retry schedules, support hours and weekend exceptions, export permissions and preparation time, password-link expiry, invoice field conditions, account-deletion retention, uptime guarantees and refund eligibility outside the documented window.
+
+### Structured required-fact groups
+
+Answerable cases define `required_fact_groups`. Each group has a stable ID, a list of accepted literal alternatives (`required_any_of`) and a description. Groups explicitly test numeric values together with units, scope, time windows and timezone, required roles, preconditions, exception/stop conditions, and material steps or delivery qualifiers.
+
+Per-case reports include `fact_groups_found`, `missing_fact_groups`, `fact_group_recall` and `completeness_passed`. Aggregate metrics are `required_fact_group_coverage_on_supported_answers` and `complete_fact_group_pass_rate_on_supported_answers`. Abstained/insufficient answers are excluded from delivered-answer completeness, so they cannot inflate the metric by containing expected words in a handoff.
+
+These are literal checklist metrics, not semantic matching. Unlisted paraphrases may be undercounted; a phrase match may still be wrong or unsupported. The evaluator does not prove that every claim is entailed by a cited chunk. Citation precision/recall still measures gold chunk-ID overlap, not claim-to-citation entailment. Human adjudication remains mandatory.
+
+### Reproduction
+
+```bash
+cd backend
+pytest -q tests/test_answer_generation_evaluation.py
+PYTHONPATH=. python scripts/evaluate_answer_generation_reliability.py \
+  --dataset ../data/answer_generation_eval.json \
+  --repetitions 3 \
+  --output ../reports/answer-generation-reliability-v5-local.json
+```
+
+The live workflow records code commit, dataset SHA-256, prompt SHA-256, Ollama model digest and each case output for three repetitions. The M10M live evaluation and latest CI results are pending; do not report a quality pass until the artifact is inspected and case-level human adjudication is complete.
