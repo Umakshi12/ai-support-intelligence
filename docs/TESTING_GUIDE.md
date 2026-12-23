@@ -333,3 +333,23 @@ The review browser test also checks the save-then-approve sequence. A regression
 ## Live Ollama evaluation in GitHub Actions
 
 Use the `Answer-generation quality evaluation` workflow from the Actions tab (manual dispatch), or let it run on a relevant push / weekly schedule. It installs Ollama and downloads `llama3.2:3b`, then runs the benchmark and uploads `answer-generation-evaluation-<run-id>.json` plus Ollama logs as a 30-day artifact. The job detects provider/runtime failures but intentionally does not fail on an unadjudicated quality score. Inspect each generated answer and citation manually; literal fact/citation metrics are not semantic entailment.
+
+
+## Answer-generation evaluation (M10F-M10I)
+
+The deterministic evaluator tests run as part of the backend pytest suite:
+
+```bash
+cd backend
+pytest -q tests/test_answer_generation_evaluation.py
+```
+
+The live model benchmark is separate and requires Ollama with the configured model:
+
+```bash
+OLLAMA_MODEL=llama3.2:3b PYTHONPATH=. python scripts/evaluate_answer_generation.py \
+  --dataset ../data/answer_generation_eval.json \
+  --output ../reports/answer-generation-evaluation.json
+```
+
+Dataset v2 has 15 synthetic cases. The report includes answerability, abstention, false-answer, required-fact substring coverage, citation precision/recall/presence, escalation precision/recall and false/missed escalation rates, forbidden-string checks and latency. It explicitly reports that semantic entailment is not scored and that human adjudication is required. Do not use these screening metrics as a release gate without reviewing each answer and its cited evidence.
