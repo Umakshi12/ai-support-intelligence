@@ -206,3 +206,10 @@ The new `backend/scripts/evaluate_answer_generation_reliability.py` runs the sam
 `required_fact_coverage_on_supported_answers` includes only expected-answerable cases that the model marked supported. Abstained or insufficient raw text cannot improve the delivered-answer coverage score. `diagnostic_fact_coverage_including_abstentions` is retained separately for analysis and must not be described as delivered-answer quality.
 
 Temperature zero is not a guarantee of bit-for-bit or decision-level repeatability. Repetition is a reliability diagnostic, not a statistical guarantee. Record model tag/digest, runtime and configuration when available. Human review of every answer and its evidence remains mandatory; automated citation overlap is not semantic entailment.
+
+
+### First three-repeat baseline
+
+The first three-repeat run completed in [workflow 51355572664](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51355572664). All 45 case observations were identical: answerability, escalation, evidence status, normalized answer text and citation sets each had 100% consistency. However, the repeated outputs had answerability accuracy 0.7333, false-answer rate on unanswerable cases 0.50 and escalation recall 0.50. This is stable but unsafe behavior, not a pass.
+
+A preliminary assistant evidence review is in [reports/answer-generation-preliminary-evidence-review-2026-12-23.md](../reports/answer-generation-preliminary-evidence-review-2026-12-23.md). It is not independent human adjudication. A fingerprinted rerun records exact prompt and Ollama model digests in [workflow 51356698280](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51356698280).
