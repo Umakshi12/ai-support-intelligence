@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10L safety-gate evaluation completed and verified. M10M implementation is committed: 25-case synthetic answer benchmark, structured required-fact groups and deterministic completeness metrics. M10M backend CI (75 passed, 1 skipped), PostgreSQL RLS and dependency audit have passed on the code-bearing commit; the live repeated evaluation is pending. Human adjudication and semantic claim-to-citation validation remain open. Application version remains 0.9.0.
+**Current stage:** M10L safety-gate evaluation completed and verified. M10M implementation is committed: 25-case synthetic answer benchmark, structured required-fact groups and deterministic completeness metrics. M10M's v4 three-repeat live evaluation completed (75 observations) but failed completeness acceptance: fact-group coverage 58.65%, full-group pass rate 31.25%. Prompt v5 now requires complete answers; its live re-evaluation and latest CI are pending. Human adjudication and semantic claim-to-citation validation remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -14,15 +14,15 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Ticket API and synthetic data foundation | [x] | Foundation exists; ticket storage remains in-memory |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
-| Grounded AI draft generation | [~] | M10L safety gate verified; M10M adds structured completeness screening; semantic entailment and human adjudication remain open |
+| Grounded AI draft generation | [~] | v4 three-repeat live evaluation completed but answer completeness failed; v5 prompt correction committed and re-evaluation pending; semantic entailment and human adjudication remain open |
 | Authentication and tenant isolation | [x] | App-level bearer-auth tenant scope |
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
 | Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and BFF/httpOnly cookie session build-verified in run 51076969911; core BFF browser flows passed in run 51078193262; broader reviewer decision and invitation coverage remain open |
-| Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision; PostgreSQL 16 integration passed in run 51076289651 |
+| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP, admin member management and same-origin BFF/httpOnly-cookie sessions implemented; expanded browser regression workflow is running on the latest commit; deployment hardening remains |
+| Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision implemented; CI integration passes; production DB role/grant review and schema-upgrade rehearsal remain |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
@@ -174,9 +174,9 @@ This is the canonical checklist for what is implemented, what has passed automat
 ## Current non-goals / do not claim
 - This is not production-ready.
 - No customer messaging is sent.
-- No live Ollama answer-quality result is claimed.
+- Live Ollama evaluation is available, but the v4 result failed answer-completeness screening; v5 prompt evaluation is pending and human adjudication is required.
 - Synthetic retrieval scores are not customer or production metrics.
-- No PostgreSQL RLS, Alembic migrations, MFA, distributed rate limiting or production deployment is claimed. Individual token revocation is implemented and CI-verified in run 51065153123.
+- PostgreSQL RLS and Alembic migrations are implemented and CI-verified. MFA, distributed rate limiting, backups/restore, production deployment and observability remain outstanding. Individual token revocation is implemented.
 
 
 ### M10 extension - administrator team workspace
@@ -487,3 +487,12 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Run three identical live-model repetitions against all 25 cases and inspect the complete artifact.
 - [ ] Human-adjudicate claim support and claim-to-citation entailment; literal fact matching is not proof of faithfulness.
 - [ ] Establish release thresholds only after independent review; keep customer messaging disabled and human approval mandatory.
+
+
+### M10M live evaluation result and v5 correction
+- [x] Three-repeat v4 evaluation completed in [run 51393265007](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393265007): 75 observations, answerability accuracy 100%, false-answer rate 0%, escalation recall 100%.
+- [x] Completeness failed: required-fact-group coverage 58.65%; complete-group pass rate 31.25%. Several answers were bare numbers or omitted material conditions. Full findings are in [the evaluation report](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
+- [x] Upgrade the system prompt to `support-answer-grounding-v5` with explicit completeness instructions and regression assertions.
+- [ ] Verify v5 backend, browser, PostgreSQL RLS and dependency workflows on the final commit.
+- [ ] Complete a fresh three-repeat v5 live evaluation and inspect all 75 outputs.
+- [ ] Independently adjudicate factual claims and cited evidence; no customer-facing pilot until accepted.
