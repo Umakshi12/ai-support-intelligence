@@ -237,3 +237,12 @@ undefined
 - Added a GitHub Actions workflow to run the support QA benchmark against Ollama `llama3.2:3b`.
 - Added push/PR, weekly and manual triggers; reports and Ollama logs are uploaded as 30-day artifacts.
 - No unadjudicated model-quality threshold is used as a CI gate.
+
+
+## Unreleased - M10I answer-generation evaluation hardening
+- Expanded the synthetic support QA dataset to 15 cases (v2), including partial-support and conflicting-evidence scenarios.
+- Added per-case expected/predicted escalation labels and aggregate escalation precision, recall, false-escalation and missed-escalation metrics.
+- Added citation-presence rate alongside citation overlap metrics.
+- Added evaluator regression tests for partial evidence and escalation behavior.
+- Fixed the live Ollama benchmark workflow Python import path; the corrected live run is pending.
+- Semantic entailment and final quality remain subject to human adjudication.
