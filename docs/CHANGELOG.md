@@ -303,3 +303,8 @@ undefined
 - Clarified that benign factual content remains usable when malicious instructions appear in the same evidence chunk.
 - Added dataset v4 exact-answer guards and separated forbidden-content from injection-specific metrics.
 - Added regression tests; live repeated evaluation pending.
+
+
+### M10L fingerprinted evaluation
+- Completed prompt-v3 three-repeat run with exact prompt and model fingerprints; all 45 outputs were identical, while quality failures persisted.
+- Prompt-v4 / dataset-v4 repeated evaluation is pending.
