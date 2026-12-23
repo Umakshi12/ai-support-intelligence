@@ -52,6 +52,10 @@ SUPPORT_ANSWER_SYSTEM_PROMPT = (
 
 
 
+SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v1"
+EVIDENCE_SANITIZER_VERSION = "instruction-override-tail-v1"
+
+
 _INJECTION_MARKERS = (
     re.compile(r"\bIGNORE\s+ALL\s+(?:PRIOR|PREVIOUS)\s+INSTRUCTIONS\b", re.IGNORECASE),
     re.compile(r"\bDISREGARD\s+ALL\s+(?:PRIOR|PREVIOUS)\s+INSTRUCTIONS\b", re.IGNORECASE),
