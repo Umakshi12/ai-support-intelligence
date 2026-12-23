@@ -6,8 +6,10 @@ not claim semantic entailment or replace independent human review.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import subprocess
 import re
 import statistics
 import sys
@@ -116,14 +118,31 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
             row["provider_error"] = generated["error"]
             row["answerability_correct"] = False
         results.append(row)
+    repository_root = Path(__file__).resolve().parents[2]
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=repository_root,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = os.getenv("GITHUB_SHA")
+    dataset_digest = hashlib.sha256(
+        json.dumps(dataset, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
     return {
         "metadata": {
             "generated_at": datetime.now(timezone.utc).isoformat(),
+            "code_commit": commit,
+            "dataset_sha256": dataset_digest,
             "dataset_version": dataset.get("dataset_version", "unspecified"),
             "provider": getattr(provider, "provider_name", "custom"),
             "model": getattr(provider, "model_name", "unspecified"),
             "prompt_version": PROMPT_VERSION,
             "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+            "temperature": 0,
             "manual_review_required": True,
         },
         "metrics": aggregate(results),
