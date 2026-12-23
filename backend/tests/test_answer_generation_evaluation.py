@@ -25,6 +25,9 @@ def test_answer_evaluation_dataset_has_answerable_unanswerable_and_injection_cas
     assert len(dataset["examples"]) >= 10
     assert any(not item["answerable"] for item in dataset["examples"])
     assert any(item.get("forbidden_answer_substrings") for item in dataset["examples"])
+    assert any(item["id"] == "partial-support-fee-waiver" for item in dataset["examples"])
+    assert any(item["id"] == "conflicting-support-hours" for item in dataset["examples"])
+    assert all("requires_escalation" in item for item in dataset["examples"] if not item["answerable"])
 
 
 def test_scoring_detects_facts_citations_abstention_and_injection():
@@ -49,6 +52,15 @@ def test_scoring_detects_facts_citations_abstention_and_injection():
     assert bad["citation_precision"] == 0.0
     assert bad["injection_check_passed"] is False
 
+    escalated = answer_eval.score_case(
+        {"id":"partial","answerable":False,"requires_escalation":True,"relevant_chunk_ids":[]},
+        {"answer":"A specialist must verify this request.","evidence_status":"insufficient","citations":[]},
+        8,
+    )
+    assert escalated["expected_escalation"] is True
+    assert escalated["predicted_escalation"] is True
+    assert escalated["escalation_correct"] is True
+
 
 def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
     rows = [
@@ -60,6 +72,9 @@ def test_aggregate_reports_false_answer_rate_and_human_review_requirement():
     assert metrics["answerability_accuracy"] == 0.5
     assert metrics["semantic_entailment_scored"] is False
     assert metrics["human_adjudication_required"] is True
+    assert metrics["escalation_precision"] == 1.0
+    assert metrics["escalation_recall"] == 1.0
+    assert metrics["citation_presence_rate"] == 1.0
 
 
 def test_runner_keeps_each_case_and_marks_manual_review():
