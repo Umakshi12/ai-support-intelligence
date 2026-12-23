@@ -42,7 +42,8 @@ def summarize_reliability(reports: list[dict[str, Any]]) -> dict[str, Any]:
 
     identity_fields = (
         "code_commit", "dataset_sha256", "dataset_version", "provider",
-        "model", "model_digest", "prompt_version", "prompt_sha256", "temperature",
+        "model", "model_digest", "prompt_version", "prompt_sha256",
+        "safety_gate_version", "evidence_sanitizer_version", "temperature",
     )
     baseline = reports[0].get("metadata", {})
     for index, report in enumerate(reports[1:], start=2):
