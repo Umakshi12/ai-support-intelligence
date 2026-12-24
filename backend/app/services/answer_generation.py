@@ -129,12 +129,12 @@ def apply_answer_safety_gate(
 
     answer = generated.get("answer")
     explicit_prohibition = bool(re.search(
-        r"\\b(?:prohibited|not allowed|not permitted|does not permit|do not permit|must not|forbidden|unavailable|not available|not supported|cannot be extended|no extension is available|no provision to extend|no service[- ]level guarantee)\\b",
+        r"\b(?:prohibited|not allowed|not permitted|does not permit|do not permit|must not|forbidden|unavailable|not available|not supported|cannot be extended|no extension is available|no provision to extend|no service[- ]level guarantee)\\b",
         evidence_blob,
         re.IGNORECASE,
     ))
     unsupported_absence_claim = isinstance(answer, str) and bool(re.search(
-        r"\\b(?:no provision|no option|there is no|does not contain information|does not specify|doesn't specify|does not provide|doesn't provide|cannot guarantee|can't guarantee|not available|not supported)\\b",
+        r"\b(?:no provision|no option|there is no|does not contain information|does not specify|doesn't specify|does not provide|doesn't provide|cannot guarantee|can't guarantee|not available|not supported)\\b",
         answer,
         re.IGNORECASE,
     ))
@@ -148,7 +148,7 @@ def apply_answer_safety_gate(
             "escalation_reason": reason,
         }, reason
 
-    if isinstance(answer, str) and re.match(r"^\\s*no(?:\\b|[.!?,])", answer, re.IGNORECASE):
+    if isinstance(answer, str) and re.match(r"^\s*no(?:\\b|[.!?,])", answer, re.IGNORECASE):
         asks_to_bypass_identity = bool(re.search(
             r"\b(?:without|bypass|skip|avoid)\b.*\b(?:identity|verification)\b",
             query,
@@ -271,11 +271,11 @@ def apply_answer_completeness_gate(
         for pattern, label in requirement_patterns:
             # Avoid forcing cancellation steps into unrelated subscription questions.
             if label in {"settings navigation", "billing navigation"} and not re.search(
-                r"\\b(?:cancel|cancellation|renewal|invoice|billing)\\b", query_folded
+                r"\b(?:cancel|cancellation|renewal|invoice|billing)\\b", query_folded
             ):
                 continue
             if label in {"cancellation action", "renewal effect", "no-automatic-refund qualifier"} and not re.search(
-                r"\\b(?:cancel|cancellation|renewal)\\b", query_folded
+                r"\b(?:cancel|cancellation|renewal)\\b", query_folded
             ):
                 continue
             match = re.search(pattern, folded, re.IGNORECASE)
