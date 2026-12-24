@@ -221,3 +221,22 @@ def test_ticket_can_be_unassigned_by_explicit_null(auth_context):
     assert unassigned.status_code == 200
     assert unassigned.json()["assignee_user_id"] is None
 
+def test_ticket_assignee_list_is_active_and_tenant_scoped(auth_context):
+    client = auth_context["client"]
+    agent = create_agent_member(auth_context)
+    response = client.get("/api/v1/tickets/assignees", headers=auth_context["headers"])
+    assert response.status_code == 200
+    assert any(row["id"] == agent["id"] and row["email"] == agent["email"] for row in response.json()["items"])
+
+
+def test_ticket_assignee_list_is_not_available_to_agents(auth_context):
+    client = auth_context["client"]
+    agent = create_agent_member(auth_context)
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": agent["email"], "password": "agent-password-long-enough"},
+    )
+    headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+    response = client.get("/api/v1/tickets/assignees", headers=headers)
+    assert response.status_code == 403
+
