@@ -131,14 +131,27 @@ export default function DemoWorkspace() {
                 {visible.map((ticket) => <button key={ticket.id} className={selected.id === ticket.id ? "demo-ticket selected" : "demo-ticket"} onClick={() => selectTicket(ticket)}>
                   <div className="demo-ticket-line"><b>{ticket.id}</b><time>{ticket.time}</time></div>
                   <strong>{ticket.subject}</strong><p>{ticket.preview}</p>
-                  <div className="demo-ticket-meta"><span>{ticket.customer}</span><span className={"demo-status "+(ticket.status === "Needs review" ? "needs" : ticket.status === "Approved" ? "approved" : "escalated")}>{ticket.status}</span></div>
+                  <div className="demo-ticket-meta"><span>{ticket.customer}</span><span className={"demo-priority priority-"+ticket.priority.toLowerCase()}>{ticket.priority}</span><span className={"demo-status "+(ticket.status === "Needs review" ? "needs" : ticket.status === "Approved" ? "approved" : "escalated")}>{ticket.status}</span></div>
                 </button>)}
                 {!visible.length && <div className="demo-empty">No tickets in this filter.</div>}
               </div>
             </section>
 
             <section className="demo-detail">
-              <div className="demo-detail-heading"><div><span className="demo-ticket-id">{selected.id} · {selected.channel}</span><h2>{selected.subject}</h2><p>From {selected.customer} · {selected.time}</p></div><span className={"demo-status "+(selected.status === "Needs review" ? "needs" : selected.status === "Approved" ? "approved" : "escalated")}>{selected.status}</span></div>
+              <div className="demo-detail-heading"><div><span className="demo-ticket-id">{selected.id} · {selected.channel}</span><h2>{selected.subject}</h2><p>From {selected.customer} · {selected.time} · {selected.assignee === "Unassigned" ? "Not assigned" : "Assigned to " + selected.assignee}</p></div><span className={"demo-status "+(selected.status === "Needs review" ? "needs" : selected.status === "Approved" ? "approved" : "escalated")}>{selected.status}</span></div>
+              <div className="demo-triage">
+                <label>Priority
+                  <select value={selected.priority} onChange={(event) => updateTriage(event.target.value as Ticket["priority"], selected.assignee)}>
+                    {(["Low", "Normal", "High", "Urgent"] as const).map((value) => <option key={value}>{value}</option>)}
+                  </select>
+                </label>
+                <label>Assigned to
+                  <select value={selected.assignee} onChange={(event) => updateTriage(selected.priority, event.target.value)}>
+                    {(["Unassigned", "Aisha Khan", "Rohan Mehta", "Priya Singh"] as const).map((value) => <option key={value}>{value}</option>)}
+                  </select>
+                </label>
+                <span>Demo-only triage · not saved to a server</span>
+              </div>
               <div className="demo-question"><span>CUSTOMER MESSAGE</span><p>{selected.question}</p></div>
               <div className="demo-section-head"><div><span>AI-GENERATED RESPONSE</span><small>Review and edit before approving</small></div><span className="demo-evidence-ok">● Evidence linked</span></div>
               <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} disabled={selected.status !== "Needs review"} />
