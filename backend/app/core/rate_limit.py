@@ -129,3 +129,12 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
                 _LAST_CLEANUP = now
 
         return await call_next(request)
+
+
+async def close_rate_limit_redis() -> None:
+    """Close the optional shared Redis pool during application shutdown."""
+    global _REDIS_CLIENT, _REDIS_URL
+    if _REDIS_CLIENT is not None:
+        await _REDIS_CLIENT.aclose()
+    _REDIS_CLIENT = None
+    _REDIS_URL = None
