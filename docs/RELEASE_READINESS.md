@@ -22,9 +22,11 @@ This document separates completed engineering from the work that still requires 
 
 ### 1. Answer quality and factual faithfulness
 
-- [~] Preliminary v1.2 results are archived: Llama [51568799603](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568799603) had 72% accuracy, 0% false answers and 43.75% false abstentions; Qwen [51568799432](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568799432) had 84% accuracy, 0% false answers and 25% false abstentions. Qwen is the leading candidate, but neither is accepted. Final reruns including the subscription-renewing intent fix are running: [Llama 51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and [Qwen 51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991).
-- [ ] Reduce false abstentions without allowing unsupported claims. The preliminary v1.2 runs both had 0% false answers, but false abstentions remain high: 43.75% for Llama and 25% for Qwen.
-- [ ] Improve citation precision/recall. The preliminary v1.2 results were 76% for Llama and 80% for Qwen.
+- [x] Final v1.2 reruns including the subscription-renewing intent fix completed: Llama [51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968), Qwen [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). Each ran 25 synthetic cases × 3 repetitions (75 observations). Llama: 68% answerability accuracy, 0% false answers on unanswerable cases, 50% false abstentions on answerable cases, 72% citation precision/recall. Qwen: 80%, 11.11%, 25%, 68% citation precision/recall. Qwen's false answer was the `trial-extension` case. Neither model passes the release gate; both reports mark semantic entailment unscored and human adjudication required. See [final comparison report](../reports/answer-generation-model-comparison-2026-12-24.md).
+- [ ] Reduce false abstentions without allowing unsupported claims: final rates are 50% for Llama (8/16 answerable cases) and 25% for Qwen (4/16).
+- [ ] Eliminate unsupported answers: Qwen produced a false answer on `trial-extension` (1/9 unanswerable cases; 11.11%); Llama had 0/9 in this run.
+- [ ] Improve citation precision/recall: final values are 72%/72% for Llama and 68%/68% for Qwen.
+- [ ] Inspect and adjudicate all 25 unique outputs per model against the exact evidence. The 3× repeat consistency result is not semantic correctness.
 - [ ] Implement and evaluate a bounded evidence-only repair/regeneration step for incomplete supported drafts, or keep abstaining. It must never invent missing facts, and the final output must pass the safety, completeness and citation allow-list gates.
 - [ ] Human-adjudicate every claim against the exact cited evidence using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md).
 - [ ] Add independent semantic entailment scoring and false-approval measurement; lexical fact-group coverage and citation-ID overlap are not entailment.
@@ -67,7 +69,7 @@ This document separates completed engineering from the work that still requires 
 
 A customer-facing pilot may be considered only when all of the following are true:
 
-1. The fresh v1.2 live evaluations pass pre-agreed answerability, false-answer, false-abstention, completeness and citation thresholds.
+1. The final v1.2 live evaluations pass pre-agreed answerability, false-answer, false-abstention, completeness and citation thresholds. Current results do not pass; thresholds and human-adjudicated evidence are still outstanding.
 2. Human adjudication confirms claim-to-citation support and no unresolved critical safety failures remain.
 3. Security controls, audit integrity, database roles, session recovery and deployment hardening are verified in staging.
 4. Backups are restored successfully in a rehearsal; monitoring and incident response are operational.
