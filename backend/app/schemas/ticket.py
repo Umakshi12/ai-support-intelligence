@@ -32,6 +32,7 @@ class TicketRecord(BaseModel):
 class TicketStatusUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: TicketStatus
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class TicketResponse(BaseModel):
