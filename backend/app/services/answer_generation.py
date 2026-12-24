@@ -173,7 +173,7 @@ def apply_answer_safety_gate(
 
 
 def apply_answer_completeness_gate(
-    query: str, evidence: list[dict], generated: dict
+    query: str, evidence: list[dict], generated: dict, *, _allow_repair: bool = True
 ) -> tuple[dict, str | None]:
     """Repair omissions only by appending exact, relevant retrieved evidence.
 
@@ -295,7 +295,7 @@ def apply_answer_completeness_gate(
 
     # Never manufacture a citation: if a missing qualifier cannot be tied to
     # a retrieved chunk ID, fail closed instead of adding uncited text.
-    if not repair_records:
+    if not repair_records or not _allow_repair:
         reason = (
             "The draft omitted material details explicitly present in relevant evidence: "
             + ", ".join(dict.fromkeys(missing))
@@ -335,7 +335,9 @@ def apply_answer_completeness_gate(
         "completeness_repair_applied": True,
         "completeness_repair_method": "verbatim_relevant_evidence_sentences",
     }
-    verified, remaining_reason = apply_answer_completeness_gate(query, safe_evidence, candidate)
+    verified, remaining_reason = apply_answer_completeness_gate(
+        query, safe_evidence, candidate, _allow_repair=False
+    )
     if remaining_reason is None:
         return verified, None
 
