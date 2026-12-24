@@ -538,3 +538,76 @@ def test_completeness_gate_recognizes_stop_subscription_renewing_question():
     assert "Cancel subscription" in safe["answer"]
     assert "stops the next renewal" in safe["answer"]
     assert "billing-01" in safe["citations"]
+
+
+
+def test_completeness_gate_repairs_empty_supported_answer_from_cited_evidence():
+    evidence = [{
+        "chunk_id": "upload-01",
+        "source_name": "File Upload Guide",
+        "text": (
+            "Knowledge uploads support PDF, DOCX and UTF-8 TXT files. "
+            "Each file must be no larger than 25 MB."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What file size and formats can I upload?",
+        evidence,
+        {"answer": "", "evidence_status": "supported", "citations": ["upload-01"]},
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "PDF, DOCX and UTF-8 TXT" in safe["answer"]
+    assert "no larger than 25 MB" in safe["answer"]
+    assert safe["citations"] == ["upload-01"]
+    assert safe["completeness_repair_applied"] is True
+
+
+def test_completeness_gate_repairs_missing_webhook_retry_stop_condition():
+    evidence = [{
+        "chunk_id": "webhook-01",
+        "source_name": "Webhook Delivery Guide",
+        "text": (
+            "Failed webhook deliveries are retried up to three times: after 10 seconds, "
+            "after 60 seconds, and after 5 minutes. No further automatic retries occur "
+            "after the third retry."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What retry schedule is used when a webhook delivery fails?",
+        evidence,
+        {
+            "answer": "Retries occur after 10 seconds, 60 seconds, and 5 minutes, with a maximum of three retries.",
+            "evidence_status": "supported",
+            "citations": ["webhook-01"],
+        },
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "No further automatic retries occur after the third retry." in safe["answer"]
+    assert safe["citations"] == ["webhook-01"]
+
+
+def test_completeness_gate_repairs_missing_invoice_field_qualifier():
+    evidence = [{
+        "chunk_id": "invoice-02",
+        "source_name": "Invoice Guide",
+        "text": (
+            "The workspace tax registration number appears in the Seller details section "
+            "near the top of each downloadable PDF invoice. If no number is configured, "
+            "that field is omitted."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "Where can I find the tax registration number on an invoice?",
+        evidence,
+        {
+            "answer": "The tax registration number can be found in the Seller details section near the top of each downloadable PDF invoice.",
+            "evidence_status": "supported",
+            "citations": ["invoice-02"],
+        },
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "If no number is configured, that field is omitted." in safe["answer"]
+    assert safe["citations"] == ["invoice-02"]
