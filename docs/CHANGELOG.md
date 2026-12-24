@@ -378,3 +378,10 @@ undefined
 - Added an ephemeral Redis 7 integration workflow; real atomic rate-limit counter and Retry-After test passed in run 51558919732.
 - Backend tests: 80 passed, 2 skipped; PostgreSQL RLS and dependency audit passed.
 - Trusted-proxy review and sustained multi-client concurrency remain open.
+
+
+### 2026-12-24 - Ticket triage
+- Added low/normal/high/urgent priority and optional tenant-validated assignee fields.
+- Added reviewer/admin triage endpoint, list filters and structured before/after audit event details.
+- Added migration 0007 and API reference. Frontend demo now supports local-only priority and assignment interactions.
+- Backend, PostgreSQL RLS, frontend build and dependency audit passed; browser E2E pending.
