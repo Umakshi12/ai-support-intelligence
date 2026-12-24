@@ -435,3 +435,20 @@ The GitHub Actions workflow also runs this live benchmark and uploads a JSON art
 ### M10M prompt v5 regression and live run
 
 The generation prompt is now `support-answer-grounding-v5`. It requires concise but complete answers, including material units, scope, time windows, conditions, exceptions, ordered steps and caveats, and prohibits bare numbers or one-word answers when context is needed. Run the full backend suite with `cd backend && pytest -q`; the latest run passed 75 tests with 1 skipped on commit `260baa615ee665084ecbda804c55f16ad8222753` ([run 51404237376](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404237376)). The prompt-v5 live evaluation is [run 51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304); inspect its artifact and compare required-fact-group coverage and complete-answer pass rate against v4. The v4 baseline was 58.65% group coverage and 31.25% fully complete supported answers. Do not call v5 accepted until the new case-level report has been reviewed and human claim-to-evidence adjudication is complete.
+
+## Latest answer-generation quality run (prompt v5)
+
+Run [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304) completed successfully as a workflow on 2026-12-23. It evaluated 25 synthetic cases three times (75 observations) with local Ollama `llama3.2:3b`.
+
+The quality gate **failed**:
+- Answerability accuracy: 96%
+- False-answer rate on unanswerable cases: 0%
+- Escalation recall: 100%
+- Citation precision/recall: 100%/100%
+- Required fact-group coverage: 64.78%
+- Fully complete supported-answer pass rate: 40%
+- P50/P95 latency: 6.04s/8.03s
+
+To inspect the raw output, open the Actions run, download artifact `answer-generation-evaluation-51404227304` (artifact ID `17692234398`), and inspect `answer-generation-reliability-51404227304.json`. The detailed checked-in report is [here](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
+
+Do not enable customer message delivery based on this run. A successful workflow only means the evaluation executed. Human adjudication and claim-to-evidence entailment review are still required.
