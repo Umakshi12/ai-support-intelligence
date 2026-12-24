@@ -596,3 +596,9 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Added `REDIS_URL` documentation and backend environment example; no Redis instance connected.
 - Backend tests: 80 passed, 1 skipped [51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093); dependency audit passed [51558281075](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281075).
 - Real Redis integration/concurrency and trusted-proxy tests remain open.
+
+
+## 2026-12-24 - Real Redis integration verification
+- Added an ephemeral Redis 7 service workflow and passed atomic rate-limit integration in [run 51558919732](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919732).
+- Backend suite passed 80 tests, 2 skipped [51558919874](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919874); PostgreSQL RLS passed [51558919883](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919883); dependency audit passed [51558919753](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919753).
+- Remaining security work: trusted-proxy review, sustained multi-client Redis concurrency, password reset, MFA and all-session revocation.
