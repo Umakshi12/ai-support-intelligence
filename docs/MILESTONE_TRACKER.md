@@ -223,6 +223,15 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Frontend production build passed in [run 51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439).
 - [x] Browser BFF/E2E passed 6/6 in [run 51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316), including local priority/assignment interaction, approval-without-send and BFF session security.
 
+### M10T - Authenticated ticket intake and triage workspace (CI pending)
+- [x] Add authenticated `/tickets` page using same-origin BFF/httpOnly session; no bearer token is stored in browser storage.
+- [x] Add ticket creation, tenant-filtered queue, status filters, detail view, active assignee lookup, priority/assignee controls and event history.
+- [x] Add active same-tenant assignee lookup API, restricted to admins/reviewers.
+- [x] Add browser test for ticket creation, urgent priority, assignment and triage history.
+- [x] Backend suite passed 91 tests, 2 skipped in [run 51561984375](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984375); PostgreSQL RLS passed in [51561984369](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984369) (run is still finalizing).
+- [x] Frontend build passed in [run 51561984383](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984383).
+- [ ] Browser BFF/E2E including new authenticated ticket workflow is running in [51561984377](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984377).
+
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
 - [x] Keep mandatory human approval enabled for every created ticket; no customer message delivery or external connection is invoked.
