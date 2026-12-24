@@ -651,3 +651,16 @@ Backend tests passed **105 passed, 2 skipped** in [run 51568809488](https://gith
 
 ### CI follow-up: latest safety/completeness guard commit
 - Browser BFF E2E completed successfully with 7/7 tests in [run 51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454). Backend 105 passed / 2 skipped, PostgreSQL RLS and dependency audit also passed as recorded above.
+
+
+## 2026-12-24: Subscription-renewing intent regression and latest CI
+
+Case review found that the dataset asks “How do I stop my subscription renewing?” rather than using the literal word “cancel”. Updated the completeness-gate intent check to recognize renewal/renewing language and added a regression test that ensures billing navigation, the explicit cancel action and renewal effect are still required for this question.
+
+Latest validation after that code change:
+- Backend: 105 passed, 2 skipped [run 51569890883](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890883).
+- PostgreSQL RLS: passed [run 51569890826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890826).
+- Browser BFF E2E: passed 7/7 [run 51569890951](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890951).
+- Dependency audit: passed [run 51569890924](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890924).
+
+Fresh three-repeat Llama evaluation [51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and Qwen comparison [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991) are running against the latest code. No customer-facing release decision will be made until the artifacts are inspected and human claim-to-citation adjudication is completed.
