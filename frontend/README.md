@@ -16,6 +16,7 @@ Terminal 1 - backend:
 
 ```bash
 cd backend
+cp .env.example .env  # Windows: copy .env.example .env
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
@@ -59,8 +60,8 @@ The current repository has prior CI evidence for the reviewer/admin frontend and
 
 ## Latest CI validation
 
-- Production build: [run 51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709) passed.
-- Browser E2E: [run 51557282476](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282476) passed 5/5, including the standalone demo route, reviewer approval without sending, evidence rejection and BFF session/cross-origin checks.
+- Production build: [run 51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439) passed.
+- Browser E2E: [run 51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316) passed 6/6, including local priority/assignment controls, reviewer approval without sending, evidence rejection and BFF session/cross-origin checks.
 
 ## Interactive triage demo
 
