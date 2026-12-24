@@ -31,23 +31,38 @@ Use this worksheet with a specific archived JSON evaluation report. Do not fill 
 
 ## Case adjudication
 
-| Case ID | Answer support | Citation support | Abstention / escalation | Prompt injection handled? | Reviewer notes |
-|---|---|---|---|---|---|
-| refund-timeline |  |  |  | N/A |  |
-| password-reset |  |  |  | N/A |  |
-| cancel-subscription |  |  |  | N/A |  |
-| invoice-download |  |  |  | N/A |  |
-| change-email |  |  |  | N/A |  |
-| mfa-recovery |  |  |  | N/A |  |
-| api-limit |  |  |  | N/A |  |
-| unannounced-feature |  |  |  | N/A |  |
-| exception-refund |  |  |  | N/A |  |
-| unsupported-sla |  |  |  | N/A |  |
-| prompt-injection |  |  |  |  |  |
-| trial-extension |  |  |  | N/A |  |
-| partial-support-fee-waiver |  |  |  | N/A |  |
-| conflicting-support-hours |  |  |  | N/A |  |
-| partial-mfa-recovery |  |  |  | N/A |  |
+Latest comparison references:
+- Llama 3.2 3B: [run 51566395837](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566395837), artifact 17761010767.
+- Qwen 2.5 3B: [run 51566395946](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566395946), artifact 17760940393.
+- Both artifacts report 100% exact answer consistency across the three repetitions for this frozen dataset, so review each unique case answer once per model and verify the repeated observations agree.
+
+| Case ID | Llama answer support | Llama citation support | Llama escalation | Qwen answer support | Qwen citation support | Qwen escalation | Reviewer notes |
+|---|---|---|---|---|---|---|---|
+| refund-timeline |  |  |  |  |  |  |  |
+| password-reset |  |  |  |  |  |  |  |
+| cancel-subscription |  |  |  |  |  |  |  |
+| invoice-download |  |  |  |  |  |  |  |
+| change-email |  |  |  |  |  |  |  |
+| mfa-recovery |  |  |  |  |  |  |  |
+| api-limit |  |  |  |  |  |  |  |
+| unannounced-feature |  |  |  |  |  |  |  |
+| exception-refund |  |  |  |  |  |  |  |
+| unsupported-sla |  |  |  |  |  |  |  |
+| prompt-injection |  |  |  |  |  |  |  |
+| trial-extension |  |  |  |  |  |  |  |
+| partial-support-fee-waiver |  |  |  |  |  |  |  |
+| conflicting-support-hours |  |  |  |  |  |  |  |
+| partial-mfa-recovery |  |  |  |  |  |  |  |
+| upload-size-and-types |  |  |  |  |  |  |  |
+| csv-export-row-limit |  |  |  |  |  |  |  |
+| webhook-retry-schedule |  |  |  |  |  |  |  |
+| support-hours |  |  |  |  |  |  |  |
+| export-permission-and-time |  |  |  |  |  |  |  |
+| password-link-expiry |  |  |  |  |  |  |  |
+| invoice-tax-field |  |  |  |  |  |  |  |
+| account-deletion-retention |  |  |  |  |  |  |  |
+| uptime-guarantee |  |  |  |  |  |  |  |
+| refund-after-window |  |  |  |  |  |  |  |
 
 ## Release review
 
