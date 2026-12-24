@@ -481,3 +481,13 @@ This section supersedes earlier milestone snapshots where ticket storage or fron
 - Independent semantic claim-to-evidence adjudication remains open.
 - Production deployment, monitoring, backups/restore, distributed throttling and MFA decision remain open.
 - Message delivery remains disabled; human approval is mandatory.
+
+## Ticket lifecycle history and 1,000-ticket API exercise - 2026-12-24
+
+- Added append-only application-level `TicketStatusEvent` records for ticket creation and status transitions, including actor, previous/new status, timestamp and optional reason.
+- Added tenant-scoped `GET /api/v1/tickets/{ticket_id}/events`.
+- Added Alembic revisions `0005_ticket_status_events` and `0006_ticket_events_rls`; PostgreSQL RLS now covers ticket records and their event history.
+- Backend tests passed: 77 passed, 1 skipped in [run 51556876815](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876815). PostgreSQL RLS passed in [run 51556876701](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876701). Frontend build and 5 browser tests passed in [runs 51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709) and [51556876663](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876663).
+- A sequential temporary-SQLite API exercise passed 1,000 creates, 1,000 paginated reads, 100 transitions, event persistence and cross-tenant isolation in [run 51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393).
+- Metrics: create P50/P95 8.629/9.992 ms; list-page P50/P95 6.813/8.725 ms; transition P50/P95 8.875/9.590 ms; sequential create throughput 113.39 requests/second. Full limitations in [the report](../reports/ticket-ingestion-benchmark-2026-12-24.md).
+- This is not a concurrent PostgreSQL or production capacity test. Assignment/priority, cryptographic event tamper evidence, LLM quality and representative human adjudication remain open.
