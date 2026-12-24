@@ -35,10 +35,10 @@ def test_postgresql_rls_policies_and_tenant_isolation():
             WHERE n.nspname = 'public'
               AND c.relname IN (
                 'knowledge_sources', 'knowledge_chunks', 'knowledge_embeddings',
-                'answer_drafts', 'review_audit_events', 'support_tickets'
+                'answer_drafts', 'review_audit_events', 'support_tickets', 'ticket_status_events'
               )
         """)).all()
-        assert len(protected) == 6
+        assert len(protected) == 7
         assert all(row.relrowsecurity and row.relforcerowsecurity for row in protected)
 
         ticket_a = "TKT-" + uuid.uuid4().hex[:12].upper()
@@ -51,6 +51,18 @@ def test_postgresql_rls_policies_and_tenant_isolation():
                 VALUES (:id, :tenant, 'RLS test ticket', 'Synthetic isolation test ticket body',
                         'manual', 'received', true, now(), now())
             """), {"id": ticket_id, "tenant": tenant})
+
+        for ticket_id, tenant in ((ticket_a, "tenant-a"), (ticket_b, "tenant-b")):
+            conn.execute(text("""
+                INSERT INTO ticket_status_events
+                (event_id, tenant_id, ticket_id, actor_user_id, event_type,
+                 previous_status, new_status, reason, created_at)
+                VALUES (:event, :tenant, :ticket, :actor, 'created', NULL,
+                        'received', NULL, now())
+            """), {
+                "event": str(uuid.uuid4()), "tenant": tenant, "ticket": ticket_id,
+                "actor": str(uuid.uuid4()),
+            })
 
         source_a = str(uuid.uuid4())
         source_b = str(uuid.uuid4())
@@ -71,6 +83,8 @@ def test_postgresql_rls_policies_and_tenant_isolation():
             assert visible == ["tenant-a"]
             visible_tickets = conn.execute(text("SELECT tenant_id FROM support_tickets")).scalars().all()
             assert visible_tickets == ["tenant-a"]
+            visible_events = conn.execute(text("SELECT tenant_id FROM ticket_status_events")).scalars().all()
+            assert visible_events == ["tenant-a"]
 
         with pytest.raises(DBAPIError):
             with runtime_engine.begin() as conn:
@@ -82,6 +96,19 @@ def test_postgresql_rls_policies_and_tenant_isolation():
                     VALUES (:id, 'tenant-b', 'Blocked tenant ticket', 'RLS insert should fail',
                             'manual', 'received', true, now(), now())
                 """), {"id": "TKT-" + uuid.uuid4().hex[:12].upper()})
+
+        with pytest.raises(DBAPIError):
+            with runtime_engine.begin() as conn:
+                conn.execute(text("SELECT set_config('app.current_tenant_id', 'tenant-a', true)"))
+                conn.execute(text("""
+                    INSERT INTO ticket_status_events
+                    (event_id, tenant_id, ticket_id, actor_user_id, event_type,
+                     previous_status, new_status, reason, created_at)
+                    VALUES (:event, 'tenant-b', :ticket, :actor, 'status_changed',
+                            'received', 'validated', NULL, now())
+                """), {
+                    "event": str(uuid.uuid4()), "ticket": ticket_a, "actor": str(uuid.uuid4()),
+                })
     finally:
         runtime_engine.dispose()
         admin_engine.dispose()
