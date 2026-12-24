@@ -150,7 +150,6 @@ def update_ticket_status(
         created_at=now,
     ))
     db.commit()
-    db.refresh(row)
     return _response(row)
 
 
