@@ -513,3 +513,8 @@ pytest -q tests/test_rate_limit.py
 The real Redis integration test is run by GitHub Actions with an ephemeral Redis 7 service: [run 51558919732](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919732). To run it locally, start a disposable Redis instance and set `REDIS_RATE_LIMIT_TEST_URL=redis://localhost:6379/15` before running `pytest -q tests/test_rate_limit_redis_integration.py`.
 
 Production must set `APP_ENV=production` and a private `REDIS_URL`. Missing or unavailable Redis blocks sensitive authentication/invitation requests with HTTP 503. No Redis endpoint is configured in this repository.
+
+
+## Trusted reverse proxy configuration
+
+By default, the rate limiter uses the direct TCP peer and ignores `X-Forwarded-For`. If deployed behind a controlled reverse proxy, set `TRUSTED_PROXY_CIDRS` to the exact proxy network ranges (comma-separated CIDRs). The resolver walks the forwarded chain from the trusted edge toward the first untrusted hop. Never trust all networks (for example `0.0.0.0/0`) and configure the proxy to overwrite or safely append the forwarding header. Unit tests cover untrusted spoofing, one and multiple trusted hops, malformed headers and invalid CIDR configuration.
