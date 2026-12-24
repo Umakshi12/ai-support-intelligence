@@ -22,9 +22,9 @@ This document separates completed engineering from the work that still requires 
 
 ### 1. Answer quality and factual faithfulness
 
-- [~] Fresh three-repeat evaluations against safety gate v2 / completeness gate v1.2 are running on the latest renewing-intent fix: [Llama run 51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and [Qwen run 51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). Inspect artifacts and case-level results before acceptance.
-- [ ] Reduce false abstentions without allowing unsupported claims. The v1.1 Llama result had 0% false answers but 50% false abstentions; Qwen had 33.33% false answers and 31.25% false abstentions.
-- [ ] Improve citation precision/recall. The v1.1 results were 72% for Llama and 64% for Qwen.
+- [~] Preliminary v1.2 results are archived: Llama [51568799603](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568799603) had 72% accuracy, 0% false answers and 43.75% false abstentions; Qwen [51568799432](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568799432) had 84% accuracy, 0% false answers and 25% false abstentions. Qwen is the leading candidate, but neither is accepted. Final reruns including the subscription-renewing intent fix are running: [Llama 51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and [Qwen 51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991).
+- [ ] Reduce false abstentions without allowing unsupported claims. The preliminary v1.2 runs both had 0% false answers, but false abstentions remain high: 43.75% for Llama and 25% for Qwen.
+- [ ] Improve citation precision/recall. The preliminary v1.2 results were 76% for Llama and 80% for Qwen.
 - [ ] Implement and evaluate a bounded evidence-only repair/regeneration step for incomplete supported drafts, or keep abstaining. It must never invent missing facts, and the final output must pass the safety, completeness and citation allow-list gates.
 - [ ] Human-adjudicate every claim against the exact cited evidence using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md).
 - [ ] Add independent semantic entailment scoring and false-approval measurement; lexical fact-group coverage and citation-ID overlap are not entailment.
