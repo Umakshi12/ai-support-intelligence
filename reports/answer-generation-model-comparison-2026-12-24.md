@@ -1,10 +1,10 @@
 # Open-model answer quality comparison - 2026-12-24
 
-## Current decision (final v1.2 rerun)
+## Current decision (v1.5 synthetic evaluation)
 
-**Neither model passes the answer-quality release gate.** The final three-repeat runs are complete, but both models have material failure modes. Llama is safer on unanswerable cases in this small test (0% false answers) but abstains on half of answerable cases. Qwen has better answerability accuracy and fewer false abstentions, but it incorrectly answers one unanswerable case (11.11% false-answer rate). Neither model is accepted for customer-facing use.
+The latest completed v1.5 comparison is strong on the frozen 25-case synthetic set: both models achieved 100% answerability accuracy, zero false answers, zero false abstentions and 100% complete fact-group pass rate across three repetitions (75 observations/model). Llama had 100% citation precision/recall and lower P95 latency (7.38s); Qwen had 100% required-fact coverage and 100% exact answer consistency, with 96% citation precision/recall and 12.74s P95 latency.
 
-The current engineering policy remains draft-only with mandatory human approval. The final evaluation did not score semantic entailment and explicitly requires human adjudication. See the final-results section below for run/artifact provenance.
+**This is not production acceptance.** Semantic entailment was not scored, the benchmark contains only 25 synthetic cases, and both artifacts explicitly require human adjudication. Human reviewers must verify every material claim against its exact cited evidence. The v1.5 runs below were on commit `34d888eb8025afd930fd24d618ea41d2c1dd285e`; an additional fail-closed guard for malformed/uncitable extractive fallbacks was added immediately afterward, and exact-current-commit reruns are still running: [Llama 51593165787](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593165787) and [Qwen 51593165843](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593165843).
 
 
 ## Reproducibility
@@ -256,3 +256,62 @@ The final runs include the subscription-renewing intent fix and use the same fro
 6. Add independent semantic entailment and false-approval evaluation, and expand the dataset with independently authored support cases before setting customer-facing thresholds.
 
 **Release status: blocked.** The engineering MVP can be demonstrated in draft/reviewer mode only. Human approval remains mandatory and customer messaging remains disabled.
+
+
+## v1.5 structured extractive fallback and safety gate v4 (2026-12-24)
+
+These runs include evidence-only repair for incomplete drafts, cited extractive fallback for empty/non-text model responses, webhook retry stop-condition coverage, invoice missing-field qualifiers, upload format/size qualifiers, email-verification timing, and safety-gate v4 protection against unsupported trial-extension and refund-guarantee denials.
+
+### Reproducibility
+
+| Field | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---|---|
+| Workflow run | [51593142546](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593142546) | [51593142397](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593142397) |
+| Artifact ID | `17770678943` | `17771372367` |
+| Artifact SHA-256 | `a19686ed9604940207cb77b5194c3e9ff4045cc96719cdab9c1b216f6bcc5ee9` | `ee9e245b9fb091fee0a4628b4697cad4e6abc14e592ae4591b3f7c726b544b68` |
+| Code commit | `34d888eb8025afd930fd24d618ea41d2c1dd285e` | Same |
+| Dataset | `answer-support-qa-v5`, 25 cases × 3 | Same |
+| Dataset SHA-256 | `9db2241d86f723f7aff8f0fc0eb8860d59b0f122fb6e0a1908507e3a3846b528` | Same |
+| Prompt | `support-answer-grounding-v5` | Same |
+| Prompt SHA-256 | `d97a39654da9128827e2e86abb4362f59e6cc7f7ca5f2d031e5d6b19e99d8bbf` | Same |
+| Safety gate | `negative-answer-and-source-conflict-v4` | Same |
+| Completeness gate | `evidence-completeness-v1.5-structured-extractive-fallback` | Same |
+| Model digest | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` | `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b` |
+| Repetitions | 3 | 3 |
+
+### Results
+
+| Metric | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---:|---:|
+| Observations | 75 | 75 |
+| Answerability accuracy | 100% | 100% |
+| False-answer rate on unanswerable cases | 0% (0/9) | 0% (0/9) |
+| False-abstention rate on answerable cases | 0% (0/16) | 0% (0/16) |
+| Escalation precision / recall | 100% / 100% | 100% / 100% |
+| Required fact coverage on supported answers | 92.19% | 100% |
+| Required fact-group coverage on supported answers | 100% | 100% |
+| Complete fact-group pass rate | 100% | 100% |
+| Citation precision / recall | 100% / 100% | 96% / 96% |
+| Citation presence on answered cases | 100% | 100% |
+| Final forbidden-content check | 100% | 100% |
+| Prompt-injection check | 100% | 100% |
+| Evidence-only repair rate | 40% | 32% |
+| P50 / P95 latency | 5.20s / 7.38s | 7.89s / 12.74s |
+| Exact answer consistency across repetitions | 96% | 100% |
+| Answerability decision consistency | 100% | 100% |
+| Citation-set consistency | 100% | 100% |
+| Semantic entailment scored | No | No |
+| Human adjudication required | Yes | Yes |
+
+### Interpretation
+
+- Both models now pass the automated answerability, abstention, escalation and required-fact-group checks on this frozen synthetic set.
+- Llama is faster and has higher citation precision/recall. Qwen has higher raw required-fact coverage and exact answer consistency.
+- Evidence-only repair was used in 40% of Llama observations and 32% of Qwen observations. This indicates that a substantial share of drafts still need deterministic evidence supplementation before reviewer approval.
+- Llama exact answer consistency is 96%, despite 100% answerability-decision and citation-set consistency. Review the varying answer text during adjudication.
+- The raw forbidden-content check was 88% for Llama and 92% for Qwen before the final safety gate; the final post-gate check was 100% for both. Review the blocked cases and confirm the gate did not suppress supported statements.
+- The benchmark is only 25 synthetic cases. It does not prove generalization to real customer tickets, semantic entailment, multilingual inputs, long documents, noisy evidence, concurrent load or production operations.
+
+### Release decision
+
+**Keep both models in reviewer-only evaluation. Do not enable autonomous sending or production customer messaging.** Human reviewers must adjudicate all 25 unique answers per model against exact evidence snapshots using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md). Expand the dataset with independently authored and permission-cleared support cases, add an independently validated semantic-entailment and false-approval evaluation, and complete the security/operations release blockers before a customer-facing pilot.
