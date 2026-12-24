@@ -178,7 +178,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Backend tests: 77 passed, 1 skipped in run [51556190844](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190844); migration upgrade/check/downgrade included.
 - [x] PostgreSQL RLS with non-superuser runtime role passed in run [51556190796](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190796).
 - [x] Frontend production build passed in run [51555605930](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51555605930); latest browser E2E rerun after a test-selector correction is pending.
-- [ ] Add assignment and priority fields/actions. Ticket lifecycle history is now persisted, but remains application-append-only rather than cryptographically tamper-evident.
+- [ ] Add assignment and priority fields/actions. Ticket lifecycle history is persisted and tenant-RLS protected, but remains application-append-only rather than cryptographically tamper-evident.
 - [ ] Add a reviewed 1,000-ticket benchmark and performance evaluation.
 
 ### M10O - 1,000-ticket synthetic corpus and dataset QA
@@ -191,12 +191,13 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Human adjudication of expected handling and required-fact labels; templates are synthetic and not representative customer data.
 - [ ] Run the support system end-to-end against the 1,000 tickets and report latency, throughput, classification/triage and resolution-quality metrics. Dataset generation and hygiene passing is not an AI quality benchmark.
 
-### M10P - 1,000-ticket API ingestion benchmark (rerun pending)
+### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
 - [x] Keep mandatory human approval enabled for every created ticket; no customer message delivery or external connection is invoked.
 - [x] Add a GitHub Actions workflow that regenerates and validates the corpus before the API exercise.
-- [ ] Benchmark workflow run 51557173841 failed during bootstrap because the reserved `.invalid` test email was rejected by email validation; changed to synthetic `example.com` addresses and rerun is pending in [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393).
-- [ ] Record actual p50/p95 create/list/transition latency and sequential request throughput after the corrected run passes.
+- [x] Corrected benchmark passed in [run 51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393); report: [ticket-ingestion-benchmark-2026-12-24.md](../reports/ticket-ingestion-benchmark-2026-12-24.md).
+- [x] Results: create P50/P95 8.629/9.992 ms; list-page P50/P95 6.813/8.725 ms; status-transition P50/P95 8.875/9.590 ms; sequential create throughput 113.39 requests/second on temporary SQLite/GitHub runner.
+- Artifact: `ticket-ingestion-benchmark`, ID `17755958513`, expires 2027-01-23.
 - Limitation: sequential in-process SQLite timing is not production or concurrent PostgreSQL throughput.
 
 ### M10M - Answer completeness and factual faithfulness (v5 evaluation; acceptance failed)
