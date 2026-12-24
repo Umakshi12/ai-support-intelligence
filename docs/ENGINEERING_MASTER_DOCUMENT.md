@@ -451,3 +451,33 @@ The prompt-v5 live answer-generation evaluation [51404227304](https://github.com
 CI checks on documentation commit `54b72352cf0830985f1d2d933af1fc09a01b387f` passed: backend [51404576687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576687), PostgreSQL RLS [51404576520](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576520), dependency audit [51404576555](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576555). Browser BFF regression [51404237380](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404237380) passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`.
 
 Remaining blockers include answer completeness and human entailment adjudication, durable ticket storage, a reviewed 1,000-ticket evaluation, distributed rate limiting/MFA decision, backup/restore, observability, production deployment and a delivery adapter with idempotency/receipts behind the approval gate.
+
+## Current implementation update - 2026-12-24
+
+This section supersedes earlier milestone snapshots where ticket storage or frontend status is described as planned/in-memory.
+
+### Durable support tickets
+- Added SQLAlchemy `SupportTicket` persistence with tenant ownership, ticket source, lifecycle status, human-approval flag and created/updated timestamps.
+- Added tenant-scoped create, list, detail and status-update routes. List supports pagination and status filtering.
+- Added explicit lifecycle transition validation; invalid transitions return HTTP 409.
+- Added Alembic revisions `0003_support_tickets` and `0004_support_tickets_rls`; the original `0001` baseline is now frozen to its original tables to avoid creating future models before their own migration.
+- Validation: [backend run 51556190844](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190844) passed 77 tests (1 skipped), including fresh migration upgrade/check/downgrade; [PostgreSQL RLS run 51556190796](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190796) passed with a restricted runtime role.
+- Ticket status is currently the latest state only; lifecycle event history, assignment and priority mutation APIs are not yet implemented.
+
+### Frontend walkthrough
+- Existing Next.js reviewer/admin workspace remains the primary authenticated UI.
+- Added `/demo`, a fictional-data interactive preview with inbox filters, response editing, evidence cards and local approve/escalate state changes.
+- Demo route makes no API calls and cannot send messages. No email, WhatsApp or other external provider is connected.
+- Frontend build passed in [run 51555605930](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51555605930). A browser E2E assertion initially failed because the same ticket ID appears in both inbox and detail; the selector was corrected and the rerun is pending.
+
+### 1,000-ticket synthetic corpus
+- Generator now creates 1,000 unique synthetic cases across eight SaaS support categories with category-stratified 700/150/150 splits.
+- Dataset validator checks count, distribution, unique IDs, split coverage/disjointness, required fields and obvious email/phone patterns.
+- [Dataset QA run 51556190833](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190833) passed. Artifact ID `17755561859`, raw corpus SHA-256 `7f7d1ba013f794c41f5589d8c80c817bd9a30e82341f05770e5f3d6df668c929`.
+- This is structural QA of synthetic data, not an AI quality or customer-representativeness result. Human label adjudication and end-to-end system evaluation remain open.
+
+### Release blockers unchanged
+- Prompt-v5 answer completeness remains below acceptance (40% complete required-fact-group pass rate).
+- Independent semantic claim-to-evidence adjudication remains open.
+- Production deployment, monitoring, backups/restore, distributed throttling and MFA decision remain open.
+- Message delivery remains disabled; human approval is mandatory.
