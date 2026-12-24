@@ -4,14 +4,14 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Durable tenant-scoped ticket model, lifecycle APIs and Alembic migrations 0003/0004 are CI-verified: 77 backend tests passed (1 skipped) in run 51556190844 and PostgreSQL RLS passed in run 51556190796. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; browser E2E rerun is pending after one selector fix. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
+**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; browser E2E rerun is pending after one selector fix. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
 
 | Area | Status | Notes |
 |---|---|---|
-| Ticket API and synthetic data foundation | [x] | Durable SQLAlchemy persistence, tenant-scoped list/read/create and status transitions; 77 backend tests passed (1 skipped) in run 51556190844; PostgreSQL RLS passed in run 51556190796 |
+| Ticket API and synthetic data foundation | [x] | Durable SQLAlchemy persistence, tenant-scoped create/list/read, validated status transitions and append-only event history; 77 backend tests passed (1 skipped) in run 51556876815; PostgreSQL RLS passed in run 51556876701 |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
 | Grounded AI draft generation | [~] | v5 three-repeat live evaluation: 96% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 64.78% required fact-group coverage and 40% complete-group pass rate; completeness acceptance failed. Semantic entailment and human adjudication remain open |
@@ -22,7 +22,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
 | Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and same-origin BFF/httpOnly-cookie sessions implemented; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237380); deployment hardening remains |
-| Production database migrations and RLS | [x] | Fresh Alembic upgrade/check/downgrade and support-ticket RLS passed in runs 51556190844 and 51556190796; production DB role/grant review and backup-based upgrade rehearsal remain |
+| Production database migrations and RLS | [x] | Fresh Alembic upgrade/check/downgrade and RLS for support tickets/events passed in runs 51556876815 and 51556876701; production DB role/grant review and backup-based upgrade rehearsal remain |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
@@ -178,7 +178,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Backend tests: 77 passed, 1 skipped in run [51556190844](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190844); migration upgrade/check/downgrade included.
 - [x] PostgreSQL RLS with non-superuser runtime role passed in run [51556190796](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190796).
 - [x] Frontend production build passed in run [51555605930](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51555605930); latest browser E2E rerun after a test-selector correction is pending.
-- [ ] Add ticket lifecycle event history and assignment/priority fields; current lifecycle stores the latest status only.
+- [ ] Add assignment and priority fields/actions. Ticket lifecycle history is now persisted, but remains application-append-only rather than cryptographically tamper-evident.
 - [ ] Add a reviewed 1,000-ticket benchmark and performance evaluation.
 
 ### M10O - 1,000-ticket synthetic corpus and dataset QA
@@ -190,6 +190,14 @@ This is the canonical checklist for what is implemented, what has passed automat
 - Artifact: `synthetic-support-tickets-1000`, ID `17755561859`, expires 2027-01-23; raw corpus SHA-256 `7f7d1ba013f794c41f5589d8c80c817bd9a30e82341f05770e5f3d6df668c929`.
 - [ ] Human adjudication of expected handling and required-fact labels; templates are synthetic and not representative customer data.
 - [ ] Run the support system end-to-end against the 1,000 tickets and report latency, throughput, classification/triage and resolution-quality metrics. Dataset generation and hygiene passing is not an AI quality benchmark.
+
+### M10P - 1,000-ticket API ingestion benchmark (rerun pending)
+- [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
+- [x] Keep mandatory human approval enabled for every created ticket; no customer message delivery or external connection is invoked.
+- [x] Add a GitHub Actions workflow that regenerates and validates the corpus before the API exercise.
+- [ ] Benchmark workflow run 51557173841 failed during bootstrap because the reserved `.invalid` test email was rejected by email validation; changed to synthetic `example.com` addresses and rerun is pending in [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393).
+- [ ] Record actual p50/p95 create/list/transition latency and sequential request throughput after the corrected run passes.
+- Limitation: sequential in-process SQLite timing is not production or concurrent PostgreSQL throughput.
 
 ### M10M - Answer completeness and factual faithfulness (v5 evaluation; acceptance failed)
 - [x] 25-case synthetic benchmark with structured required-fact groups and three-repeat reliability output.
