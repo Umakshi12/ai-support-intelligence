@@ -1,0 +1,36 @@
+name: Synthetic ticket corpus validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_dataset.py"
+      - "scripts/validate_ticket_dataset.py"
+      - ".github/workflows/ticket-dataset.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate deterministic synthetic corpus
+        run: python scripts/generate_dataset.py
+      - name: Validate corpus, split hygiene and synthetic-only policy
+        run: python scripts/validate_ticket_dataset.py
+      - name: Upload corpus and validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-support-tickets-1000
+          path: |
+            data/raw/tickets_1000.jsonl
+            data/evaluation/train.jsonl
+            data/evaluation/validation.jsonl
+            data/evaluation/test.jsonl
+          retention-days: 30
