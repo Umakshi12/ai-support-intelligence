@@ -12,7 +12,8 @@ type Ticket = {
   subject: string;
   preview: string;
   channel: string;
-  priority: string;
+  priority: "Low" | "Normal" | "High" | "Urgent";
+  assignee: string;
   status: Status;
   time: string;
   question: string;
@@ -25,7 +26,7 @@ const seedTickets: Ticket[] = [
     id: "TKT-1048", customer: "Maya Patel", initials: "MP",
     subject: "Refund not received after cancellation",
     preview: "I cancelled my plan last week but the refund hasn't arrived...",
-    channel: "Email", priority: "High", status: "Needs review", time: "8 min ago",
+    channel: "Email", priority: "High", assignee: "Aisha Khan", status: "Needs review", time: "8 min ago",
     question: "I cancelled my annual subscription last week. The confirmation says a refund was initiated, but I still don't see it in my bank account. How long should this take?",
     answer: "Your refund is initiated to the original payment method and is typically processed within 5 business days. Your bank may need additional time to post the credit. If it has not appeared after that window, reply here and our billing team can investigate.",
     evidence: [
@@ -37,7 +38,7 @@ const seedTickets: Ticket[] = [
     id: "TKT-1047", customer: "Daniel Kim", initials: "DK",
     subject: "Cannot invite a new workspace member",
     preview: "The invite button gives me an error when I add...",
-    channel: "Web form", priority: "Normal", status: "Needs review", time: "21 min ago",
+    channel: "Web form", priority: "Normal", assignee: "Unassigned", status: "Needs review", time: "21 min ago",
     question: "I am an admin but cannot invite a new member to our workspace. The invite button returns an error.",
     answer: "Please confirm that the email address is not already associated with another workspace account. If the issue continues, share the exact error message with us so we can check the invitation logs.",
     evidence: [
@@ -59,7 +60,7 @@ const seedTickets: Ticket[] = [
     id: "TKT-1045", customer: "Sofia Garcia", initials: "SG",
     subject: "Where can I download monthly invoices?",
     preview: "Our finance team needs copies of the last three...",
-    channel: "Chat", priority: "Low", status: "Approved", time: "1 hr ago",
+    channel: "Chat", priority: "Low", assignee: "Rohan Mehta", status: "Approved", time: "1 hr ago",
     question: "Where can I download the last three monthly invoices?",
     answer: "Open Settings, select Billing, then choose Invoices. You can download each invoice as a PDF from the invoice history.",
     evidence: [
