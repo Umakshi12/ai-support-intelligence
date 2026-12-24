@@ -20,8 +20,8 @@ The project has reached a tested engineering MVP with a working reviewer/admin f
 - Tenant-scoped SQLAlchemy persistence, PostgreSQL RLS integration, Redis-backed authentication throttling, same-origin BFF/httpOnly sessions and exact-content server-side approval authorization.
 - PDF, DOCX and UTF-8 TXT ingestion; semantic, BM25 and hybrid retrieval; local Ollama answer generation; citation allow-listing and fail-closed safety/completeness checks.
 - 1,000-ticket synthetic corpus and sequential SQLite API exercise completed. These do not establish production concurrency or AI-resolution quality.
-- Latest backend suite: 106 passed, 2 skipped [run 51589681859](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589681859).
-- PostgreSQL RLS integration passed [run 51589681939](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589681939); dependency audit passed [run 51589681857](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589681857); browser BFF E2E passed 7/7 [run 51589375477](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589375477).
+- Latest backend suite: 110 passed, 2 skipped [run 51592238590](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51592238590).
+- PostgreSQL RLS integration passed [run 51592238690](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51592238690); dependency audit passed [run 51592238649](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51592238649); browser BFF E2E passed 7/7 [run 51592231219](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51592231219).
 
 ### Answer-quality status
 - Final v1.2 evaluation (25 synthetic cases × 3 repetitions per model): Llama 3.2 3B achieved 68% answerability accuracy, 0% false answers and 50% false abstentions; Qwen 2.5 3B achieved 80%, 11.11% and 25%, respectively. Citation precision/recall was 72%/72% for Llama and 68%/68% for Qwen.
