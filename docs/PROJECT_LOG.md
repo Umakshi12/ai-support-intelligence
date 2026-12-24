@@ -608,3 +608,10 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Completed Qwen 2.5 3B three-repeat evaluation [51557758111](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557758111). It improved fact-group coverage to 82.81% and complete-answer rate to 56.25%, but false-answer rate was 55.56% and citation precision/recall 76%. Llama remains baseline; neither model passes release gate. Report: [comparison](../reports/answer-generation-model-comparison-2026-12-24.md).
 - Added trusted-proxy CIDR-aware client IP resolution. Untrusted peers cannot spoof X-Forwarded-For; tests cover multiple proxy hops and malformed input.
 - Backend 85 passed, 2 skipped [51559765690](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765690); PostgreSQL RLS [51559765683](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765683); dependency audit [51559765616](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765616) passed.
+
+
+## 2026-12-24 - Ticket priority and assignment
+- Added priority levels, assignee fields, list filters, reviewer/admin-only triage API and structured before/after audit events; migration 0007.
+- Active same-tenant assignee validation and explicit unassignment are covered by tests. Agent role cannot change triage.
+- Backend 89 passed, 2 skipped [51561150446](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150446); PostgreSQL RLS [51561150431](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150431); frontend build [51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439); dependency audit [51561150392](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150392) passed. Browser E2E including the new local demo interaction is pending [51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316).
+- Added `docs/TICKET_API.md` and interactive demo controls for priority and assignment; these demo controls are browser-local only.
