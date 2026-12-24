@@ -27,6 +27,8 @@ class TicketRecord(BaseModel):
     description: str
     source: TicketSource
     status: TicketStatus = "received"
+    priority: TicketPriority = "normal"
+    assignee_user_id: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     human_approval_required: bool = True
 
@@ -44,6 +46,8 @@ class TicketResponse(BaseModel):
     source: TicketSource
     status: TicketStatus
     human_approval_required: bool
+    priority: TicketPriority
+    assignee_user_id: str | None
     created_at: datetime
     updated_at: datetime
 
