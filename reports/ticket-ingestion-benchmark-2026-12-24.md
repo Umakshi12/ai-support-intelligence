@@ -2,7 +2,6 @@
 
 ## Result
 
-<badge> </badge>
 The sequential synthetic-ticket API exercise **passed** in [GitHub Actions run 51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393).
 
 - Code commit: `7fc33047b310ba33b9e4db4639b48e22c70ca8e4`
