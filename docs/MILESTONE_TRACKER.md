@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; frontend build passed in run 51556876709 and browser E2E passed 5/5 in run 51557282476. The 1,000-ticket API exercise passed in run 51557282393. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
+**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests passed 80 tests (1 skipped) in run 51558281093; PostgreSQL RLS passed in run 51558281090; dependency audit passed in run 51558281075. Browser BFF E2E run 51558281293 is still running. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; frontend build passed in run 51556876709 and browser E2E passed 5/5 in run 51557282476. The 1,000-ticket API exercise passed in run 51557282393. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -115,7 +115,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Prevent last active admin removal and self-deactivation.
 - [x] Email delivery clearly marked not_sent; no email integration is claimed.
 - Validation: GitHub Actions run 51022466857 passed.
-- [ ] Invitation rate limiting and concurrent redemption stress tests.
+- [~] Redis-backed shared throttling now covers auth and invitation POST routes; invitation redemption concurrency/stress testing remains open.
 - [ ] Email delivery and invitation URL flow.
 
 ### M8C2 - Persistent drafts and human review v0.9.0
@@ -148,8 +148,9 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
 - [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
-- [~] Add process-local rate limiting for sensitive auth/invitation POST endpoints (M9B; latest test-isolation fix committed; CI run 51060724129 pending).
-- [ ] Add distributed gateway rate limiting, password reset, MFA decision and all-session revocation controls.
+- [x] Add process-local sliding-window throttling for development and atomic Redis fixed-window throttling for production auth/invitation POST routes; production fails closed with HTTP 503 if REDIS_URL is missing/unavailable. Backend tests 80 passed, 1 skipped in run 51558281093.
+- [x] Add shared Redis rate limiting across workers/replicas for sensitive routes.
+- [ ] Add password reset, MFA decision, all-session revocation and trusted-proxy/gateway hardening.
 - [x] Add Alembic baseline and PostgreSQL RLS migration; PostgreSQL integration passed in run 51076289651.
 - [ ] Add backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
@@ -191,6 +192,15 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Human adjudication of expected handling and required-fact labels; templates are synthetic and not representative customer data.
 - [ ] Run the support system end-to-end against the 1,000 tickets and report latency, throughput, classification/triage and resolution-quality metrics. Dataset generation and hygiene passing is not an AI quality benchmark.
 
+### M10Q - Shared Redis authentication throttling
+- [x] Keep process-local sliding-window limiter for local development/tests.
+- [x] Add atomic Redis fixed-window counters for login, bootstrap and invitation POST routes; keys hash peer address + route and do not trust caller-supplied X-Forwarded-For.
+- [x] Require `REDIS_URL` when `APP_ENV=production`; missing Redis or Redis errors fail closed with HTTP 503 rather than silently falling back to per-process limits.
+- [x] Add fake-Redis tests for shared counter threshold, Retry-After and Redis outage behavior.
+- [x] Add `redis>=5,<6` dependency and `backend/.env.example`; no Redis instance has been connected.
+- [x] Backend suite passed 80 tests, 1 skipped in [run 51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093); dependency audit passed in [run 51558281075](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281075).
+- [ ] Add Redis integration/concurrency test against a real ephemeral Redis service and test trusted-proxy behavior before production.
+
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
 - [x] Keep mandatory human approval enabled for every created ticket; no customer message delivery or external connection is invoked.
@@ -223,7 +233,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - No customer messaging is sent. No email, WhatsApp or other external integration has been connected.
 - Live Ollama prompt-v5 evaluation ran but failed answer-completeness screening; human adjudication is required.
 - Synthetic retrieval and ticket-corpus results are not customer or production metrics. The 1,000-ticket corpus passed structural QA only; labels need human adjudication and system evaluation remains open.
-- PostgreSQL RLS and Alembic migrations are implemented and CI-verified. MFA, distributed rate limiting, backups/restore, production deployment and observability remain outstanding. Individual token revocation is implemented.
+- PostgreSQL RLS and Alembic migrations are implemented and CI-verified. Redis-backed distributed app throttling is implemented; MFA, password reset, backups/restore, production deployment and observability remain outstanding. Individual token revocation is implemented.
 
 
 ### M10 extension - administrator team workspace
@@ -254,7 +264,7 @@ The frontend production build and core BFF browser flows have now passed against
 Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all` to establish the first versioned schema. It does not alter existing columns or reconcile arbitrary schema drift. Existing databases must be backed up and inspected before applying it.
 
 
-## M9D - PostgreSQL row-level security foundation (implementation committed; CI pending)
+## M9D - PostgreSQL row-level security foundation (CI-verified)
 - [x] Add Alembic revision `0002_postgresql_rls` to enable and FORCE RLS on knowledge sources, chunks, embeddings, answer drafts and review audit events.
 - [x] Add transaction-local tenant context using PostgreSQL `set_config('app.current_tenant_id', tenant_id, true)` after the authenticated database-backed user is resolved.
 - [x] Keep SQLite behavior unchanged; the tenant context helper is a no-op on SQLite.
