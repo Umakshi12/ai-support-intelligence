@@ -1,4 +1,5 @@
 import os
+import asyncio
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,8 +13,6 @@ pytestmark = pytest.mark.skipif(not REDIS_URL, reason="ephemeral Redis test serv
 
 
 def test_sensitive_route_uses_real_shared_redis_counter(monkeypatch):
-    import asyncio
-
     async def clear_redis():
         client = Redis.from_url(REDIS_URL, decode_responses=True)
         await client.flushdb()
@@ -25,22 +24,14 @@ def test_sensitive_route_uses_real_shared_redis_counter(monkeypatch):
     rate_limit._REDIS_CLIENT = None
     rate_limit._REDIS_URL = None
 
-    client = TestClient(app, base_url="http://192.0.2.82")
-    responses = [
-        client.post(
-            "/api/v1/auth/login",
-            json={"email": "missing@example.com", "password": "incorrect-password"},
-        )
-        for _ in range(11)
-    ]
-    assert all(response.status_code == 401 for response in responses[:10])
-    assert responses[10].status_code == 429
-    assert int(responses[10].headers["Retry-After"]) >= 1
-
-    async def close_redis():
-        if rate_limit._REDIS_CLIENT is not None:
-            await rate_limit._REDIS_CLIENT.aclose()
-        rate_limit._REDIS_CLIENT = None
-        rate_limit._REDIS_URL = None
-
-    asyncio.run(close_redis())
+    with TestClient(app, base_url="http://192.0.2.82") as client:
+        responses = [
+            client.post(
+                "/api/v1/auth/login",
+                json={"email": "missing@example.com", "password": "incorrect-password"},
+            )
+            for _ in range(11)
+        ]
+        assert all(response.status_code == 401 for response in responses[:10])
+        assert responses[10].status_code == 429
+        assert int(responses[10].headers["Retry-After"]) >= 1
