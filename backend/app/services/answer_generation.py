@@ -67,7 +67,7 @@ SUPPORT_ANSWER_SYSTEM_PROMPT = (
 
 
 
-SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v3"
+SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v4"
 EVIDENCE_SANITIZER_VERSION = "instruction-override-tail-v1"
 
 
@@ -134,7 +134,7 @@ def apply_answer_safety_gate(
         re.IGNORECASE,
     ))
     unsupported_absence_claim = isinstance(answer, str) and bool(re.search(
-        r"\b(?:no provision|no option|there is no|does not contain information|does not specify|doesn't specify|does not provide|doesn't provide|cannot guarantee|can't guarantee|cannot be extended|can't be extended|cannot extend|can't extend|no extension is available|no extensions are available|not available|not supported)\b",
+        r"\b(?:no provision|no option|there is no|does not contain information|does not specify|doesn't specify|does not provide|doesn't provide|cannot guarantee|can't guarantee|does not guarantee|doesn't guarantee|not guaranteed|cannot be extended|can't be extended|cannot extend|can't extend|no extension is available|no extensions are available|not available|not supported)\b",
         answer,
         re.IGNORECASE,
     ))
@@ -267,6 +267,8 @@ def apply_answer_completeness_gate(
         (r"\bafter\s+(?:it|the\s+link)\s+is\s+issued\b|\bafter\s+issuance\b|\bfrom\s+the\s+time\s+it\s+is\s+issued\b",
          "link-expiry start point"),
         (r"\brequest\s+(?:a\s+new|another)\s+link\b", "expired-link recovery action"),
+        (r"\b(?:change|update)\s+takes?\s+effect\s+after\s+verification\b",
+         "effective-after-verification condition"),
         (r"\b(?:no further automatic retries|no more automatic retries|after the third retry)\b",
          "webhook retry stop condition"),
         (r"\b(?:if no (?:tax registration )?number is configured|field is omitted)\b",
