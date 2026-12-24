@@ -185,8 +185,9 @@ def apply_answer_completeness_gate(
         return generated, None
 
     answer = generated.get("answer")
-    if not isinstance(answer, str) or not answer.strip():
+    if not isinstance(answer, str):
         return generated, None
+    answer_is_empty = not answer.strip()
 
     stop_words = {
         "the", "and", "for", "with", "from", "what", "when", "where", "which",
@@ -266,6 +267,13 @@ def apply_answer_completeness_gate(
         (r"\bafter\s+(?:it|the\s+link)\s+is\s+issued\b|\bafter\s+issuance\b|\bfrom\s+the\s+time\s+it\s+is\s+issued\b",
          "link-expiry start point"),
         (r"\brequest\s+(?:a\s+new|another)\s+link\b", "expired-link recovery action"),
+        (r"\b(?:no further automatic retries|no more automatic retries|after the third retry)\b",
+         "webhook retry stop condition"),
+        (r"\b(?:if no (?:tax registration )?number is configured|field is omitted)\b",
+         "invoice missing-field qualifier"),
+        (r"\bpdf\b.*\bdocx\b.*\b(?:utf-8\s+)?txt\b", "supported upload formats"),
+        (r"\b(?:no larger than|maximum of|up to)\s+\d+(?:\.\d+)?\s*(?:mb|megabytes)\b",
+         "maximum file-size qualifier"),
     ]
     missing = []
     repair_records = {}
@@ -289,6 +297,39 @@ def apply_answer_completeness_gate(
             chunk_id = record.get("chunk_id")
             if isinstance(chunk_id, str) and chunk_id.strip():
                 repair_records[(chunk_id, sentence)] = record
+
+    if answer_is_empty:
+        original_citations = generated.get("citations", [])
+        if not isinstance(original_citations, list) or any(not isinstance(item, str) for item in original_citations):
+            return generated, "Malformed citations prevented extractive answer fallback."
+        cited_ids = set(original_citations)
+        extractive_records = {}
+        for record in relevant_records:
+            chunk_id = record.get("chunk_id")
+            if isinstance(chunk_id, str) and chunk_id in cited_ids:
+                extractive_records[(chunk_id, record["sentence"])] = record
+        if not extractive_records:
+            return generated, None
+        extractive_sentences = list(extractive_records.values())
+        extractive_answer = (
+            "The retrieved documentation states: "
+            + " ".join(record["sentence"] for record in extractive_sentences)
+        )
+        if len(extractive_answer) > 5000:
+            return generated, "The extractive fallback would exceed the supported answer length limit."
+        candidate = {
+            **generated,
+            "answer": extractive_answer,
+            "citations": original_citations,
+            "completeness_repair_applied": True,
+            "completeness_repair_method": "verbatim_relevant_evidence_sentences_empty_answer_fallback",
+        }
+        verified, remaining_reason = apply_answer_completeness_gate(
+            query, safe_evidence, candidate, _allow_repair=False
+        )
+        if remaining_reason is None:
+            return verified, None
+        return verified, remaining_reason
 
     if not missing:
         return generated, None
