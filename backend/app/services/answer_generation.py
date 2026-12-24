@@ -188,6 +188,8 @@ def apply_answer_completeness_gate(
     }
     if "authenticator" in query_terms or "device" in query_terms:
         query_terms.update({"mfa", "multi", "factor", "authentication"})
+    if "subscription" in query_terms or "renewing" in query_terms:
+        query_terms.update({"cancel", "cancellation", "renewal", "refund"})
 
     answer_folded = re.sub(r"\s+", " ", answer.casefold())
     relevant_sentences = []
@@ -230,11 +232,21 @@ def apply_answer_completeness_gate(
          "identity-verification prerequisite"),
         (r"\bworkspace\s+administrator\b", "administrator handoff"),
         (r"\breset\s+mfa\b", "MFA reset action"),
+        (r"\boriginal\s+payment\s+method\b", "refund destination"),
         (r"\bweekends?\b", "weekend-hours exception"),
+        (r"\bmonday\s+to\s+friday\b", "weekday coverage"),
+        (r"\b\d{1,2}:\d{2}\s+to\s+\d{1,2}:\d{2}\s+utc\b",
+         "support-hours time range and timezone"),
+        (r"\brecovery\s+codes?\b", "MFA recovery-code step"),
+        (r"\bsettings\b", "settings navigation"),
+        (r"\bbilling\b", "billing navigation"),
+        (r"\bcancel\s+subscription\b", "cancellation action"),
+        (r"\bstops\s+the\s+next\s+renewal\b", "renewal effect"),
         (r"\b(?:split\s+into\s+multiple|multiple\s+(?:csv\s+)?files)\b",
          "multi-file export condition"),
-        (r"\bafter\s+(?:the\s+)?(?:email|link)\s+(?:is\s+)?sent\b",
+        (r"\bafter\s+(?:it|the\s+link)\s+is\s+issued\b|\bafter\s+issuance\b|\bfrom\s+the\s+time\s+it\s+is\s+issued\b",
          "link-expiry start point"),
+        (r"\brequest\s+(?:a|another)\s+new?\s*link\b", "expired-link recovery action"),
     ]
     missing = []
     seen = set()
