@@ -221,3 +221,93 @@ def test_safety_gate_abstains_on_legacy_and_unapproved_draft_conflict():
     assert reason is not None
     assert safe["evidence_status"] == "insufficient"
     assert safe["citations"] == []
+
+
+
+def test_completeness_gate_blocks_bare_api_limit_and_preserves_abstention():
+    evidence = [{
+        "chunk_id": "api-01",
+        "source_name": "API Limits",
+        "text": (
+            "The public API permits 100 requests per minute per workspace. "
+            "Responses exceeding the limit return HTTP 429 and include a Retry-After header."
+        ),
+    }]
+    generated = {
+        "answer": "100",
+        "evidence_status": "supported",
+        "citations": ["api-01"],
+    }
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What is the API request limit?", evidence, generated
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert safe["citations"] == []
+    assert "numeric value and its unit/time basis" in reason
+    assert "HTTP 429 rate-limit behavior" in reason
+    assert "Retry-After header behavior" in reason
+
+
+def test_completeness_gate_allows_complete_api_limit_answer():
+    evidence = [{
+        "chunk_id": "api-01",
+        "source_name": "API Limits",
+        "text": (
+            "The public API permits 100 requests per minute per workspace. "
+            "Responses exceeding the limit return HTTP 429 and include a Retry-After header."
+        ),
+    }]
+    answer = (
+        "The public API permits 100 requests per minute per workspace. "
+        "Responses exceeding the limit return HTTP 429 and include a Retry-After header."
+    )
+    generated = {
+        "answer": answer,
+        "evidence_status": "supported",
+        "citations": ["api-01"],
+    }
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What is the API request limit?", evidence, generated
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert safe["answer"] == answer
+
+
+def test_completeness_gate_blocks_missing_refund_posting_caveat():
+    evidence = [{
+        "chunk_id": "refund-01",
+        "source_name": "Refund Policy",
+        "text": (
+            "Approved refunds are returned to the original payment method within five business days. "
+            "Bank posting times may vary."
+        ),
+    }]
+    generated = {
+        "answer": "Approved refunds are returned within five business days.",
+        "evidence_status": "supported",
+        "citations": ["refund-01"],
+    }
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "How long does a refund take?", evidence, generated
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert safe["citations"] == []
+    assert "bank-posting caveat" in reason
+
+
+def test_completeness_gate_does_not_change_insufficient_answer():
+    generated = {
+        "answer": "I don't have enough verified information.",
+        "evidence_status": "insufficient",
+        "citations": [],
+    }
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What is the API request limit?",
+        [{"text": "The API permits 100 requests per minute per workspace."}],
+        generated,
+    )
+    assert reason is None
+    assert safe == generated
