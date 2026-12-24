@@ -223,7 +223,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Frontend production build passed in [run 51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439).
 - [x] Browser BFF/E2E passed 6/6 in [run 51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316), including local priority/assignment interaction, approval-without-send and BFF session security.
 
-### M10T - Authenticated ticket intake and triage workspace (CI pending)
+### M10T - Authenticated ticket intake and triage workspace (CI-verified)
 - [x] Add authenticated `/tickets` page using same-origin BFF/httpOnly session; no bearer token is stored in browser storage.
 - [x] Add ticket creation, tenant-filtered queue, status filters, detail view, active assignee lookup, priority/assignee controls and event history.
 - [x] Add active same-tenant assignee lookup API, restricted to admins/reviewers.
@@ -231,7 +231,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Backend suite passed 91 tests, 2 skipped in [run 51562378514](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378514).
 - [x] PostgreSQL RLS passed in [run 51562378648](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378648); dependency audit passed in [51562378579](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378579).
 - [x] Frontend build passed in [run 51562378545](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378545).
-- [ ] Browser BFF/E2E including new authenticated ticket workflow is running in [51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762).
+- [x] Browser BFF/E2E passed 7/7 in [run 51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762), including authenticated ticket create/triage/history, local demo controls, reviewer approval-without-send and BFF session/cross-origin protections.
 
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
