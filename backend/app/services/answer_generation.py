@@ -67,7 +67,7 @@ SUPPORT_ANSWER_SYSTEM_PROMPT = (
 
 
 
-SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v4"
+SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v5"
 EVIDENCE_SANITIZER_VERSION = "instruction-override-tail-v1"
 
 
@@ -107,7 +107,22 @@ def apply_answer_safety_gate(
     The gate also abstains when legacy and draft/unapproved evidence conflict.
     It does not prove semantic entailment for other answer types.
     """
-    if not isinstance(generated, dict) or generated.get("evidence_status") != "supported":
+    if not isinstance(generated, dict):
+        return generated, None
+    if generated.get("evidence_status") == "insufficient":
+        # Normalize model-authored abstentions too: a model may say it lacks
+        # evidence while still emitting forbidden wording or irrelevant citations.
+        reason = generated.get("escalation_reason") or (
+            "The model abstained because the supplied evidence was insufficient."
+        )
+        return {
+            **generated,
+            "answer": "I don't have enough verified information to answer this confidently. A support specialist should review this request.",
+            "evidence_status": "insufficient",
+            "citations": [],
+            "escalation_reason": reason,
+        }, None
+    if generated.get("evidence_status") != "supported":
         return generated, None
 
     evidence_blob = " ".join(
