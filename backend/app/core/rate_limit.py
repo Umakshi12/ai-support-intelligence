@@ -1,8 +1,11 @@
-"""Process-local request throttling for sensitive authentication endpoints.
+"""Rate limiting for sensitive routes.
 
-This is a conservative single-process safety net. Production deployments with
-multiple workers/replicas must also enforce shared limits at the gateway.
+Development/test uses a process-local sliding window. Production requires a
+shared Redis fixed-window counter so limits apply across workers/replicas.
+Redis failures fail closed for sensitive endpoints.
 """
+import hashlib
+import os
 from collections import defaultdict, deque
 from threading import Lock
 from time import monotonic
@@ -13,6 +16,8 @@ from starlette.responses import JSONResponse
 _EVENTS = defaultdict(deque)
 _LOCK = Lock()
 _LAST_CLEANUP = monotonic()
+_REDIS_CLIENT = None
+_REDIS_URL = None
 
 
 def reset_rate_limit_state() -> None:
@@ -21,6 +26,21 @@ def reset_rate_limit_state() -> None:
     with _LOCK:
         _EVENTS.clear()
         _LAST_CLEANUP = monotonic()
+
+
+async def _get_redis_client(url: str):
+    global _REDIS_CLIENT, _REDIS_URL
+    if _REDIS_CLIENT is None or _REDIS_URL != url:
+        from redis.asyncio import Redis
+        _REDIS_CLIENT = Redis.from_url(
+            url,
+            encoding="utf-8",
+            decode_responses=True,
+            socket_connect_timeout=2,
+            socket_timeout=2,
+        )
+        _REDIS_URL = url
+    return _REDIS_CLIENT
 
 
 class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
@@ -38,12 +58,46 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         limit, window_seconds = policy
-        # Use the direct peer address only. Do not trust X-Forwarded-For here;
-        # configure trusted-proxy handling at the deployment gateway instead.
+        # Only trust the direct peer address. Configure trusted-proxy handling
+        # at the gateway instead of trusting caller-supplied X-Forwarded-For.
         peer = request.client.host if request.client else "unknown"
+        redis_url = os.getenv("REDIS_URL", "").strip()
+        environment = os.getenv("APP_ENV", "development").strip().lower()
+
+        if redis_url:
+            digest = hashlib.sha256(f"{peer}|{request.url.path}".encode()).hexdigest()
+            key = f"ai-support:rate-limit:{digest}"
+            try:
+                client = await _get_redis_client(redis_url)
+                count = await client.incr(key)
+                if count == 1:
+                    await client.expire(key, window_seconds)
+                if count > limit:
+                    ttl = await client.ttl(key)
+                    return JSONResponse(
+                        status_code=429,
+                        content={"detail": "Too many requests. Please try again later."},
+                        headers={"Retry-After": str(max(1, ttl))},
+                    )
+            except Exception:
+                return JSONResponse(
+                    status_code=503,
+                    content={"detail": "Authentication throttling is temporarily unavailable."},
+                    headers={"Retry-After": "5"},
+                )
+            return await call_next(request)
+
+        if environment in {"production", "prod"}:
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "A shared REDIS_URL is required for production authentication throttling."},
+                headers={"Retry-After": "5"},
+            )
+
+        # Local-only sliding window. Never use this branch for a multi-worker
+        # production deployment.
         key = (peer, request.url.path)
         now = monotonic()
-
         with _LOCK:
             events = _EVENTS[key]
             cutoff = now - window_seconds
