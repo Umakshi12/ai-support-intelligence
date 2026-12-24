@@ -347,3 +347,18 @@ undefined
 - Completed three-repeat Ollama benchmark run [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304) (25 synthetic cases × 3).
 - Prompt v5 improved answerability and API-limit formatting, but completeness still fails: 64.78% required fact-group coverage and 40% complete-group pass rate.
 - Preserved the failed release decision; customer messaging remains disabled. Detailed results and artifact provenance are in [the completeness report](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
+
+## 2026-12-24
+
+### Added
+- Durable tenant-scoped support-ticket persistence, paginated listing, status filtering and validated lifecycle transitions.
+- Alembic revisions for the support-ticket table and PostgreSQL RLS policy.
+- Interactive fictional-data frontend demo at `/demo`; no external service calls.
+- Diverse 1,000-ticket synthetic corpus generator, stratified splits and structural dataset validator.
+
+### Validation
+- Backend tests: 77 passed, 1 skipped (run 51556190844).
+- PostgreSQL RLS: passed (run 51556190796).
+- Synthetic dataset QA: passed (run 51556190833; artifact 17755561859).
+- Frontend build: passed (run 51555605930); browser E2E selector fix rerun pending.
+- Prompt-v5 answer-completeness quality gate remains failed; customer messaging remains disabled.
