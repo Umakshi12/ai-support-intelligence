@@ -77,8 +77,9 @@ Retrieval tests use a deterministic fake embedding model, so CI does not downloa
 From the repository root:
 ```bash
 python scripts/generate_dataset.py
+python scripts/validate_ticket_dataset.py
 ```
-The generator creates 1,000 fictional tickets and 700/150/150 train/validation/test splits with a fixed seed. The split is deterministic but not stratified. Templates are an initial scaffold and require human review before being treated as a serious benchmark.
+The generator creates 1,000 fictional tickets across eight SaaS support categories and category-stratified 700/150/150 train/validation/test splits with a fixed seed. Run `python scripts/validate_ticket_dataset.py` to check counts, category distribution, split leakage, required fields and synthetic-only hygiene. The records are templated; expected handling labels require independent human review before this is treated as a serious quality benchmark. See [data/README.md](data/README.md).
 
 ## Ticket API
 
