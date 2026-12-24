@@ -54,7 +54,7 @@ def test_unknown_source_returns_422(auth_context):
 
 
 def test_extra_fields_are_rejected(auth_context):
-    payload=valid_payload(); payload["priority"]="urgent"
+    payload=valid_payload(); payload["unexpected_field"]="not-allowed"
     response=auth_context["client"].post("/api/v1/tickets/validate",headers=auth_context["headers"],json=payload)
     assert response.status_code==422
 
