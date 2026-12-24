@@ -491,3 +491,12 @@ This section supersedes earlier milestone snapshots where ticket storage or fron
 - A sequential temporary-SQLite API exercise passed 1,000 creates, 1,000 paginated reads, 100 transitions, event persistence and cross-tenant isolation in [run 51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393).
 - Metrics: create P50/P95 8.629/9.992 ms; list-page P50/P95 6.813/8.725 ms; transition P50/P95 8.875/9.590 ms; sequential create throughput 113.39 requests/second. Full limitations in [the report](../reports/ticket-ingestion-benchmark-2026-12-24.md).
 - This is not a concurrent PostgreSQL or production capacity test. Assignment/priority, cryptographic event tamper evidence, LLM quality and representative human adjudication remain open.
+
+## Shared authentication throttling - 2026-12-24
+
+- Added optional Redis-backed shared fixed-window rate limiting for login, bootstrap and invitation POST routes.
+- Redis counter update and expiry are atomic via Lua. Keys hash the direct peer address and route; caller-provided X-Forwarded-For is not trusted.
+- Development/test retains the process-local sliding-window fallback. When `APP_ENV=production`, a shared `REDIS_URL` is mandatory; missing/unavailable Redis returns HTTP 503 for sensitive routes (fail closed).
+- Added fake-Redis tests and environment template; no Redis service has been connected.
+- Backend suite: 80 passed, 1 skipped in [run 51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093); dependency audit [51558281075](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281075) passed.
+- Remaining: run an ephemeral real-Redis integration/concurrency test and validate trusted-proxy configuration before production.
