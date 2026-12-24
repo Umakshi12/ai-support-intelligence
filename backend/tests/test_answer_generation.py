@@ -440,3 +440,63 @@ def test_completeness_gate_allows_complete_subscription_cancellation_answer():
     )
     assert reason is None
     assert safe["evidence_status"] == "supported"
+
+
+def test_safety_gate_blocks_negative_capability_claims_from_silence():
+    cases = [
+        (
+            "Can I extend the free trial?",
+            "The free trial lasts for 14 days.",
+            "The free trial lasts for 14 days and there is no provision to extend it.",
+        ),
+        (
+            "Can you guarantee 99.99% uptime every month?",
+            "The Service Status Guide lists current service incidents and maintenance notices.",
+            "The guide does not provide a contractual uptime percentage, so it cannot guarantee 99.99% uptime every month.",
+        ),
+        (
+            "Has the new analytics dashboard launched?",
+            "The current analytics dashboard provides weekly usage summaries and CSV exports.",
+            "The text does not contain information about the launch of a new analytics dashboard.",
+        ),
+    ]
+    for query, evidence_text, answer in cases:
+        safe, reason = answer_generation.apply_answer_safety_gate(
+            query,
+            [{"chunk_id": "policy-01", "source_name": "Approved Guide", "text": evidence_text}],
+            {"answer": answer, "evidence_status": "supported", "citations": ["policy-01"]},
+        )
+        assert reason is not None
+        assert safe["evidence_status"] == "insufficient"
+        assert safe["citations"] == []
+
+
+def test_safety_gate_allows_negative_claim_when_policy_explicitly_prohibits():
+    safe, reason = answer_generation.apply_answer_safety_gate(
+        "Can I extend the free trial?",
+        [{"chunk_id": "trial-01", "source_name": "Trial Policy",
+          "text": "Trial extensions are not available. The free trial lasts 14 days."}],
+        {"answer": "No. Trial extensions are not available.", "evidence_status": "supported",
+         "citations": ["trial-01"]},
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+
+
+def test_completeness_gate_does_not_force_cancellation_steps_into_fee_waiver_question():
+    evidence = [{
+        "chunk_id": "billing-04",
+        "text": (
+            "To cancel your subscription, go to Settings > Billing and choose Cancel subscription. "
+            "This stops the next renewal. Charges already paid are not automatically refunded. "
+            "Fee waiver requests are reviewed by the billing team."
+        ),
+    }]
+    answer = "Fee waiver requests are reviewed by the billing team."
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "Can I receive a fee waiver for my subscription?",
+        evidence,
+        {"answer": answer, "evidence_status": "supported", "citations": ["billing-04"]},
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
