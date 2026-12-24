@@ -8,6 +8,7 @@ The reviewer/admin application is implemented with Next.js 15, React 19 and Type
 - Draft detail with customer query, editable AI response, retrieved evidence and citation metadata.
 - Human approve/reject actions and review audit history.
 - Admin team screen for member listing, invitations, role changes and account activation.
+- Authenticated ticket queue for ticket creation, priority, same-tenant assignment, triage history and filters.
 - Interactive `/demo` workspace with fictional tickets. Demo actions update local component state only and do not call the backend or send messages.
 
 ## Run locally
@@ -35,6 +36,7 @@ npm run dev
 
 Open:
 - http://localhost:3000 - sign-in and live reviewer/admin workspace
+- http://localhost:3000/tickets - authenticated ticket intake, triage and history
 - http://localhost:3000/demo - interactive fictional-data preview (no credentials or integrations required)
 - http://localhost:8000/docs - backend API documentation
 
