@@ -602,3 +602,9 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Added an ephemeral Redis 7 service workflow and passed atomic rate-limit integration in [run 51558919732](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919732).
 - Backend suite passed 80 tests, 2 skipped [51558919874](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919874); PostgreSQL RLS passed [51558919883](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919883); dependency audit passed [51558919753](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919753).
 - Remaining security work: trusted-proxy review, sustained multi-client Redis concurrency, password reset, MFA and all-session revocation.
+
+
+## 2026-12-24 - Model comparison and trusted proxy hardening
+- Completed Qwen 2.5 3B three-repeat evaluation [51557758111](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557758111). It improved fact-group coverage to 82.81% and complete-answer rate to 56.25%, but false-answer rate was 55.56% and citation precision/recall 76%. Llama remains baseline; neither model passes release gate. Report: [comparison](../reports/answer-generation-model-comparison-2026-12-24.md).
+- Added trusted-proxy CIDR-aware client IP resolution. Untrusted peers cannot spoof X-Forwarded-For; tests cover multiple proxy hops and malformed input.
+- Backend 85 passed, 2 skipped [51559765690](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765690); PostgreSQL RLS [51559765683](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765683); dependency audit [51559765616](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765616) passed.
