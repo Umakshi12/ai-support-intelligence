@@ -315,7 +315,14 @@ def apply_answer_completeness_gate(
     if answer_is_empty:
         original_citations = generated.get("citations", [])
         if not isinstance(original_citations, list) or any(not isinstance(item, str) for item in original_citations):
-            return generated, "Malformed citations prevented extractive answer fallback."
+            reason = "Malformed citations prevented extractive answer fallback."
+            return {
+                **generated,
+                "answer": "I don't have enough verified information to provide a complete answer. A support specialist should review the cited policy details.",
+                "evidence_status": "insufficient",
+                "citations": [],
+                "escalation_reason": reason,
+            }, reason
         cited_ids = set(original_citations)
         extractive_records = {}
         for record in relevant_records:
@@ -340,7 +347,14 @@ def apply_answer_completeness_gate(
             + " ".join(record["sentence"] for record in extractive_sentences)
         )
         if len(extractive_answer) > 5000:
-            return generated, "The extractive fallback would exceed the supported answer length limit."
+            reason = "The extractive fallback would exceed the supported answer length limit."
+            return {
+                **generated,
+                "answer": "I don't have enough verified information to provide a complete answer. A support specialist should review the cited policy details.",
+                "evidence_status": "insufficient",
+                "citations": [],
+                "escalation_reason": reason,
+            }, reason
         candidate = {
             **generated,
             "answer": extractive_answer,
