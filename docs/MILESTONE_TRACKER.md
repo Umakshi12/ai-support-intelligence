@@ -582,8 +582,8 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Three-repeat v4 evaluation completed in [run 51393265007](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393265007): 75 observations, answerability accuracy 100%, false-answer rate 0%, escalation recall 100%.
 - [x] Completeness failed: required-fact-group coverage 58.65%; complete-group pass rate 31.25%. Several answers were bare numbers or omitted material conditions. Full findings are in [the evaluation report](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
 - [x] Upgrade the system prompt to `support-answer-grounding-v5` with explicit completeness instructions and regression assertions.
-- [ ] Verify v5 backend, browser, PostgreSQL RLS and dependency workflows on the final commit.
-- [ ] Complete a fresh three-repeat v5 live evaluation and inspect all 75 outputs.
+- [x] Verify backend, browser BFF E2E, PostgreSQL RLS and dependency workflows for the current safety/completeness guard code (runs 51568809488, 51568809454, 51568809509 and 51568809557).
+- [x] Complete the fresh v1.1 three-repeat Llama and Qwen live evaluations and inspect all 75 outputs per model; results archived in the model comparison report.
 - [ ] Independently adjudicate factual claims and cited evidence; no customer-facing pilot until accepted.
 
 
