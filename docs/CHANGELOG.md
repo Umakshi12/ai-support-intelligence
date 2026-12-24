@@ -342,3 +342,8 @@ undefined
 - Upgraded the generation prompt to `support-answer-grounding-v5` to preserve units, scope, conditions, exceptions, time windows and procedural details; added prompt contract assertions.
 - Backend suite passed 75 tests with 1 skipped on commit `260baa615ee665084ecbda804c55f16ad8222753`; dependency audit passed. PostgreSQL RLS and browser workflows are pending. V5 live three-repeat evaluation is running (51404227304).
 - No semantic-entailment or release-readiness claim is made.
+
+## 2026-12-24 - M10M prompt v5 live evaluation
+- Completed three-repeat Ollama benchmark run [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304) (25 synthetic cases × 3).
+- Prompt v5 improved answerability and API-limit formatting, but completeness still fails: 64.78% required fact-group coverage and 40% complete-group pass rate.
+- Preserved the failed release decision; customer messaging remains disabled. Detailed results and artifact provenance are in [the completeness report](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
