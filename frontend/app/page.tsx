@@ -229,6 +229,7 @@ export default function Home() {
         <div className="sidebar-brand"><div className="brand-mark small">SI</div><div><strong>Support Intelligence</strong><span>REVIEW WORKSPACE</span></div></div>
         <div className="nav-label">WORKSPACE</div>
         <button className={section === "reviews" ? "nav-item active" : "nav-item"} onClick={() => setSection("reviews")}><span className="nav-icon">▤</span> Review inbox <span className="nav-count">{drafts.filter((d) => d.review_status === "pending_review").length}</span></button>
+        <Link className="nav-item" href="/tickets"><span className="nav-icon">▣</span> Ticket queue</Link>
         {user.role === "admin" && <button className={section === "members" ? "nav-item active" : "nav-item"} onClick={() => { setSection("members"); void loadMembers(token).catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load members.")); }}><span className="nav-icon">♙</span> Team members</button>}
         <div className="sidebar-bottom"><div className="connection"><span className="status-dot" /> API connected</div><div className="user-block"><div className="avatar">{user.email.slice(0, 1).toUpperCase()}</div><div className="user-meta"><strong>{user.email}</strong><span>{user.role} · {user.tenant_id}</span></div><button className="signout" onClick={signOut} title="Sign out">↗</button></div></div>
       </aside>
