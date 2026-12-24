@@ -43,15 +43,9 @@ def test_redis_rate_limit_is_shared_backend_and_returns_retry_after(monkeypatch)
         def __init__(self):
             self.counts = {}
 
-        async def incr(self, key):
+        async def eval(self, _script, _key_count, key, _window):
             self.counts[key] = self.counts.get(key, 0) + 1
-            return self.counts[key]
-
-        async def expire(self, key, seconds):
-            return True
-
-        async def ttl(self, key):
-            return 60
+            return self.counts[key], 60
 
     fake = FakeRedis()
 
