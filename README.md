@@ -51,7 +51,7 @@ Open http://127.0.0.1:8000/docs
 
 ### Environment and authentication throttling
 
-Copy `backend/.env.example` to `backend/.env` and replace the signing/bootstrap placeholders with private random values before running the API. In local development, the sensitive-route limiter is process-local. **Production requires a shared Redis instance**: set `APP_ENV=production` and `REDIS_URL=redis://...`. Production authentication and invitation routes fail closed with HTTP 503 if shared Redis is missing or unavailable; Redis uses atomic fixed-window counters across workers. Do not expose Redis publicly or commit credentials.
+Copy `backend/.env.example` to `backend/.env` and replace the signing/bootstrap placeholders with private random values before running the API. In local development, the sensitive-route limiter is process-local. **Production requires a shared Redis instance**: set `APP_ENV=production` and `REDIS_URL=redis://...`. Production authentication and invitation routes fail closed with HTTP 503 if shared Redis is missing or unavailable; Redis uses atomic fixed-window counters across workers. Do not expose Redis publicly or commit credentials. If the API is behind a controlled reverse proxy, set `TRUSTED_PROXY_CIDRS` to the exact proxy CIDRs; forwarded client IPs are ignored from untrusted peers. Configure the proxy to overwrite or safely append `X-Forwarded-For`.
 
 ### Start the frontend
 
