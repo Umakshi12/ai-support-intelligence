@@ -385,3 +385,9 @@ undefined
 - Added reviewer/admin triage endpoint, list filters and structured before/after audit event details.
 - Added migration 0007 and API reference. Frontend demo now supports local-only priority and assignment interactions.
 - Backend, PostgreSQL RLS, frontend build and dependency audit passed; browser E2E pending.
+
+
+### 2026-12-24 - Authenticated ticket workspace
+- Added live `/tickets` page with ticket creation, queue filters, detail, priority, same-tenant assignment and event history.
+- Added protected active-assignee lookup API. Uses same-origin BFF session; no external messaging integration.
+- Backend 91 passed, 2 skipped; PostgreSQL RLS, dependency audit, frontend build and browser E2E 7/7 passed.
