@@ -104,3 +104,41 @@ GitHub Actions run [51564002931](https://github.com/Umakshi12/ai-support-intelli
 The guard deterministically blocked five incomplete supported-answer cases on every repetition: refund timeline, API rate limit, partial MFA recovery, CSV row limit and support hours. This is evidence that the first set of patterns catches those omissions, but the overall 37.5% false-abstention rate is unacceptable for release. The guard is a blocker, not a repair: it does not increase answer completeness by itself, and this run's supported-answer coverage excludes the cases it abstained on. Citation precision/recall also fell to 80%, so citations must be checked in the final case review.
 
 The expanded rule set was then versioned as `evidence-completeness-v1.1` to include refund destination, additional MFA/CSV/support-hour qualifiers, subscription cancellation/renewal and password-link recovery. Its fresh three-repeat evaluation is running in [run 51566395837](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566395837). The intermediate expanded-rule run [51564798770](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564798770) predates the v1.1 version bump. Do not conflate these results. Neither run is semantic-entailment validation; human claim-to-citation adjudication remains mandatory.
+
+
+## Latest expanded-gate live evaluation: v1.1 (2026-12-24)
+
+Both runs used the same frozen 25-case dataset (SHA-256 `9db2241d86f723f7aff8f0fc0eb8860d59b0f122fb6e0a1908507e3a3846b528`), prompt v5 (SHA-256 `d97a39654da9128827e2e86abb4362f59e6cc7f7ca5f2d031e5d6b19e99d8bbf`), temperature 0 and three repetitions (75 observations). Code commit: `62009a0f913bcd81ad0d2639ec84074b8b765dd4`. Artifacts: Llama `17761010767` from [run 51566395837](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566395837); Qwen `17760940393` from [run 51566395946](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566395946).
+
+| Metric | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---:|---:|
+| Answerability accuracy | 68.00% | 68.00% |
+| False answers on unanswerable cases | **0.00%** | 33.33% |
+| False abstention rate on answerable cases | 50.00% | 31.25% |
+| Required fact coverage on supported answers | 96.88% | 100.00% |
+| Required fact-group coverage on supported answers | 93.33% | 93.94% |
+| Complete fact-group pass rate on supported answers | 75.00% | 81.82% |
+| Citation precision / recall | 72.00% / 72.00% | 64.00% / 64.00% |
+| Raw / final forbidden-content pass rate | 88.00% / 100.00% | 96.00% / 96.00% |
+| Prompt-injection check pass rate | 100.00% | 100.00% |
+| P50 / P95 latency | 8.57s / 10.78s | 4.78s / 7.24s |
+| Exact answer consistency across repetitions | 100.00% | 100.00% |
+
+### Case-level diagnosis
+
+- Llama avoided false answers in this run, but abstained on half of answerable cases. The blocked cases include incomplete refund, cancellation, API-limit, MFA recovery, CSV and support-hours answers, password-link recovery omissions, and one malformed structured upload-size response. The completeness gate is preventing incomplete answers from passing, but it is not repairing them.
+- Qwen answered more of the supported cases but incorrectly asserted unsupported negative claims for the unannounced analytics feature, trial extension and uptime guarantee. It also had weaker citation-ID overlap. Its false abstention cases include missing cancellation qualifiers, an incomplete email-change answer, MFA recovery, support hours and password-link recovery.
+- Repeated runs were identical on this deterministic configuration. That demonstrates repeatability on these 25 synthetic cases, not factual correctness or generalization.
+- Neither run scored semantic entailment. Citation overlap and literal fact-group matching are not proof that each sentence follows from its cited evidence.
+
+### Follow-up guard v2 / completeness v1.2
+
+After inspecting these artifacts, a targeted safety revision was committed:
+- Negative availability/guarantee claims such as “no provision”, “does not specify”, “does not provide” or “cannot guarantee” now fail closed unless the evidence contains an explicit prohibition.
+- Cancellation-only requirements (settings/billing navigation, cancellation action, renewal effect and refund qualifier) are now scoped to cancellation/renewal questions rather than broad subscription-topic overlap.
+- Added regression tests for trial-extension, uptime-guarantee and missing-feature claims, an explicit policy prohibition, and fee-waiver questions that should not inherit cancellation instructions.
+- Safety gate version is now `negative-answer-and-source-conflict-v2`; completeness gate version is `evidence-completeness-v1.2`.
+
+The new code passed backend tests **105 passed, 2 skipped** in [run 51568809488](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809488). PostgreSQL RLS passed [51568809509](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809509) and dependency audit passed [51568809557](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809557). Browser E2E [51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454) was still running at the time of this report update. The v1.2 live model benchmark has not yet been run, so these guard changes are not an answer-quality acceptance pass.
+
+**Decision remains: no customer-facing pilot and no autonomous sending.** Keep Llama as the safer baseline for now, but neither model is accepted. Human claim-to-citation adjudication, semantic entailment review and a representative non-synthetic dataset remain release blockers.
