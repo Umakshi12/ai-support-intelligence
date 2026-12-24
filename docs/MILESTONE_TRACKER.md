@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10L safety-gate evaluation completed and verified. M10M implementation is committed: 25-case synthetic answer benchmark, structured required-fact groups and deterministic completeness metrics. M10M's v4 three-repeat live evaluation completed (75 observations) but failed completeness acceptance: fact-group coverage 58.65%, full-group pass rate 31.25%. Prompt v5 now requires complete answers; its live re-evaluation and latest CI are pending. Human adjudication and semantic claim-to-citation validation remain open. Application version remains 0.9.0.
+**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Ticket storage remains in-memory. Human adjudication, semantic claim-to-citation validation, durable ticket persistence and release hardening remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -14,14 +14,14 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Ticket API and synthetic data foundation | [x] | Foundation exists; ticket storage remains in-memory |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
-| Grounded AI draft generation | [~] | v4 three-repeat live evaluation completed but answer completeness failed; v5 prompt correction committed and re-evaluation pending; semantic entailment and human adjudication remain open |
+| Grounded AI draft generation | [~] | v5 three-repeat live evaluation: 96% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 64.78% required fact-group coverage and 40% complete-group pass rate; completeness acceptance failed. Semantic entailment and human adjudication remain open |
 | Authentication and tenant isolation | [x] | App-level bearer-auth tenant scope |
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
 | Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
-| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP, admin member management and same-origin BFF/httpOnly-cookie sessions implemented; expanded browser regression workflow is running on the latest commit; deployment hardening remains |
+| Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and same-origin BFF/httpOnly-cookie sessions implemented; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237380); deployment hardening remains |
 | Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision implemented; CI integration passes; production DB role/grant review and schema-upgrade rehearsal remain |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
@@ -162,6 +162,16 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Add one messaging integration only after M8C3 and M9 controls are complete.
 - [ ] Add idempotency, retries, delivery receipts and message-send audit trail.
 - [ ] Add deployment pipeline, environment/secrets management and staging validation.
+
+### M10M - Answer completeness and factual faithfulness (v5 evaluation; acceptance failed)
+- [x] 25-case synthetic benchmark with structured required-fact groups and three-repeat reliability output.
+- [x] Prompt v5 completeness contract and regression assertions.
+- [x] Live Ollama run completed: [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304), code commit `8bf445a746a47a82d1431789854ccf89ae156edb`, dataset `answer-support-qa-v5`, 25 cases × 3 repetitions.
+- [x] Safety checks: false-answer rate on unanswerable cases 0%; escalation recall 100%; citation-ID precision/recall 100%; final forbidden-content and prompt-injection checks 100%.
+- [ ] Completeness acceptance: required fact-group coverage is 64.78%; only 40% of supported answers contain every required fact group. Examples still include bare `10,000`, `No`, and `five business days`.
+- [ ] Independent human claim-to-evidence adjudication; semantic entailment is not scored by the automated benchmark.
+- Report artifact: run 51404227304, artifact `answer-generation-evaluation-51404227304` (ID `17692234398`).
+- Release decision: not approved for customer-facing pilot; human approval remains mandatory and sending stays disabled.
 
 ## How to verify each stage
 
