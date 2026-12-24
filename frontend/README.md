@@ -56,3 +56,8 @@ npm run test:e2e
 ```
 
 The current repository has prior CI evidence for the reviewer/admin frontend and BFF flows. Run the commands above against the latest commit before deployment.
+
+## Latest CI validation
+
+- Production build: [run 51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709) passed.
+- Browser E2E: [run 51557282476](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282476) passed 5/5, including the standalone demo route, reviewer approval without sending, evidence rejection and BFF session/cross-origin checks.
