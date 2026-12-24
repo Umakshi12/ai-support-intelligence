@@ -29,6 +29,11 @@ class TicketRecord(BaseModel):
     human_approval_required: bool = True
 
 
+class TicketStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: TicketStatus
+
+
 class TicketResponse(BaseModel):
     ticket_id: str
     subject: str
@@ -37,3 +42,4 @@ class TicketResponse(BaseModel):
     status: TicketStatus
     human_approval_required: bool
     created_at: datetime
+    updated_at: datetime
