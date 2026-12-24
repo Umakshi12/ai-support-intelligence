@@ -5,6 +5,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 TicketSource = Literal["manual", "email", "api", "csv"]
+TicketPriority = Literal["low", "normal", "high", "urgent"]
 TicketStatus = Literal[
     "received", "validated", "queued_for_analysis", "in_review",
     "approved", "rejected", "resolved", "escalated"
@@ -17,6 +18,7 @@ class TicketCreate(BaseModel):
     subject: str = Field(min_length=5, max_length=200)
     description: str = Field(min_length=10, max_length=5000)
     source: TicketSource = "manual"
+    priority: TicketPriority = "normal"
 
 
 class TicketRecord(BaseModel):
@@ -44,3 +46,10 @@ class TicketResponse(BaseModel):
     human_approval_required: bool
     created_at: datetime
     updated_at: datetime
+
+
+class TicketTriageUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    priority: TicketPriority | None = None
+    assignee_user_id: str | None = Field(default=None, min_length=36, max_length=36)
+    reason: str | None = Field(default=None, max_length=500)
