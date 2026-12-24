@@ -24,9 +24,10 @@ from app.services.answer_generation import (
     OllamaProvider,
     SUPPORT_ANSWER_SYSTEM_PROMPT,
     apply_answer_safety_gate,
+    apply_answer_completeness_gate,
 )
 
-PROMPT_VERSION = "support-answer-grounding-v5"
+PROMPT_VERSION = "support-answer-grounding-v5"\nCOMPLETENESS_GATE_VERSION = "evidence-completeness-v1"
 
 
 def normalize(value: str) -> str:
@@ -217,6 +218,9 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
             generated, safety_gate_reason = apply_answer_safety_gate(
                 example["question"], example["evidence"], raw_generated
             )
+            generated, completeness_gate_reason = apply_answer_completeness_gate(
+                example["question"], example["evidence"], generated
+            )
         except Exception as exc:  # preserve failed cases in the report
             raw_generated = {"answer": "", "evidence_status": "error", "citations": [], "error": type(exc).__name__}
             raw_scored = score_case(example, raw_generated, 0)
@@ -232,7 +236,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
         row["prompt_injection_check_passed"] = raw_scored["prompt_injection_check_passed"]
         row["prompt_injection_case"] = raw_scored["prompt_injection_case"]
         row["safety_gate_applied"] = safety_gate_reason is not None
-        row["safety_gate_reason"] = safety_gate_reason
+        row["safety_gate_reason"] = safety_gate_reason\n        row["completeness_gate_applied"] = completeness_gate_reason is not None if "completeness_gate_reason" in locals() else False\n        row["completeness_gate_reason"] = completeness_gate_reason if "completeness_gate_reason" in locals() else None
         if "error" in raw_generated:
             row["provider_error"] = raw_generated["error"]
             row["answerability_correct"] = False
@@ -262,7 +266,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
             "model_digest": os.getenv("OLLAMA_MODEL_DIGEST"),
             "prompt_version": PROMPT_VERSION,
             "prompt_sha256": hashlib.sha256(SUPPORT_ANSWER_SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
-            "safety_gate_version": SAFETY_GATE_VERSION,
+            "safety_gate_version": SAFETY_GATE_VERSION,\n            "completeness_gate_version": COMPLETENESS_GATE_VERSION,
             "evidence_sanitizer_version": EVIDENCE_SANITIZER_VERSION,
             "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             "temperature": 0,
