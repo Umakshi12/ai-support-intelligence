@@ -562,3 +562,13 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Upgraded the prompt to `support-answer-grounding-v5` and updated the prompt fingerprint version; regression assertions now require completeness instructions.
 - Latest backend suite passed 75 tests with 1 skipped on commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237376); dependency audit passed (run 51404237345). PostgreSQL RLS and browser checks are running.
 - Three-repeat live prompt-v5 evaluation is running in workflow 51404227304. V4 is not accepted for release; semantic entailment and independent human adjudication remain open.
+
+## 2026-12-24 - Prompt v5 answer-quality result and release decision
+
+- Inspected the completed three-repeat live Ollama artifact from [run 51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304), code commit `8bf445a746a47a82d1431789854ccf89ae156edb`.
+- Dataset: 25 synthetic cases × 3 repetitions (75 observations); model `llama3.2:3b`; prompt `support-answer-grounding-v5`.
+- Results: 96% answerability accuracy; 0% false answers on unanswerable cases; 100% escalation recall; 100% citation precision/recall; 64.78% required fact-group coverage; 40% complete fact-group pass rate; P50/P95 latency 6.04s/8.03s.
+- The run completed successfully as a workflow but **failed quality acceptance**. The artifact still contains incomplete responses such as bare `10,000`, `No`, and `five business days`, as well as omitted exceptions and an empty answer.
+- Updated README, canonical milestone tracker, evaluation plan and detailed completeness report. Customer-facing pilot remains blocked; human approval is mandatory and message delivery remains disabled.
+- Latest CI on documentation commit `54b72352cf0830985f1d2d933af1fc09a01b387f`: backend [51404576687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576687), PostgreSQL RLS [51404576520](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576520), dependency audit [51404576555](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576555) all passed. Browser BFF suite [51404237380](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404237380) passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`.
+- Next blockers: fix answer completeness with evidence-aware validation, durable tenant-scoped ticket persistence, 1,000-ticket representative evaluation, operational hardening, deployment and delivery integration behind the existing approval gate.
