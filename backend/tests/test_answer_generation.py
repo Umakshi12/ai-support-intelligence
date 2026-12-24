@@ -642,3 +642,41 @@ def test_completeness_gate_repairs_missing_email_verification_effective_conditio
     assert safe["evidence_status"] == "supported"
     assert "the change takes effect after verification" in safe["answer"]
     assert safe["citations"] == ["account-02"]
+
+
+
+def test_completeness_gate_repairs_structured_supported_answer_from_cited_evidence():
+    evidence = [{
+        "chunk_id": "upload-01",
+        "source_name": "File Upload Guide",
+        "text": (
+            "Knowledge uploads support PDF, DOCX and UTF-8 TXT files. "
+            "Each file must be no larger than 25 MB."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What file size and formats can I upload?",
+        evidence,
+        {
+            "answer": {"max_file_size": "25 MB", "supported_formats": ["PDF", "DOCX", "UTF-8 TXT"]},
+            "evidence_status": "supported",
+            "citations": ["upload-01"],
+        },
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "PDF, DOCX and UTF-8 TXT" in safe["answer"]
+    assert "no larger than 25 MB" in safe["answer"]
+    assert safe["citations"] == ["upload-01"]
+    assert safe["completeness_repair_applied"] is True
+
+
+def test_completeness_gate_abstains_on_empty_answer_without_cited_relevant_evidence():
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "What file size and formats can I upload?",
+        [],
+        {"answer": {}, "evidence_status": "supported", "citations": []},
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert safe["citations"] == []
