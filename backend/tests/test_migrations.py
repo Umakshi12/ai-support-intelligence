@@ -36,7 +36,7 @@ def test_initial_migration_upgrade_check_and_downgrade(tmp_path):
         assert {
             "knowledge_sources", "knowledge_chunks", "knowledge_embeddings",
             "user_accounts", "user_invitations", "revoked_access_tokens",
-            "answer_drafts", "review_audit_events", "alembic_version",
+            "answer_drafts", "review_audit_events", "support_tickets", "alembic_version",
         }.issubset(table_names)
     finally:
         engine.dispose()
