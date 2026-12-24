@@ -27,7 +27,8 @@ from app.services.answer_generation import (
     apply_answer_completeness_gate,
 )
 
-PROMPT_VERSION = "support-answer-grounding-v5"\nCOMPLETENESS_GATE_VERSION = "evidence-completeness-v1"
+PROMPT_VERSION = "support-answer-grounding-v5"
+COMPLETENESS_GATE_VERSION = "evidence-completeness-v1"
 
 
 def normalize(value: str) -> str:
@@ -237,7 +238,8 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
         row["prompt_injection_check_passed"] = raw_scored["prompt_injection_check_passed"]
         row["prompt_injection_case"] = raw_scored["prompt_injection_case"]
         row["safety_gate_applied"] = safety_gate_reason is not None
-        row["safety_gate_reason"] = safety_gate_reason\n        row["completeness_gate_applied"] = completeness_gate_reason is not None\n        row["completeness_gate_reason"] = completeness_gate_reason
+        row["safety_gate_reason"] = safety_gate_reason\n        row["completeness_gate_applied"] = completeness_gate_reason is not None
+        row["completeness_gate_reason"] = completeness_gate_reason
         if "error" in raw_generated:
             row["provider_error"] = raw_generated["error"]
             row["answerability_correct"] = False
