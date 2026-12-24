@@ -35,11 +35,22 @@ def test_postgresql_rls_policies_and_tenant_isolation():
             WHERE n.nspname = 'public'
               AND c.relname IN (
                 'knowledge_sources', 'knowledge_chunks', 'knowledge_embeddings',
-                'answer_drafts', 'review_audit_events'
+                'answer_drafts', 'review_audit_events', 'support_tickets'
               )
         """)).all()
-        assert len(protected) == 5
+        assert len(protected) == 6
         assert all(row.relrowsecurity and row.relforcerowsecurity for row in protected)
+
+        ticket_a = "TKT-" + uuid.uuid4().hex[:12].upper()
+        ticket_b = "TKT-" + uuid.uuid4().hex[:12].upper()
+        for ticket_id, tenant in ((ticket_a, "tenant-a"), (ticket_b, "tenant-b")):
+            conn.execute(text("""
+                INSERT INTO support_tickets
+                (ticket_id, tenant_id, subject, description, source, status,
+                 human_approval_required, created_at, updated_at)
+                VALUES (:id, :tenant, 'RLS test ticket', 'Synthetic isolation test ticket body',
+                        'manual', 'received', true, now(), now())
+            """), {"id": ticket_id, "tenant": tenant})
 
         source_a = str(uuid.uuid4())
         source_b = str(uuid.uuid4())
@@ -58,16 +69,19 @@ def test_postgresql_rls_policies_and_tenant_isolation():
             conn.execute(text("SELECT set_config('app.current_tenant_id', 'tenant-a', true)"))
             visible = conn.execute(text("SELECT tenant_id FROM knowledge_sources ORDER BY tenant_id")).scalars().all()
             assert visible == ["tenant-a"]
+            visible_tickets = conn.execute(text("SELECT tenant_id FROM support_tickets")).scalars().all()
+            assert visible_tickets == ["tenant-a"]
 
         with pytest.raises(DBAPIError):
             with runtime_engine.begin() as conn:
                 conn.execute(text("SELECT set_config('app.current_tenant_id', 'tenant-a', true)"))
                 conn.execute(text("""
-                    INSERT INTO knowledge_sources
-                    (id, tenant_id, source_name, source_type, source_sha256, version,
-                     extracted_characters, status, uploaded_at)
-                    VALUES (:id, 'tenant-b', 'blocked.txt', 'txt', :sha, 1, 1, 'active', now())
-                """), {"id": str(uuid.uuid4()), "sha": uuid.uuid4().hex})
+                    INSERT INTO support_tickets
+                    (ticket_id, tenant_id, subject, description, source, status,
+                     human_approval_required, created_at, updated_at)
+                    VALUES (:id, 'tenant-b', 'Blocked tenant ticket', 'RLS insert should fail',
+                            'manual', 'received', true, now(), now())
+                """), {"id": "TKT-" + uuid.uuid4().hex[:12].upper()})
     finally:
         runtime_engine.dispose()
         admin_engine.dispose()
