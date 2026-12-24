@@ -399,6 +399,7 @@ def create_answer_draft(
         raise HTTPException(status_code=502, detail="Generation provider returned an invalid response.")
 
     generated, _safety_gate_reason = apply_answer_safety_gate(query, evidence, generated)
+    generated, _completeness_gate_reason = apply_answer_completeness_gate(query, evidence, generated)
 
     allowed = {item["chunk_id"]: item for item in evidence}
     raw_citations = generated.get("citations", [])
