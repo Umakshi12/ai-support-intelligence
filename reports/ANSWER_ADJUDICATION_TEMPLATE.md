@@ -31,10 +31,10 @@ Use this worksheet with a specific archived JSON evaluation report. Do not fill 
 
 ## Case adjudication
 
-Latest comparison references (v1.5, safety gate v4):
-- Llama 3.2 3B: [run 51593142546](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593142546), artifact 17770678943 (SHA-256 `a19686ed9604940207cb77b5194c3e9ff4045cc96719cdab9c1b216f6bcc5ee9`).
-- Qwen 2.5 3B: [run 51593142397](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593142397), artifact 17771372367 (SHA-256 `ee9e245b9fb091fee0a4628b4697cad4e6abc14e592ae4591b3f7c726b544b68`).
-- Both ran the frozen 25-case dataset three times (75 observations/model). Both achieved 100% answerability accuracy, zero false answers, zero false abstentions and 100% complete fact-group pass rate. Llama citation precision/recall: 100%/100%; Qwen: 96%/96%. Exact answer consistency across repetitions: Llama 96%, Qwen 100%; answerability/escalation decisions were 100% consistent.
+Latest comparison references (exact-current-code v1.6, safety gate v5):
+- Llama 3.2 3B: [run 51596426872](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426872), artifact 17773112602 (SHA-256 `5184079ac9a5e176ff599f14a6639083d38be1b6ca09f54e60d9ddbed652b72f`).
+- Qwen 2.5 3B: [run 51596426874](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426874), artifact 17773246797 (SHA-256 `15573b7a21772354ca3056380cfad4e638d3ef3a1a360f21707300177d36969c`).
+- Both ran the frozen 25-case dataset three times (75 observations/model). Both achieved 100% answerability, zero false answers/abstentions, 100% complete fact-group pass, 100% citation precision/recall, 100% final forbidden-content and prompt-injection checks. Llama P95 9.27s; Qwen P95 13.07s. Exact answer consistency: Llama 96%, Qwen 100%.
 - Both artifacts require human adjudication; semantic entailment was not scored. Review each of the 25 unique cases once per model and verify every material claim against the exact cited evidence.
 
 | Case ID | Llama answer support | Llama citation support | Llama escalation | Qwen answer support | Qwen citation support | Qwen escalation | Reviewer notes |
