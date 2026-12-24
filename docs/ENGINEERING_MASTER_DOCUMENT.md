@@ -516,3 +516,11 @@ This section supersedes earlier milestone snapshots where ticket storage or fron
 - Added structured before/after triage event details to the existing append-only application event history and Alembic revision `0007_ticket_triage`.
 - API reference: [TICKET_API.md](TICKET_API.md). Frontend `/demo` includes browser-local priority and assignee controls; no server connection is used by that preview.
 - Validation: backend 89 passed, 2 skipped [51561150446](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150446); PostgreSQL RLS [51561150431](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150431); frontend build [51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439); dependency audit [51561150392](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150392). Browser E2E is still running in [51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316).
+
+## Authenticated ticket workspace - 2026-12-24
+
+- Added the live Next.js `/tickets` page using the same-origin BFF and httpOnly session. It supports create, tenant-filtered list, status filters, details, priority, assignee and event history.
+- Added a protected active-member lookup for reviewer/admin triage selectors. Ticket assignment is restricted to active members in the same tenant.
+- Browser test verifies sign-in, ticket creation, urgent priority, same-tenant assignment and triage audit history. Browser suite passed 7/7 in [run 51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762).
+- Backend 91 passed, 2 skipped [51562378514](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378514); PostgreSQL RLS [51562378648](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378648); frontend build [51562378545](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378545); dependency audit [51562378579](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378579) passed.
+- API reference: [TICKET_API.md](TICKET_API.md). No customer messaging or external provider is connected.
