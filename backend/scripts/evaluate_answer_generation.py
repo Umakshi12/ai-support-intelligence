@@ -1,7 +1,8 @@
 """Run a reproducible Ollama support-answer evaluation against a small gold set.
 
-This benchmark reports deterministic contract/coverage indicators only. It does
-not claim semantic entailment or replace independent human review.
+This benchmark reports deterministic contract/coverage indicators only and applies
+an evidence-completeness guard before scoring. It does not claim semantic entailment
+or replace independent human review.
 """
 from __future__ import annotations
 
