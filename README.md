@@ -88,9 +88,10 @@ Tickets are persisted in the configured database and always scoped to the authen
 - `POST /api/v1/tickets`: create a durable ticket.
 - `GET /api/v1/tickets?limit=50&offset=0&status=received`: list the current tenant's tickets with pagination and optional status filter.
 - `GET /api/v1/tickets/{ticket_id}`: fetch one ticket inside the authenticated tenant.
-- `PATCH /api/v1/tickets/{ticket_id}/status`: move a ticket through the validated lifecycle (invalid transitions return HTTP 409).
+- `PATCH /api/v1/tickets/{ticket_id}/status`: move a ticket through the validated lifecycle (invalid transitions return HTTP 409); an optional `reason` is recorded.
+- `GET /api/v1/tickets/{ticket_id}/events`: read the tenant-scoped creation/status history, including actor and transition reason.
 
-Ticket lifecycle: received → validated → queued_for_analysis → in_review → approved/rejected/escalated → resolved, with explicit allowed transitions enforced by the API. Every ticket retains `human_approval_required=true`. Ticket approval is a workflow state only; it does not send a customer message.
+Ticket lifecycle: received → validated → queued_for_analysis → in_review → approved/rejected/escalated → resolved, with explicit allowed transitions enforced by the API. Every ticket retains `human_approval_required=true`. Lifecycle events are append-only through the application API, but are not cryptographically tamper-evident against a database administrator. Ticket approval is a workflow state only; it does not send a customer message.
 
 Run `alembic upgrade head` from `backend/` to apply the new `0003_support_tickets` and `0004_support_tickets_rls` migrations when using a migration-managed database. Local development startup continues to create missing tables automatically unless `AUTO_CREATE_SCHEMA=false`.
 
