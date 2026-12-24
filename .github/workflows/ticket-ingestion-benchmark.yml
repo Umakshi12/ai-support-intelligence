@@ -1,0 +1,43 @@
+name: 1000-ticket API benchmark
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/scripts/benchmark_ticket_ingestion.py"
+      - "backend/app/api/routes/tickets.py"
+      - "backend/app/models/ticket.py"
+      - "scripts/generate_dataset.py"
+      - ".github/workflows/ticket-ingestion-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Generate and validate the synthetic corpus
+        run: |
+          python scripts/generate_dataset.py
+          python scripts/validate_ticket_dataset.py
+      - name: Exercise 1,000 tickets through the API
+        run: |
+          python backend/scripts/benchmark_ticket_ingestion.py \
+            --dataset data/raw/tickets_1000.jsonl \
+            --output reports/ticket-ingestion-benchmark.json
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-ingestion-benchmark
+          path: reports/ticket-ingestion-benchmark.json
+          retention-days: 30
