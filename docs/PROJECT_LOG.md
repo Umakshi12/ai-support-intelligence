@@ -572,3 +572,12 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Updated README, canonical milestone tracker, evaluation plan and detailed completeness report. Customer-facing pilot remains blocked; human approval is mandatory and message delivery remains disabled.
 - Latest CI on documentation commit `54b72352cf0830985f1d2d933af1fc09a01b387f`: backend [51404576687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576687), PostgreSQL RLS [51404576520](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576520), dependency audit [51404576555](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576555) all passed. Browser BFF suite [51404237380](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404237380) passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`.
 - Next blockers: fix answer completeness with evidence-aware validation, durable tenant-scoped ticket persistence, 1,000-ticket representative evaluation, operational hardening, deployment and delivery integration behind the existing approval gate.
+
+## 2026-12-24 - Durable ticket storage, demo UI and 1,000-ticket corpus
+
+- Replaced the in-memory ticket dictionary with tenant-scoped SQLAlchemy persistence and explicit ticket lifecycle transitions.
+- Added Alembic revisions 0003 (support ticket table) and 0004 (ticket RLS). Froze migration 0001 to the original schema so future models are created only by their own revision.
+- Validation: backend [51556190844](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190844) passed 77 tests (1 skipped); PostgreSQL RLS [51556190796](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190796) passed.
+- Added interactive fictional-data frontend preview at `/demo`; no backend or external provider calls. Frontend build passed [51555605930](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51555605930). Browser test selector correction is awaiting rerun.
+- Expanded synthetic ticket generator to 1,000 unique cases with stratified splits; dataset QA passed [51556190833](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190833). Artifact ID `17755561859`; labels still need human review.
+- No external integrations were connected. Human approval remains mandatory and customer messaging stays disabled.
