@@ -371,8 +371,13 @@ def test_runner_applies_and_reports_evidence_completeness_gate():
     }]}
     report = answer_eval.run(dataset, IncompleteProvider())
     case = report["cases"][0]
-    assert case["completeness_gate_applied"] is True
-    assert case["evidence_status"] == "insufficient"
-    assert case["citations"] == []
-    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1.2"
-    assert report["metrics"]["completeness_gate_block_rate"] == 1.0
+    assert case["completeness_gate_applied"] is False
+    assert case["completeness_repair_applied"] is True
+    assert case["evidence_status"] == "supported"
+    assert "100 requests per minute per workspace" in case["answer"]
+    assert "HTTP 429" in case["answer"]
+    assert "Retry-After header" in case["answer"]
+    assert case["citations"] == ["api-01"]
+    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1.3-extractive-repair"
+    assert report["metrics"]["completeness_gate_block_rate"] == 0.0
+    assert report["metrics"]["evidence_only_repair_rate"] == 1.0
