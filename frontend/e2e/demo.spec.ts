@@ -5,7 +5,7 @@ test("demo workspace is usable without a backend session", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Review inbox" })).toBeVisible();
   await expect(page.getByText("TKT-1048").first()).toBeVisible();
-  await expect(page.getByText("Refund not received after cancellation")).toBeVisible();
+  await expect(page.getByText("Refund not received after cancellation").first()).toBeVisible();
   await expect(page.getByText("Delivery is disabled")).toBeVisible();
 
   await page.getByRole("button", { name: /Approve draft/ }).click();
