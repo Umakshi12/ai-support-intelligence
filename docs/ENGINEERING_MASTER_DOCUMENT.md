@@ -11,7 +11,30 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current implementation status: Milestone 8C2 implemented and CI-verified in run 51026248269
+## Current status snapshot (2026-12-24)
+
+The project has reached a tested engineering MVP with a working reviewer/admin frontend. It is not approved for customer-facing production use.
+
+### Verified engineering
+- FastAPI backend and Next.js reviewer/admin workspace with authenticated ticket intake, triage, evidence review, draft editing, approval/rejection and audit history.
+- Tenant-scoped SQLAlchemy persistence, PostgreSQL RLS integration, Redis-backed authentication throttling, same-origin BFF/httpOnly sessions and exact-content server-side approval authorization.
+- PDF, DOCX and UTF-8 TXT ingestion; semantic, BM25 and hybrid retrieval; local Ollama answer generation; citation allow-listing and fail-closed safety/completeness checks.
+- 1,000-ticket synthetic corpus and sequential SQLite API exercise completed. These do not establish production concurrency or AI-resolution quality.
+- Latest backend suite: 106 passed, 2 skipped [run 51589681859](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589681859).
+- PostgreSQL RLS integration passed [run 51589681939](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589681939); dependency audit passed [run 51589681857](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589681857); browser BFF E2E passed 7/7 [run 51589375477](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589375477).
+
+### Answer-quality status
+- Final v1.2 evaluation (25 synthetic cases × 3 repetitions per model): Llama 3.2 3B achieved 68% answerability accuracy, 0% false answers and 50% false abstentions; Qwen 2.5 3B achieved 80%, 11.11% and 25%, respectively. Citation precision/recall was 72%/72% for Llama and 68%/68% for Qwen.
+- Neither model passes acceptance. The Qwen false answer was the unanswerable `trial-extension` case; semantic entailment was not scored and human claim-to-citation adjudication is required. See [model comparison report](../reports/answer-generation-model-comparison-2026-12-24.md).
+- Follow-up v1.3 work adds verbatim evidence-only completeness repair and safety-gate v3 protection for unsupported trial-extension denials. Fresh Llama [run 51589368318](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589368318) and Qwen [run 51589368293](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51589368293) evaluations are pending; do not treat this experiment as quality acceptance.
+
+### Release disposition and remaining blockers
+- Human approval remains mandatory; automated sending is disabled and no customer messaging integrations are connected.
+- Production hosting, CI/CD deployment, backups/restore rehearsal, monitoring/alerting, password reset/MFA/session revocation, tamper-evident audit, concurrent PostgreSQL load testing, manual accessibility/UX review, and owner approval remain open.
+- OCR and pgvector/ANN are deferred until user demand and measured scale justify them.
+
+
+## Historical implementation snapshot: Milestone 8C2 implemented and CI-verified in run 51026248269
 ### Implemented
 - FastAPI application, health endpoint and ticket validation/in-memory ticket endpoints.
 - PDF, DOCX and UTF-8 TXT parsing with extension/signature checks and a 10 MiB upload limit.
