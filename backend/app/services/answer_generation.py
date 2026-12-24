@@ -246,7 +246,7 @@ def apply_answer_completeness_gate(
          "multi-file export condition"),
         (r"\bafter\s+(?:it|the\s+link)\s+is\s+issued\b|\bafter\s+issuance\b|\bfrom\s+the\s+time\s+it\s+is\s+issued\b",
          "link-expiry start point"),
-        (r"\brequest\s+(?:a|another)\s+new?\s*link\b", "expired-link recovery action"),
+        (r"\brequest\s+(?:a\s+new|another)\s+link\b", "expired-link recovery action"),
     ]
     missing = []
     seen = set()
