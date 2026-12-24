@@ -8,6 +8,7 @@ A production-minded AI support operations platform for SaaS teams. It is designe
 
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
+- [Release readiness checklist](docs/RELEASE_READINESS.md): verified baseline, release blockers and exit criteria.
 - [Local testing guide](docs/TESTING_GUIDE.md): run tests and exercise the APIs yourself.
 - [Engineering master document](docs/ENGINEERING_MASTER_DOCUMENT.md): canonical technical record.
 - [Security threat model](docs/THREAT_MODEL.md): assets, trust boundaries, threat register and release-blocking gaps.
