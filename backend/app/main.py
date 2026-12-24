@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.core.rate_limit import SensitiveRouteRateLimitMiddleware
+from app.core.rate_limit import SensitiveRouteRateLimitMiddleware, close_rate_limit_redis
 
 from app.core.config import settings
 from app.core.database import Base, engine
@@ -54,3 +54,8 @@ def health_check():
         "service": settings.app_name,
         "version": settings.version,
     }
+
+
+@app.on_event("shutdown")
+async def close_shared_rate_limit_client():
+    await close_rate_limit_redis()
