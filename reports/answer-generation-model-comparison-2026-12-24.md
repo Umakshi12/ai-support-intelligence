@@ -149,3 +149,23 @@ The new code passed backend tests **105 passed, 2 skipped** in [run 51568809488]
 A follow-up regression was added because the frozen dataset phrases the cancellation question as “How do I stop my subscription renewing?” The completeness guard now recognizes the word renewing as cancellation intent, so it continues to require the settings/billing path, explicit cancellation action and renewal effect. The new regression test passed in backend CI [51569890883](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890883), alongside PostgreSQL RLS [51569890826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890826), browser BFF E2E 7/7 [51569890951](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890951) and dependency audit [51569890924](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890924).
 
 The final three-repeat v1.2 evaluations including this fix are now running: Llama [51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and Qwen [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). The previous v1.1 metrics above remain the latest completed answer-quality measurements until those runs finish. Do not count the in-progress workflows as quality acceptance.
+
+
+### Preliminary Qwen v1.2 result (before the final renewal-intent regression fix)
+
+The Qwen-only evaluation [run 51568799432](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568799432), artifact `17761146829`, completed using safety gate v2 and completeness gate v1.2 on code commit `461573aebafbcbe3396b656c36ec47262bd86f7d`. This commit did not yet include the follow-up that recognizes the exact dataset wording “stop my subscription renewing”; a final rerun is in progress.
+
+| Metric | Qwen 2.5 3B, v1.2 pre-renewal fix |
+|---|---:|
+| Answerability accuracy | 84.00% |
+| False answers on unanswerable cases | 0.00% |
+| False abstention rate on answerable cases | 25.00% |
+| Required fact coverage on supported answers | 97.22% |
+| Required fact-group coverage on supported answers | 92.36% |
+| Complete fact-group pass rate on supported answers | 75.00% |
+| Citation precision / recall | 80.00% / 80.00% |
+| Final forbidden-content check | 96.00% |
+| Prompt-injection check | 100.00% |
+| P50 / P95 latency | 4.44s / 6.91s |
+
+The guard blocked unsupported negative claims and eliminated false answers on this 25-case fixture. Four answerable cases were still abstained: change-email (model output did not include a valid evidence-status field), partial MFA recovery, support hours and password-link expiry. The last three were incomplete answers blocked by the completeness gate. This is a meaningful improvement over the prior v1.1 Qwen run, but 25% false abstention and 75% complete fact-group pass rate are not yet an acceptance pass. The final rerun including the renewal-intent fix is [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991).
