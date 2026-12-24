@@ -374,5 +374,5 @@ def test_runner_applies_and_reports_evidence_completeness_gate():
     assert case["completeness_gate_applied"] is True
     assert case["evidence_status"] == "insufficient"
     assert case["citations"] == []
-    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1"
+    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1.1"
     assert report["metrics"]["completeness_gate_block_rate"] == 1.0
