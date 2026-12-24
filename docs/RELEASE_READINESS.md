@@ -16,7 +16,7 @@ This document separates completed engineering from the work that still requires 
 - Latest backend suite: 105 passed, 2 skipped in [run 51568809488](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809488).
 - PostgreSQL RLS integration passed [run 51568809509](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809509).
 - Dependency audit passed [run 51568809557](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809557).
-- Browser BFF E2E [run 51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454) was still running when this checklist was written; do not count it as passed until the run concludes successfully.
+- Browser BFF E2E passed 7/7 in [run 51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454).
 
 ## Release blockers
 
