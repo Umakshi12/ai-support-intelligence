@@ -87,7 +87,6 @@ def submit_ticket(
         created_at=record.created_at,
     ))
     db.commit()
-    db.refresh(row)
     return _response(row)
 
 
