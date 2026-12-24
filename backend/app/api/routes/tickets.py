@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.identity import UserAccount
 from app.models.ticket import SupportTicket, TicketStatusEvent
-from app.schemas.ticket import TicketCreate, TicketRecord, TicketResponse, TicketStatusUpdate
+from app.schemas.ticket import TicketCreate, TicketRecord, TicketResponse, TicketStatusUpdate, TicketTriageUpdate
 
 router = APIRouter(prefix="/api/v1/tickets", tags=["tickets"])
 
@@ -33,6 +33,8 @@ def _response(row: SupportTicket) -> TicketResponse:
         source=row.source,
         status=row.status,
         human_approval_required=row.human_approval_required,
+        priority=row.priority,
+        assignee_user_id=row.assignee_user_id,
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
@@ -71,6 +73,8 @@ def submit_ticket(
         source=record.source,
         status=record.status,
         human_approval_required=True,
+        priority=record.priority,
+        assignee_user_id=None,
         created_at=record.created_at,
         updated_at=record.created_at,
     )
@@ -84,6 +88,7 @@ def submit_ticket(
         previous_status=None,
         new_status="received",
         reason=None,
+        details_json=None,
         created_at=record.created_at,
     ))
     db.commit()
@@ -95,6 +100,8 @@ def list_tickets(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     ticket_status: str | None = Query(default=None, alias="status"),
+    priority: str | None = Query(default=None),
+    assignee_user_id: str | None = Query(default=None),
     db: Session = Depends(get_db),
     user: UserAccount = Depends(get_current_user),
 ):
@@ -103,6 +110,12 @@ def list_tickets(
         if ticket_status not in _ALLOWED_TRANSITIONS:
             raise HTTPException(status_code=422, detail="Unknown ticket status.")
         query = query.where(SupportTicket.status == ticket_status)
+    if priority is not None:
+        if priority not in {"low", "normal", "high", "urgent"}:
+            raise HTTPException(status_code=422, detail="Unknown ticket priority.")
+        query = query.where(SupportTicket.priority == priority)
+    if assignee_user_id is not None:
+        query = query.where(SupportTicket.assignee_user_id == assignee_user_id)
     rows = db.scalars(
         query.order_by(SupportTicket.created_at.desc(), SupportTicket.ticket_id.desc())
         .offset(offset).limit(limit)
@@ -147,6 +160,7 @@ def update_ticket_status(
         previous_status=previous_status,
         new_status=payload.status,
         reason=payload.reason,
+        details_json=None,
         created_at=now,
     ))
     db.commit()
@@ -176,5 +190,6 @@ def list_ticket_events(
         "previous_status": event.previous_status,
         "new_status": event.new_status,
         "reason": event.reason,
+        "details": event.details_json,
         "created_at": event.created_at,
     } for event in events]}
