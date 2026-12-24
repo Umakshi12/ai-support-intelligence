@@ -588,7 +588,7 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 
 
 ### M10M1 - Evidence-aware answer completeness guard (validation pending)
-- [x] Add a deterministic post-generation gate for material numeric units/time bases, workspace scope, HTTP 429 and Retry-After behavior, refund caveats, identity-verification/admin handoff, weekend exceptions, multi-file export conditions and password-link expiry anchors.
+- [x] Add a deterministic post-generation gate for material numeric units/time bases, workspace scope, HTTP 429 and Retry-After behavior, refund destination/posting caveats, subscription cancellation and renewal qualifiers, identity-verification/admin handoff, weekend exceptions, multi-file export conditions and password-link expiry anchors.
 - [x] Apply the gate after the existing negative-answer/source-conflict safety gate in both the API draft path and the frozen answer-generation evaluator.
 - [x] Add regression tests for bare API-limit answers, complete API-limit answers, omitted refund caveats and preservation of already-insufficient answers.
 - [x] Backend regression suite: 99 passed, 2 skipped in [run 51565112450](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51565112450); PostgreSQL RLS [51564919629](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919629), browser BFF E2E [51564919666](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919666), dependency audit [51564919619](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919619) also passed.
