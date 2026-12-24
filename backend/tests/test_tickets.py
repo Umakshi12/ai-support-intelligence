@@ -121,3 +121,103 @@ def test_ticket_list_is_tenant_scoped(auth_context):
     )
     assert response.status_code==200
     assert all(item["ticket_id"]!=ticket_id for item in response.json()["items"])
+
+
+def create_agent_member(auth_context):
+    client = auth_context["client"]
+    invitation = client.post(
+        "/api/v1/users/invitations",
+        headers=auth_context["headers"],
+        json={"email": "agent-" + __import__("uuid").uuid4().hex + "@example.com", "role": "agent"},
+    )
+    assert invitation.status_code == 201, invitation.text
+    accepted = client.post(
+        "/api/v1/users/invitations/accept",
+        json={"invitation_token": invitation.json()["invitation_token"], "password": "agent-password-long-enough"},
+    )
+    assert accepted.status_code == 201, accepted.text
+    return accepted.json()
+
+
+def test_ticket_priority_assignment_and_triage_history(auth_context):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    agent = create_agent_member(auth_context)
+    created = client.post("/api/v1/tickets", headers=headers, json=valid_payload())
+    ticket_id = created.json()["ticket_id"]
+    assert created.json()["priority"] == "normal"
+    assert created.json()["assignee_user_id"] is None
+
+    updated = client.patch(
+        f"/api/v1/tickets/{ticket_id}/triage",
+        headers=headers,
+        json={"priority": "urgent", "assignee_user_id": agent["id"], "reason": "VIP customer outage"},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["priority"] == "urgent"
+    assert updated.json()["assignee_user_id"] == agent["id"]
+
+    filtered = client.get(
+        f"/api/v1/tickets?priority=urgent&assignee_user_id={agent['id']}",
+        headers=headers,
+    )
+    assert filtered.status_code == 200
+    assert [row["ticket_id"] for row in filtered.json()["items"]] == [ticket_id]
+
+    history = client.get(f"/api/v1/tickets/{ticket_id}/events", headers=headers)
+    triage_event = history.json()["items"][-1]
+    assert triage_event["event_type"] == "triage_updated"
+    assert triage_event["details"]["before"] == {"priority": "normal", "assignee_user_id": None}
+    assert triage_event["details"]["after"] == {"priority": "urgent", "assignee_user_id": agent["id"]}
+
+
+def test_ticket_triage_rejects_unknown_or_cross_tenant_assignee(auth_context):
+    client = auth_context["client"]
+    created = client.post("/api/v1/tickets", headers=auth_context["headers"], json=valid_payload())
+    ticket_id = created.json()["ticket_id"]
+    response = client.patch(
+        f"/api/v1/tickets/{ticket_id}/triage",
+        headers=auth_context["headers"],
+        json={"assignee_user_id": "00000000-0000-4000-8000-000000000000"},
+    )
+    assert response.status_code == 404
+
+
+def test_ticket_agent_cannot_change_triage(auth_context):
+    client = auth_context["client"]
+    agent = create_agent_member(auth_context)
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": agent["email"], "password": "agent-password-long-enough"},
+    )
+    assert login.status_code == 200
+    agent_headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+    created = client.post("/api/v1/tickets", headers=auth_context["headers"], json=valid_payload())
+    response = client.patch(
+        f"/api/v1/tickets/{created.json()['ticket_id']}/triage",
+        headers=agent_headers,
+        json={"priority": "high"},
+    )
+    assert response.status_code == 403
+
+
+def test_ticket_can_be_unassigned_by_explicit_null(auth_context):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    agent = create_agent_member(auth_context)
+    created = client.post("/api/v1/tickets", headers=headers, json=valid_payload())
+    ticket_id = created.json()["ticket_id"]
+    assigned = client.patch(
+        f"/api/v1/tickets/{ticket_id}/triage",
+        headers=headers,
+        json={"assignee_user_id": agent["id"]},
+    )
+    assert assigned.status_code == 200
+    unassigned = client.patch(
+        f"/api/v1/tickets/{ticket_id}/triage",
+        headers=headers,
+        json={"assignee_user_id": None},
+    )
+    assert unassigned.status_code == 200
+    assert unassigned.json()["assignee_user_id"] is None
+
