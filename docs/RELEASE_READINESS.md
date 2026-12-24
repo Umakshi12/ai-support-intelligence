@@ -22,7 +22,7 @@ This document separates completed engineering from the work that still requires 
 
 ### 1. Answer quality and factual faithfulness
 
-- [ ] Run fresh three-repeat Llama and Qwen evaluations against the new safety gate v2 / completeness gate v1.2. The latest model artifacts used v1.1 and do not validate the new code.
+- [~] Fresh three-repeat evaluations against safety gate v2 / completeness gate v1.2 are running on the latest renewing-intent fix: [Llama run 51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and [Qwen run 51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). Inspect artifacts and case-level results before acceptance.
 - [ ] Reduce false abstentions without allowing unsupported claims. The v1.1 Llama result had 0% false answers but 50% false abstentions; Qwen had 33.33% false answers and 31.25% false abstentions.
 - [ ] Improve citation precision/recall. The v1.1 results were 72% for Llama and 64% for Qwen.
 - [ ] Implement and evaluate a bounded evidence-only repair/regeneration step for incomplete supported drafts, or keep abstaining. It must never invent missing facts, and the final output must pass the safety, completeness and citation allow-list gates.
