@@ -378,6 +378,6 @@ def test_runner_applies_and_reports_evidence_completeness_gate():
     assert "HTTP 429" in case["answer"]
     assert "Retry-After header" in case["answer"]
     assert case["citations"] == ["api-01"]
-    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1.3-extractive-repair"
+    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1.4-extractive-fallback"
     assert report["metrics"]["completeness_gate_block_rate"] == 0.0
     assert report["metrics"]["evidence_only_repair_rate"] == 1.0
