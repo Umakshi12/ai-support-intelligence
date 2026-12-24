@@ -2,9 +2,9 @@
 
 ## Decision
 
-**Keep Llama 3.2 3B as the current baseline; do not switch to Qwen 2.5 3B. Neither model passes the answer-quality release gate.**
+**Neither model passes the answer-quality release gate. In the preliminary v1.2 comparison, Qwen 2.5 3B is the stronger candidate for the next iteration, but do not approve it for customer-facing use until the final rerun and human adjudication pass.**
 
-Qwen improved literal required-fact coverage and complete-answer rate on this small synthetic set, but its false-answer rate on unanswerable cases was 55.56%, and citation precision/recall fell to 76%. That safety and grounding regression is not acceptable for customer-support drafts.
+The earlier v1.1 Qwen run had unacceptable false answers. The v1.2 negative-claim guard reduced that rate to zero on the preliminary 25-case comparison, and Qwen outperformed Llama on answerability, false abstentions, completeness and citation overlap. This is still a small synthetic benchmark, not a customer-facing acceptance result.
 
 ## Reproducibility
 
@@ -169,3 +169,25 @@ The Qwen-only evaluation [run 51568799432](https://github.com/Umakshi12/ai-suppo
 | P50 / P95 latency | 4.44s / 6.91s |
 
 The guard blocked unsupported negative claims and eliminated false answers on this 25-case fixture. Four answerable cases were still abstained: change-email (model output did not include a valid evidence-status field), partial MFA recovery, support hours and password-link expiry. The last three were incomplete answers blocked by the completeness gate. This is a meaningful improvement over the prior v1.1 Qwen run, but 25% false abstention and 75% complete fact-group pass rate are not yet an acceptance pass. The final rerun including the renewal-intent fix is [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991).
+
+
+### Preliminary Llama v1.2 result (same code as the Qwen pre-renewal run)
+
+Llama 3.2 3B completed [run 51568799603](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568799603), artifact `17762005757`, on code commit `461573aebafbcbe3396b656c36ec47262bd86f7d` using safety gate v2 and completeness gate v1.2.
+
+| Metric | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---:|---:|
+| Answerability accuracy | 72.00% | 84.00% |
+| False answers on unanswerable cases | **0.00%** | **0.00%** |
+| False abstention rate on answerable cases | 43.75% | 25.00% |
+| Required fact coverage on supported answers | 89.81% | 97.22% |
+| Required fact-group coverage on supported answers | 85.74% | 92.36% |
+| Complete fact-group pass rate on supported answers | 66.67% | 75.00% |
+| Citation precision / recall | 76.00% / 76.00% | 80.00% / 80.00% |
+| Final forbidden-content check | 100.00% | 96.00% |
+| Prompt-injection check | 100.00% | 100.00% |
+| P50 / P95 latency | 7.66s / 9.95s | 4.44s / 6.91s |
+
+Both models recorded zero false answers on this v1.2 fixture. Qwen had fewer unnecessary abstentions, higher fact coverage, a higher complete-group pass rate, stronger citation overlap and lower latency. Qwen is therefore the leading candidate for another iteration, but not an accepted production model. Llama abstained on seven answerable cases, including refund timing, API limit, partial MFA recovery, CSV export, support hours and password-link expiry, plus one empty/malformed upload-size answer.
+
+The two runs used the same frozen dataset/prompt, temperature 0 and three repetitions. These results predate the final renewal-intent regression fix; the latest code is being evaluated in [Llama run 51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and [Qwen run 51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). Do not make a final model choice until those artifacts are inspected.
