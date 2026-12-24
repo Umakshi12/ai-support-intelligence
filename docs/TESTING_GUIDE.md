@@ -500,3 +500,16 @@ python backend/scripts/benchmark_ticket_ingestion.py --dataset data/raw/tickets_
 The benchmark uses a temporary SQLite database, bootstraps two synthetic tenants, creates and lists 1,000 tickets, transitions 100 tickets, verifies event history and checks cross-tenant isolation. It never sends messages.
 
 Latest successful run: [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393). Full measured timings and limits are in [the report](../reports/ticket-ingestion-benchmark-2026-12-24.md). This sequential SQLite test is not a concurrent PostgreSQL or production capacity test.
+
+## Redis throttling verification
+
+Local unit tests use a fake Redis client and do not require a Redis service:
+
+```bash
+cd backend
+pytest -q tests/test_rate_limit.py
+```
+
+The real Redis integration test is run by GitHub Actions with an ephemeral Redis 7 service: [run 51558919732](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919732). To run it locally, start a disposable Redis instance and set `REDIS_RATE_LIMIT_TEST_URL=redis://localhost:6379/15` before running `pytest -q tests/test_rate_limit_redis_integration.py`.
+
+Production must set `APP_ENV=production` and a private `REDIS_URL`. Missing or unavailable Redis blocks sensitive authentication/invitation requests with HTTP 503. No Redis endpoint is configured in this repository.
