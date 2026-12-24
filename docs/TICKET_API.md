@@ -23,6 +23,10 @@ Allowed sources: `manual`, `email`, `api`, `csv`. Allowed priorities: `low`, `no
 
 Filters are optional. Pagination limit is 1-100. The tenant is always taken from the bearer token.
 
+## List assignable members
+
+`GET /api/v1/tickets/assignees` returns active members in the authenticated tenant. Only admins and reviewers can call it; it is used to populate the assignment selector without exposing another tenant's users.
+
 ## Update triage
 
 `PATCH /api/v1/tickets/{ticket_id}/triage`
