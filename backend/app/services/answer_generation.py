@@ -112,9 +112,7 @@ def apply_answer_safety_gate(
     if generated.get("evidence_status") == "insufficient":
         # Normalize model-authored abstentions too: a model may say it lacks
         # evidence while still emitting forbidden wording or irrelevant citations.
-        reason = generated.get("escalation_reason") or (
-            "The model abstained because the supplied evidence was insufficient."
-        )
+        reason = "The model abstained because the supplied evidence was insufficient."
         return {
             **generated,
             "answer": "I don't have enough verified information to answer this confidently. A support specialist should review this request.",
