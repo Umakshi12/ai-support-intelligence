@@ -29,7 +29,7 @@ from app.services.answer_generation import (
 )
 
 PROMPT_VERSION = "support-answer-grounding-v5"
-COMPLETENESS_GATE_VERSION = "evidence-completeness-v1.3-extractive-repair"
+COMPLETENESS_GATE_VERSION = "evidence-completeness-v1.4-extractive-fallback"
 
 
 def normalize(value: str) -> str:
