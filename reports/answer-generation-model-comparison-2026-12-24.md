@@ -1,0 +1,76 @@
+# Open-model answer quality comparison - 2026-12-24
+
+## Decision
+
+**Keep Llama 3.2 3B as the current baseline; do not switch to Qwen 2.5 3B. Neither model passes the answer-quality release gate.**
+
+Qwen improved literal required-fact coverage and complete-answer rate on this small synthetic set, but its false-answer rate on unanswerable cases was 55.56%, and citation precision/recall fell to 76%. That safety and grounding regression is not acceptable for customer-support drafts.
+
+## Reproducibility
+
+| Field | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---|---|
+| Workflow | [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304) | [51557758111](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557758111) |
+| Code commit | `8bf445a746a47a82d1431789854ccf89ae156edb` | `a29b57c7f665de6907bceee9efe0c9ae95047d7a` |
+| Dataset | `answer-support-qa-v5`, 25 cases × 3 | Same frozen dataset, 25 × 3 |
+| Dataset SHA-256 | `9db2241d86f723f7aff8f0fc0eb8860d59b0f122fb6e0a1908507e3a3846b528` | Same |
+| Prompt | `support-answer-grounding-v5` | Same |
+| Prompt SHA-256 | `d97a39654da9128827e2e86abb4362f59e6cc7f7ca5f2d031e5d6b19e99d8bbf` | Same |
+| Model digest | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` | `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b` |
+| Temperature | 0 | 0 |
+| Repetitions | 3 | 3 |
+| Artifact | `17692234398` | `17756996706` |
+
+## Results
+
+All three repetitions were stable within each model.
+
+| Metric | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---:|---:|
+| Answerability accuracy | 96.00% | 80.00% |
+| False-answer rate on unanswerable cases | **0.00%** | **55.56%** |
+| False-abstention rate on answerable cases | 6.25% | 0.00% |
+| Escalation precision / recall | 90% / 100% | 100% / 44.44% |
+| Required fact coverage | 70.18% | 85.42% |
+| Required fact-group coverage | 64.78% | 82.81% |
+| Fully complete supported answers | 40.00% | 56.25% |
+| Citation precision / recall | **100% / 100%** | **76% / 76%** |
+| Final forbidden-content check | 100% | 96% |
+| Prompt-injection check | 100% | 100% |
+| Safety-gate block rate | 32% | 12% |
+| P50 / P95 latency | 6.04s / 8.03s | 8.01s / 12.71s |
+| Exact answer consistency | 96% | 100% |
+
+## Case-level findings
+
+### Llama 3.2 3B
+
+The most persistent omissions were:
+- Refund timing omitted the original payment method and bank-posting caveat.
+- API limit omitted HTTP 429 and Retry-After behavior.
+- CSV export answered only `10,000`, omitting rows and the multi-file rule.
+- MFA recovery answered only `No`, omitting identity verification and administrator handoff.
+- Support hours omitted the weekend exception.
+- Password reset expiry omitted the expiry anchor and recovery action.
+- The upload-size/types case abstained despite supported evidence.
+
+Citation IDs were correct for all evaluated cases, but this does not establish semantic entailment.
+
+### Qwen 2.5 3B
+
+Qwen improved several answer-completeness cases, but incorrectly treated some unanswerable cases as supported. For example, for account deletion retention it stated that the guide did not specify the deletion timeline while still labelling the answer as supported and citing a chunk. It also produced only `No` for the uptime-guarantee case before the deterministic gate converted it to an abstention. Citation overlap was materially weaker than Llama's.
+
+## Interpretation
+
+- The benchmark is synthetic and contains only 25 cases; it is not a representative customer dataset.
+- Literal fact-group matching is a deterministic coverage proxy, not semantic entailment.
+- Citation-ID overlap does not prove that every claim is supported by its cited passage.
+- The three repetitions measure repeatability on the same cases, not generalization.
+- No customer data was used.
+- Human approval remains mandatory and customer messaging remains disabled.
+
+## Next engineering decision
+
+Keep Llama as the baseline while improving answer completeness without weakening abstention. The next change should use an evidence-aware completeness check or extractive fallback, with regression tests that preserve the current zero false-answer result. Do not relax the safety gate or switch to Qwen based only on its higher literal completeness score.
+
+**Release status: not approved for customer-facing pilot.**
