@@ -373,3 +373,8 @@ undefined
 - Added atomic Redis shared fixed-window limits for sensitive auth/invitation POST endpoints.
 - Production requires `REDIS_URL` and fails closed if Redis is missing or unavailable; development continues to use process-local limiting.
 - Backend tests 80 passed, 1 skipped; dependency audit passed. No Redis instance connected.
+
+### 2026-12-24 - Redis integration verified
+- Added an ephemeral Redis 7 integration workflow; real atomic rate-limit counter and Retry-After test passed in run 51558919732.
+- Backend tests: 80 passed, 2 skipped; PostgreSQL RLS and dependency audit passed.
+- Trusted-proxy review and sustained multi-client concurrency remain open.
