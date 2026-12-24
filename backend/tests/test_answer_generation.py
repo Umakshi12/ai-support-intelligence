@@ -695,6 +695,7 @@ def test_safety_gate_normalizes_model_abstention_and_clears_irrelevant_citations
             "answer": "There is no information provided about the launch of a new analytics dashboard next month.",
             "evidence_status": "insufficient",
             "citations": ["product-01"],
+            "escalation_reason": "No dashboard launch next month is documented.",
         },
     )
     assert reason is None
@@ -702,6 +703,8 @@ def test_safety_gate_normalizes_model_abstention_and_clears_irrelevant_citations
     assert safe["citations"] == []
     assert "next month" not in safe["answer"]
     assert "support specialist should review" in safe["answer"]
+    assert "next month" not in safe["escalation_reason"]
+    assert safe["escalation_reason"] == "The model abstained because the supplied evidence was insufficient."
 
 
 def test_safety_gate_normalizes_short_abstention_text_and_clears_citations():
