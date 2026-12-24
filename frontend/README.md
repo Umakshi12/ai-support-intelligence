@@ -63,7 +63,7 @@ The current repository has prior CI evidence for the reviewer/admin frontend and
 ## Latest CI validation
 
 - Production build: [run 51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439) passed.
-- Browser E2E: [run 51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316) passed 6/6, including local priority/assignment controls, reviewer approval without sending, evidence rejection and BFF session/cross-origin checks.
+- Browser E2E: [run 51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762) passed 7/7, including authenticated ticket creation/triage/history, local demo priority/assignment, reviewer approval without sending, evidence rejection and BFF session/cross-origin checks.
 
 ## Interactive triage demo
 
