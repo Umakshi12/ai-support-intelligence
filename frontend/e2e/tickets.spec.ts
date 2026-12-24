@@ -12,14 +12,14 @@ test("authenticated ticket workspace creates and triages a tenant ticket", async
 
   await page.getByLabel("Subject").fill("Production webhook delivery is delayed");
   await page.getByLabel("Description").fill("Our workspace webhook events are arriving later than expected.");
-  await page.getByLabel("Priority").selectOption("urgent");
+  await page.locator(".tickets-create").getByLabel("Priority").selectOption("urgent");
   await page.getByRole("button", { name: "Create ticket" }).click();
 
   await expect(page.getByText("Created TKT-", { exact: false })).toBeVisible();
   await expect(page.getByText("Production webhook delivery is delayed").last()).toBeVisible();
   await expect(page.getByText("Human approval required")).toBeVisible();
 
-  await page.getByLabel("Priority").last().selectOption("high");
+  await page.locator(".ticket-triage-form").getByLabel("Priority").selectOption("high");
   await page.getByLabel("Assigned to").selectOption({ label: /e2e-admin@example.com/ });
   await expect(page.getByText("triage updated", { exact: true })).toBeVisible();
   await expect(page.getByText("Updated from the ticket workspace")).toBeVisible();
