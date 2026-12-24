@@ -507,3 +507,12 @@ This section supersedes earlier milestone snapshots where ticket storage or fron
 - Qwen 2.5 3B was evaluated on the same 25-case prompt-v5 set for three repetitions. Its 82.81% fact-group coverage and 56.25% complete-answer rate were better than Llama's 64.78% and 40%, but its false-answer rate on unanswerable cases was 55.56% and citation precision/recall 76%. Llama 3.2 3B remains the safer baseline; neither passes release criteria. See [comparison report](../reports/answer-generation-model-comparison-2026-12-24.md).
 - Trusted proxy CIDR allow-list and safe X-Forwarded-For chain resolution added. Untrusted peers cannot supply a trusted client IP; malformed input falls back to direct peer. Backend CI 85 passed, 2 skipped [51559765690](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51559765690).
 - Remaining: evidence-aware completeness guard, human claim-to-citation adjudication, target proxy verification, sustained Redis concurrency, MFA/password reset/session-wide revocation, backup/restore, observability and deployment.
+
+
+## Ticket triage - 2026-12-24
+
+- Added `priority` (low/normal/high/urgent) and optional `assignee_user_id` to durable tickets. New tickets default to normal priority.
+- Added tenant-scoped list filters and reviewer/admin-only `PATCH /api/v1/tickets/{ticket_id}/triage`. Assignees must be active users in the same tenant; explicit null unassigns.
+- Added structured before/after triage event details to the existing append-only application event history and Alembic revision `0007_ticket_triage`.
+- API reference: [TICKET_API.md](TICKET_API.md). Frontend `/demo` includes browser-local priority and assignee controls; no server connection is used by that preview.
+- Validation: backend 89 passed, 2 skipped [51561150446](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150446); PostgreSQL RLS [51561150431](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150431); frontend build [51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439); dependency audit [51561150392](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150392). Browser E2E is still running in [51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316).
