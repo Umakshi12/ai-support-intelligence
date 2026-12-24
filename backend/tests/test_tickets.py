@@ -68,7 +68,7 @@ def test_ticket_lifecycle_enforces_valid_transitions(auth_context):
     validated=client.patch(
         f"/api/v1/tickets/{ticket_id}/status",
         headers=headers,
-        json={"status":"validated"},
+        json={"status":"validated","reason":"Identity verified by support."},
     )
     assert validated.status_code==200
     assert validated.json()["status"]=="validated"
@@ -76,7 +76,7 @@ def test_ticket_lifecycle_enforces_valid_transitions(auth_context):
     queued=client.patch(
         f"/api/v1/tickets/{ticket_id}/status",
         headers=headers,
-        json={"status":"queued_for_analysis"},
+        json={"status":"queued_for_analysis","reason":"Ready for triage."},
     )
     assert queued.status_code==200
     assert queued.json()["status"]=="queued_for_analysis"
@@ -87,6 +87,13 @@ def test_ticket_lifecycle_enforces_valid_transitions(auth_context):
         json={"status":"approved"},
     )
     assert invalid.status_code==409
+
+    history=client.get(f"/api/v1/tickets/{ticket_id}/events",headers=headers)
+    assert history.status_code==200
+    events=history.json()["items"]
+    assert [event["new_status"] for event in events]==["received","validated","queued_for_analysis"]
+    assert events[1]["reason"]=="Identity verified by support."
+    assert events[2]["previous_status"]=="validated"
 
 
 def test_ticket_list_is_tenant_scoped(auth_context):
