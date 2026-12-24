@@ -85,6 +85,13 @@ export default function DemoWorkspace() {
     setAnswer(ticket.answer);
   }
 
+
+  function updateTriage(priority: Ticket["priority"], assignee: string) {
+    setTickets((current) => current.map((ticket) =>
+      ticket.id === selected.id ? { ...ticket, priority, assignee } : ticket,
+    ));
+  }
+
   function decide(status: Status) {
     setTickets((current) => current.map((ticket) =>
       ticket.id === selected.id ? { ...ticket, status } : ticket,
