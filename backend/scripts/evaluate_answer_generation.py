@@ -200,6 +200,9 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "completeness_gate_block_rate": round(
             sum(bool(row.get("completeness_gate_applied")) for row in results) / len(results), 4
         ) if results else None,
+        "evidence_only_repair_rate": round(
+            sum(bool(row.get("completeness_repair_applied")) for row in results) / len(results), 4
+        ) if results else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
         "semantic_entailment_scored": False,
@@ -245,6 +248,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
         row["safety_gate_reason"] = safety_gate_reason
         row["completeness_gate_applied"] = completeness_gate_reason is not None
         row["completeness_gate_reason"] = completeness_gate_reason
+        row["completeness_repair_applied"] = bool(generated.get("completeness_repair_applied"))
         if "error" in raw_generated:
             row["provider_error"] = raw_generated["error"]
             row["answerability_correct"] = False
