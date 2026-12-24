@@ -211,6 +211,15 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Confirm Llama v5 has 0% false answers and 100% citation-ID precision/recall on this dataset, but only 40% fully complete supported answers.
 - [ ] Do not enable customer-facing pilot; implement evidence-aware completeness validation and independent human claim-to-citation adjudication.
 
+### M10S - Ticket priority, assignment and triage audit (CI pending)
+- [x] Add ticket priorities: low, normal, high and urgent; new tickets default to normal.
+- [x] Add optional assignee user ID and list filters for priority/assignee.
+- [x] Add reviewer/admin-only triage endpoint; assignee must be an active user in the same tenant. Explicit null unassigns.
+- [x] Record before/after priority and assignee in structured ticket event details with actor and timestamp.
+- [x] Add Alembic revision `0007_ticket_triage`; existing ticket/event RLS remains tenant-keyed.
+- [x] Add tests for assignment, filtering, audit details, role restrictions, unassignment and invalid assignee.
+- [ ] Verify backend, PostgreSQL RLS, dependency audit, frontend build and browser E2E on the final triage commit before marking complete.
+
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
 - [x] Keep mandatory human approval enabled for every created ticket; no customer message delivery or external connection is invoked.
