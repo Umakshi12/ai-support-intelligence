@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; browser E2E rerun is pending after one selector fix. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
+**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; frontend build passed in run 51556876709 and browser E2E passed 5/5 in run 51557282476. The 1,000-ticket API exercise passed in run 51557282393. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -103,7 +103,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Cross-tenant and unauthenticated access tests.
 - [x] Ticket storage key includes tenant ID.
 - Validation: GitHub Actions run 51020528953 passed.
-- [~] Durable SQLAlchemy ticket storage and tenant-filtered APIs committed in M10N; CI verification pending.
+- [x] Durable SQLAlchemy ticket storage, tenant-filtered APIs, lifecycle transitions and history committed and CI-verified in M10N.
 - [x] PostgreSQL RLS foundation added in M9D; PostgreSQL integration workflow passed. Additional per-table adversarial coverage remains.
 
 ### M8C1 - Tenant user management v0.8.2
@@ -164,7 +164,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Add deployment pipeline, environment/secrets management and staging validation.
 - [x] Add an isolated `/demo` interactive UI with fictional sample tickets, editable draft and local approve/escalate states; demo makes no backend or third-party calls.
 
-### M10N - Durable ticket persistence and frontend walkthrough (implementation committed; CI pending)
+### M10N - Durable ticket persistence and frontend walkthrough (CI-verified)
 - [x] Add SQLAlchemy `SupportTicket` model with tenant ID, subject, description, source, lifecycle status, human-approval flag and timestamps.
 - [x] Add Alembic revision `0003_support_tickets` for durable ticket storage and tenant/status/created indexes.
 - [x] Add Alembic revision `0004_support_tickets_rls` enabling and forcing PostgreSQL row-level security for support tickets.
@@ -177,7 +177,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Document frontend setup and demo path in README and frontend README.
 - [x] Backend tests: 77 passed, 1 skipped in run [51556190844](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190844); migration upgrade/check/downgrade included.
 - [x] PostgreSQL RLS with non-superuser runtime role passed in run [51556190796](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190796).
-- [x] Frontend production build passed in run [51555605930](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51555605930); latest browser E2E rerun after a test-selector correction is pending.
+- [x] Frontend production build passed in run [51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709); browser E2E passed 5/5 in run [51557282476](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282476).
 - [ ] Add assignment and priority fields/actions. Ticket lifecycle history is persisted and tenant-RLS protected, but remains application-append-only rather than cryptographically tamper-evident.
 - [ ] Add a reviewed 1,000-ticket benchmark and performance evaluation.
 
@@ -262,7 +262,7 @@ Important: the initial baseline uses SQLAlchemy metadata `create_all`/`drop_all`
 - [x] Add a dedicated PostgreSQL 16 GitHub Actions service workflow that applies migrations and runs a live RLS integration test with a non-superuser, non-owner, NOBYPASSRLS runtime role.
 - [x] PostgreSQL 16 workflow passed in GitHub Actions run [51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651); the same workflow also passed in run [51076275350](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076275350).
 - [ ] Test all five protected tables with cross-tenant read/write attempts and verify deployed runtime role grants.
-- [ ] Add tenant-aware RLS for future durable ticket storage when tickets move out of process memory.
+- [x] Add tenant-aware RLS for durable support tickets and lifecycle events in Alembic revisions 0004 and 0006; PostgreSQL integration passed in run 51557282456.
 
 **Important operational requirement:** PostgreSQL app connections must use a role that is not a superuser, does not have BYPASSRLS, and is not the table owner. Use separate migration and runtime credentials. Identity/invitation tables are not RLS-protected because unauthenticated bootstrap/login/invitation acceptance need access before a tenant context exists; application-level controls remain mandatory there.
 
