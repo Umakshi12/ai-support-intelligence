@@ -134,7 +134,7 @@ def build_records():
         spec = SCENARIOS[category]
         rows = []
         for index in range(spec["count"]):
-            ref = f"CASE-{len(all_rows) + index + 1:05d}"
+            ref = f"CASE-{category[:3].upper()}-{index + 1:05d}"
             template_index = index % len(spec["descriptions"])
             subject = spec["subjects"][template_index % len(spec["subjects"])]
             detail = spec["descriptions"][template_index]
