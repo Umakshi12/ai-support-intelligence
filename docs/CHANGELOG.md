@@ -368,3 +368,8 @@ undefined
 - Added Alembic 0005/0006 for event storage and PostgreSQL RLS.
 - Added 1,000-ticket API exercise; run 51557282393 passed. Temporary SQLite runner measured 113.39 sequential create requests/sec; see report for limitations.
 - Frontend build and browser E2E passed (5/5).
+
+### 2026-12-24 - Authentication throttling
+- Added atomic Redis shared fixed-window limits for sensitive auth/invitation POST endpoints.
+- Production requires `REDIS_URL` and fails closed if Redis is missing or unavailable; development continues to use process-local limiting.
+- Backend tests 80 passed, 1 skipped; dependency audit passed. No Redis instance connected.
