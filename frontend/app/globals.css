@@ -152,3 +152,5 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .member-toggle.deactivate{border-color:#eadede;background:#fff;color:#a45b5b}
 @media(max-width:900px){.invite-fields{grid-template-columns:1fr 150px}.invite-fields button{grid-column:1/-1}.member-row{grid-template-columns:minmax(160px,1fr) 70px 120px}.member-toggle{grid-column:3;justify-self:stretch}}
 @media(max-width:600px){.members-workspace{padding-top:14px}.invite-card,.members-card{padding:14px}.invite-fields{grid-template-columns:1fr}.invite-fields button{grid-column:auto}.member-row{grid-template-columns:1fr 1fr;gap:10px}.member-identity{grid-column:1/-1}.member-row select{grid-column:1}.member-toggle{grid-column:2}.members-intro{align-items:flex-start}}
+
+.demo-entry-link{display:inline-flex;align-items:center;gap:9px;margin-top:15px;color:#008ca6;font-size:11px;font-weight:700;text-decoration:none}.demo-entry-link:hover{text-decoration:underline}.demo-entry-link span{font-size:15px}
