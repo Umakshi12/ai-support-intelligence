@@ -2,7 +2,7 @@
 
 A production-minded AI support operations platform for SaaS teams. It is designed to ingest support tickets, retrieve evidence from approved company knowledge, prepare grounded response drafts, and require human approval before a response can be sent.
 
-> **Current status:** M10 reviewer/admin frontend MVP, same-origin BFF/httpOnly-cookie sessions, Alembic migration foundation and PostgreSQL RLS integration are implemented. M10M's 25-case synthetic answer benchmark was run three times (75 observations) on prompt v5 in [GitHub Actions run 51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304). It achieved 96% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall and 100% citation-ID precision/recall. However, required fact-group coverage was 64.78% and only 40% of supported answers passed every required fact group. The quality gate therefore remains **failed**. CI for backend tests, PostgreSQL RLS and dependency audit passed on current docs commit [54b7235](https://github.com/Umakshi12/ai-support-intelligence/commit/54b72352cf0830985f1d2d933af1fc09a01b387f) (runs [51404576687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576687), [51404576520](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576520), [51404576555](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576555)). Literal checks do not prove semantic entailment. Ticket storage is still in-memory. Application version remains 0.9.0. Human approval remains mandatory and customer messaging is disabled.
+> **Current status:** M10 reviewer/admin frontend MVP, same-origin BFF/httpOnly-cookie sessions, Alembic migration foundation and PostgreSQL RLS integration are implemented. M10M's 25-case synthetic answer benchmark was run three times (75 observations) on prompt v5 in [GitHub Actions run 51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304). It achieved 96% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall and 100% citation-ID precision/recall. However, required fact-group coverage was 64.78% and only 40% of supported answers passed every required fact group. The quality gate therefore remains **failed**. CI for backend tests, PostgreSQL RLS and dependency audit passed on current docs commit [54b7235](https://github.com/Umakshi12/ai-support-intelligence/commit/54b72352cf0830985f1d2d933af1fc09a01b387f) (runs [51404576687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576687), [51404576520](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576520), [51404576555](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404576555)). Literal checks do not prove semantic entailment. Ticket storage has now moved to tenant-scoped SQLAlchemy persistence with PostgreSQL RLS migration support; the new migration and route tests are awaiting CI verification. Application version remains 0.9.0. Human approval remains mandatory and customer messaging is disabled.
 
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
@@ -48,6 +48,23 @@ The application creates missing tables at startup for this development milestone
 
 Open http://127.0.0.1:8000/docs
 
+### Start the frontend
+
+In a second terminal, from the repository root:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open:
+- http://localhost:3000/demo to explore the interactive UI with fictional sample tickets. This preview requires no login and makes no backend or external-service calls.
+- http://localhost:3000 for the live sign-in and reviewer/admin workspace. Set `BACKEND_API_URL=http://127.0.0.1:8000` in `.env.local` when using the local API.
+
+See [frontend/README.md](frontend/README.md) for full setup and safety details. No email, WhatsApp or other external integration is connected.
+
 ## Tests
 ```bash
 cd backend
@@ -62,6 +79,19 @@ From the repository root:
 python scripts/generate_dataset.py
 ```
 The generator creates 1,000 fictional tickets and 700/150/150 train/validation/test splits with a fixed seed. The split is deterministic but not stratified. Templates are an initial scaffold and require human review before being treated as a serious benchmark.
+
+## Ticket API
+
+Tickets are persisted in the configured database and always scoped to the authenticated tenant:
+- `POST /api/v1/tickets/validate`: validate a ticket payload without saving it.
+- `POST /api/v1/tickets`: create a durable ticket.
+- `GET /api/v1/tickets?limit=50&offset=0&status=received`: list the current tenant's tickets with pagination and optional status filter.
+- `GET /api/v1/tickets/{ticket_id}`: fetch one ticket inside the authenticated tenant.
+- `PATCH /api/v1/tickets/{ticket_id}/status`: move a ticket through the validated lifecycle (invalid transitions return HTTP 409).
+
+Ticket lifecycle: received → validated → queued_for_analysis → in_review → approved/rejected/escalated → resolved, with explicit allowed transitions enforced by the API. Every ticket retains `human_approval_required=true`. Ticket approval is a workflow state only; it does not send a customer message.
+
+Run `alembic upgrade head` from `backend/` to apply the new `0003_support_tickets` and `0004_support_tickets_rls` migrations when using a migration-managed database. Local development startup continues to create missing tables automatically unless `AUTO_CREATE_SCHEMA=false`.
 
 ## Knowledge API
 - `POST /api/v1/knowledge/preview`: parse a document without persisting it
