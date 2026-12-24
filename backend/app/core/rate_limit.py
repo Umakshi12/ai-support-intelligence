@@ -5,6 +5,7 @@ shared Redis fixed-window counter so limits apply across workers/replicas.
 Redis failures fail closed for sensitive endpoints.
 """
 import hashlib
+import ipaddress
 import os
 from collections import defaultdict, deque
 from threading import Lock
@@ -51,6 +52,36 @@ async def _get_redis_client(url: str):
     return _REDIS_CLIENT
 
 
+def resolve_client_ip(peer: str, forwarded_for: str | None, trusted_proxy_cidrs: str) -> str:
+    """Resolve originating IP only through explicitly trusted proxy hops."""
+    try:
+        peer_ip = ipaddress.ip_address(peer)
+        networks = [
+            ipaddress.ip_network(item.strip(), strict=False)
+            for item in trusted_proxy_cidrs.split(",")
+            if item.strip()
+        ]
+    except ValueError:
+        return peer
+
+    if not any(peer_ip in network for network in networks):
+        return str(peer_ip)
+    if not forwarded_for:
+        return str(peer_ip)
+
+    try:
+        chain = [ipaddress.ip_address(item.strip()) for item in forwarded_for.split(",")]
+    except ValueError:
+        return str(peer_ip)
+
+    current = peer_ip
+    for hop in reversed(chain):
+        if not any(current in network for network in networks):
+            break
+        current = hop
+    return str(current)
+
+
 class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
     LIMITS = {
         "/api/v1/auth/login": (10, 60),
@@ -66,9 +97,12 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         limit, window_seconds = policy
-        # Only trust the direct peer address. Configure trusted-proxy handling
-        # at the gateway instead of trusting caller-supplied X-Forwarded-For.
-        peer = request.client.host if request.client else "unknown"
+        direct_peer = request.client.host if request.client else "unknown"
+        peer = resolve_client_ip(
+            direct_peer,
+            request.headers.get("x-forwarded-for"),
+            os.getenv("TRUSTED_PROXY_CIDRS", ""),
+        )
         redis_url = os.getenv("REDIS_URL", "").strip()
         environment = os.getenv("APP_ENV", "development").strip().lower()
 
