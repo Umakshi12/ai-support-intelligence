@@ -7,7 +7,7 @@ The exact-current-code v1.6 safety-v5/completeness-v1.5 comparison achieved 100%
 **This is not production acceptance.** Semantic entailment was not scored, the benchmark contains only 25 synthetic cases, and both artifacts require human adjudication. Human reviewers must verify every material claim against its exact cited evidence. Keep both models in reviewer-only evaluation; do not enable autonomous sending or customer messaging.
 
 
-## Reproducibility
+## Historical baseline (v1.0) reproducibility
 
 | Field | Llama 3.2 3B | Qwen 2.5 3B |
 |---|---|---|
@@ -22,7 +22,7 @@ The exact-current-code v1.6 safety-v5/completeness-v1.5 comparison achieved 100%
 | Repetitions | 3 | 3 |
 | Artifact | `17692234398` | `17756996706` |
 
-## Results
+## Historical baseline (v1.0) results
 
 All three repetitions were stable within each model.
 
@@ -42,7 +42,7 @@ All three repetitions were stable within each model.
 | P50 / P95 latency | 6.04s / 8.03s | 8.01s / 12.71s |
 | Exact answer consistency | 96% | 100% |
 
-## Case-level findings
+## Historical baseline (v1.0) case-level findings
 
 ### Llama 3.2 3B
 
@@ -61,7 +61,7 @@ Citation IDs were correct for all evaluated cases, but this does not establish s
 
 Qwen improved several answer-completeness cases, but incorrectly treated some unanswerable cases as supported. For example, for account deletion retention it stated that the guide did not specify the deletion timeline while still labelling the answer as supported and citing a chunk. It also produced only `No` for the uptime-guarantee case before the deterministic gate converted it to an abstention. Citation overlap was materially weaker than Llama's.
 
-## Interpretation
+## Historical baseline (v1.0) interpretation
 
 - The benchmark is synthetic and contains only 25 cases; it is not a representative customer dataset.
 - Literal fact-group matching is a deterministic coverage proxy, not semantic entailment.
@@ -70,7 +70,7 @@ Qwen improved several answer-completeness cases, but incorrectly treated some un
 - No customer data was used.
 - Human approval remains mandatory and customer messaging remains disabled.
 
-## Next engineering decision
+## Historical baseline (v1.0) next engineering decision
 
 Keep Llama as the baseline while improving answer completeness without weakening abstention. The next change should use an evidence-aware completeness check or extractive fallback, with regression tests that preserve the current zero false-answer result. Do not relax the safety gate or switch to Qwen based only on its higher literal completeness score.
 
@@ -258,7 +258,7 @@ The final runs include the subscription-renewing intent fix and use the same fro
 **Release status: blocked.** The engineering MVP can be demonstrated in draft/reviewer mode only. Human approval remains mandatory and customer messaging remains disabled.
 
 
-## v1.5 structured extractive fallback and safety gate v4 (2026-12-24)
+## Historical v1.5 structured extractive fallback and safety gate v4 (2026-12-24)
 
 These runs include evidence-only repair for incomplete drafts, cited extractive fallback for empty/non-text model responses, webhook retry stop-condition coverage, invoice missing-field qualifiers, upload format/size qualifiers, email-verification timing, and safety-gate v4 protection against unsupported trial-extension and refund-guarantee denials.
 
