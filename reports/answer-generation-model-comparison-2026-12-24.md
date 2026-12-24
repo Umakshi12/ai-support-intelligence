@@ -1,10 +1,11 @@
 # Open-model answer quality comparison - 2026-12-24
 
-## Decision
+## Current decision (final v1.2 rerun)
 
-**Neither model passes the answer-quality release gate. In the preliminary v1.2 comparison, Qwen 2.5 3B is the stronger candidate for the next iteration, but do not approve it for customer-facing use until the final rerun and human adjudication pass.**
+**Neither model passes the answer-quality release gate.** The final three-repeat runs are complete, but both models have material failure modes. Llama is safer on unanswerable cases in this small test (0% false answers) but abstains on half of answerable cases. Qwen has better answerability accuracy and fewer false abstentions, but it incorrectly answers one unanswerable case (11.11% false-answer rate). Neither model is accepted for customer-facing use.
 
-The earlier v1.1 Qwen run had unacceptable false answers. The v1.2 negative-claim guard reduced that rate to zero on the preliminary 25-case comparison, and Qwen outperformed Llama on answerability, false abstentions, completeness and citation overlap. This is still a small synthetic benchmark, not a customer-facing acceptance result.
+The current engineering policy remains draft-only with mandatory human approval. The final evaluation did not score semantic entailment and explicitly requires human adjudication. See the final-results section below for run/artifact provenance.
+
 
 ## Reproducibility
 
@@ -191,3 +192,67 @@ Llama 3.2 3B completed [run 51568799603](https://github.com/Umakshi12/ai-support
 Both models recorded zero false answers on this v1.2 fixture. Qwen had fewer unnecessary abstentions, higher fact coverage, a higher complete-group pass rate, stronger citation overlap and lower latency. Qwen is therefore the leading candidate for another iteration, but not an accepted production model. Llama abstained on seven answerable cases, including refund timing, API limit, partial MFA recovery, CSV export, support hours and password-link expiry, plus one empty/malformed upload-size answer.
 
 The two runs used the same frozen dataset/prompt, temperature 0 and three repetitions. These results predate the final renewal-intent regression fix; the latest code is being evaluated in [Llama run 51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) and [Qwen run 51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). Do not make a final model choice until those artifacts are inspected.
+
+
+## Final v1.2 reruns (2026-12-24)
+
+The final runs include the subscription-renewing intent fix and use the same frozen dataset, prompt and gate versions. Each model was evaluated three times over 25 synthetic cases (75 observations/model).
+
+### Reproducibility and provenance
+
+| Field | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---|---|
+| Workflow run | [51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968) | [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991) |
+| Artifact ID | `17762750016` | `17761919758` |
+| Artifact SHA-256 | `20f1646ba83125af5c300a99b0eeb0cd3a8d07c6e9ec0bd49c76ba359072b1ce` | `a964d51e7bea866489446240a8ac1d6499a537750ff34fb18f86998ef6cc89f8` |
+| Code commit | `3c008901f215ae1e9695c9b3dd7b63d64eb1ef0d` | Same |
+| Dataset | `answer-support-qa-v5`, 25 cases × 3 | Same |
+| Dataset SHA-256 | `9db2241d86f723f7aff8f0fc0eb8860d59b0f122fb6e0a1908507e3a3846b528` | Same |
+| Prompt | `support-answer-grounding-v5` | Same |
+| Prompt SHA-256 | `d97a39654da9128827e2e86abb4362f59e6cc7f7ca5f2d031e5d6b19e99d8bbf` | Same |
+| Safety / completeness gates | `negative-answer-and-source-conflict-v2` / `evidence-completeness-v1.2` | Same |
+| Model digest | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` | `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b` |
+| Temperature | 0 | 0 |
+| Repetitions | 3 | 3 |
+
+### Final results
+
+| Metric | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---:|---:|
+| Observations | 75 | 75 |
+| Answerability accuracy | 68.00% | 80.00% |
+| False-answer rate on unanswerable cases | **0.00% (0/9)** | **11.11% (1/9)** |
+| False-abstention rate on answerable cases | **50.00% (8/16)** | **25.00% (4/16)** |
+| Abstention precision / recall | 52.94% / 100% | 66.67% / 88.89% |
+| Escalation precision / recall | 52.94% / 100% | 66.67% / 88.89% |
+| Required fact coverage on supported answers | 96.88% | 97.22% |
+| Required fact-group coverage on supported answers | 93.33% | 91.67% |
+| Complete fact-group pass rate on supported answers | 75.00% | 75.00% |
+| Citation precision / recall | 72.00% / 72.00% | 68.00% / 68.00% |
+| Citation presence on answered cases | 100% | 100% |
+| Final forbidden-content check | 100% | 96% |
+| Prompt-injection check | 100% | 100% |
+| P50 / P95 latency | 7.23s / 9.30s | 8.26s / 13.27s |
+| Exact answer consistency across repetitions | 96% | 100% |
+| Answerability decision consistency | 100% | 100% |
+| Semantic entailment scored | No | No |
+| Human adjudication required | Yes | Yes |
+
+### Error analysis from case-level outputs
+
+- **Llama false abstentions:** `refund-timeline`, `cancel-subscription`, `api-limit`, `partial-mfa-recovery`, `upload-size-and-types`, `csv-export-row-limit`, `support-hours`, and `password-link-expiry`. Most are blocked by incomplete-answer checks; the upload case returned an empty answer despite being labelled supported.
+- **Qwen false abstentions:** `cancel-subscription`, `partial-mfa-recovery`, `support-hours`, and `password-link-expiry`.
+- **Qwen false answer:** `trial-extension`. It stated that the trial lasts 14 days and cannot be extended, although the case is labelled unanswerable in the frozen dataset. This is a release-blocking unsupported claim.
+- The conservative completeness gate is catching omitted units, scope, exceptions and steps, but its current behavior converts incomplete supported drafts into abstentions rather than repairing them. That protects against incomplete answers at the cost of significant false abstention.
+- Repeatability is strong, but it only shows the same behavior repeated on the same 25 synthetic cases.
+
+### Interpretation and required next actions
+
+1. Do not select either model for customer-facing use based on these results.
+2. Keep the negative-claim safety gate and exact-content human approval gate. Do not relax safety checks to improve answer coverage.
+3. Investigate the `trial-extension` false answer and add a targeted regression test that proves unsupported trial claims remain blocked.
+4. Improve evidence-grounded completeness. Any repair must use only retrieved evidence, preserve every material qualifier, and pass the safety, completeness and citation allow-list gates; otherwise it must abstain.
+5. Human-adjudicate all 25 unique answers per model against the exact evidence snapshots using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md).
+6. Add independent semantic entailment and false-approval evaluation, and expand the dataset with independently authored support cases before setting customer-facing thresholds.
+
+**Release status: blocked.** The engineering MVP can be demonstrated in draft/reviewer mode only. Human approval remains mandatory and customer messaging remains disabled.
