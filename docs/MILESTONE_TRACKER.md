@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M remains open: Llama 3.2 3B prompt-v5 scored 64.78% required fact-group coverage and 40% fully complete supported answers. Qwen 2.5 3B improved completeness but had 55.56% false answers on unanswerable cases, so Llama remains the safer baseline; see [model comparison report](../reports/answer-generation-model-comparison-2026-12-24.md). A conservative evidence-completeness gate (units, scope, HTTP 429/Retry-After, refund caveats, identity handoff, weekend exceptions and expiry anchors) is now implemented after the negative-answer gate; backend tests passed 102/2 skipped in [51566296984](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566296984); PostgreSQL RLS [51564919629](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919629), browser BFF E2E [51564919666](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919666) and dependency audit [51564919619](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919619) passed. First gate revision's preliminary live result: 82.17% required fact-group coverage and 60% complete-group pass rate among supported answers, but only 76% answerability accuracy and 37.5% false-abstention rate; see run [51564002931](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564002931). The expanded guard's fresh live evaluation remains in progress in [51564798770](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564798770). It is a fail-closed heuristic, not semantic entailment, and does not auto-send or auto-fill responses. Latest verified backend suite: 102 passed, 2 skipped [51566296984](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566296984); PostgreSQL RLS [51562378648](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378648); frontend build [51562378545](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378545); dependency audit [51562378579](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378579); browser E2E 7/7 [51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762). The live authenticated `/tickets` page supports ticket creation, tenant-filtered queue, priority, active same-tenant assignment and audit history. Redis integration passed [51558919732](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919732); trusted-proxy CIDR handling is unit-tested. The 1,000-ticket synthetic corpus passed QA [51556190833](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190833), and the sequential SQLite API exercise passed [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393). Human claim-to-citation adjudication, semantic entailment validation, representative 1,000-ticket answer-quality evaluation and production release hardening remain open. Human approval remains mandatory; customer messaging is disabled. Application version remains 0.9.0.
+**Current stage:** M10M answer-quality acceptance remains blocked. Latest v1.1 live runs (25 synthetic cases × 3 repetitions) completed: Llama 3.2 3B achieved 68% answerability accuracy, 0% false answers and 50% false abstentions; Qwen 2.5 3B achieved 68% accuracy, 33.33% false answers and 31.25% false abstentions. Neither model is accepted. See [updated model report](../reports/answer-generation-model-comparison-2026-12-24.md). Safety gate v2 and completeness gate v1.2 were added after those runs; backend tests passed 105/2 skipped [51568809488](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809488), PostgreSQL RLS passed [51568809509](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809509), dependency audit passed [51568809557](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809557); browser E2E [51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454) was still running at last check. Latest v1.2 code has not yet had a fresh live model evaluation. Production deployment, backups/restore, observability, password reset/MFA/session revocation, tamper-evident audit, concurrent PostgreSQL load testing, representative support evaluation and human claim-to-citation adjudication remain open. Human approval is mandatory; customer messaging remains disabled. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -14,7 +14,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Ticket API and synthetic data foundation | [x] | Durable SQLAlchemy persistence, tenant-scoped create/list/read, validated status transitions and append-only event history; 77 backend tests passed (1 skipped) in run 51556876815; PostgreSQL RLS passed in run 51556876701 |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
-| Grounded AI draft generation | [~] | v5 three-repeat live evaluation: 96% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 64.78% required fact-group coverage and 40% complete-group pass rate; completeness acceptance failed. Semantic entailment and human adjudication remain open |
+| Grounded AI draft generation | [~] | Latest v1.1 live runs: Llama 68% accuracy / 0% false answers / 50% false abstentions; Qwen 68% / 33.33% / 31.25%. Both fail quality acceptance; v1.2 guard awaits fresh live evaluation and human claim-to-citation adjudication |
 | Authentication and tenant isolation | [x] | App-level bearer-auth tenant scope |
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
 | Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
@@ -26,7 +26,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
-| Dependency vulnerability audit | [x] | M9A workflow completed successfully in run 51059080080; scan findings still require manual review |
+| Dependency vulnerability audit | [x] | Latest dependency audit passed in run 51568809557; findings still require manual review |
 
 ## Milestone-by-milestone checklist
 
@@ -85,8 +85,8 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Fail-closed behavior for fabricated/malformed citations.
 - [x] Deterministic abstention when retrieval is empty.
 - [x] Human review status and send_allowed=false in the draft response.
-- [ ] Live Ollama answer-quality and faithfulness benchmark.
-- [ ] Independent citation entailment / factuality evaluation.
+- [x] Live Ollama answer-quality benchmark executed on two local models with three repetitions; results and artifacts are archived. Quality acceptance failed; do not infer semantic faithfulness from the benchmark.
+- [ ] Independent citation entailment / factuality evaluation and human claim-to-evidence adjudication.
 - Validation: historical CI run 51018419826 passed; provider tests use a deterministic fake.
 
 ### M8A - Authentication foundation v0.8.0
@@ -145,16 +145,16 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Add cryptographically tamper-evident audit strategy (e.g. hash chain and restricted DB permissions/triggers).
 
 ### M9 - Evaluation and security hardening
-- [ ] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions.
-- [ ] Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
-- [ ] Evaluate live local model(s) and record latency, throughput, memory and hardware.
+- [x] Build answer-quality fixture with supported, partially supported, conflicting and unanswerable questions (25-case frozen synthetic dataset v5).
+- [~] Automated citation precision/recall, escalation and false-answer/abstention metrics are recorded. Semantic claim faithfulness, human false-approval adjudication and reviewer override rate remain unmeasured.
+- [~] Llama 3.2 3B and Qwen 2.5 3B live evaluations and latency are recorded. Model memory, hardware profile and sustained throughput remain unmeasured.
 - [x] Add process-local sliding-window throttling for development and atomic Redis fixed-window throttling for production auth/invitation POST routes; production fails closed with HTTP 503 if REDIS_URL is missing/unavailable. Backend tests 80 passed, 1 skipped in run 51558281093.
 - [x] Add shared Redis rate limiting across workers/replicas for sensitive routes.
-- [ ] Add password reset, MFA decision, all-session revocation and trusted-proxy/gateway hardening.
+- [~] Trusted-proxy CIDR handling is implemented and unit-tested. Password reset, MFA and all-session revocation remain open; validate proxy/gateway behavior in target deployment.
 - [x] Add Alembic baseline and PostgreSQL RLS migration; PostgreSQL integration passed in run 51076289651.
 - [ ] Add backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
-- [ ] Run dependency/security scans and a documented threat-model review.
+- [~] Dependency audit runs in CI (latest pass 51568809557). Documented threat-model review and manual findings disposition remain open.
 
 ### M10 - Reviewer product and integrations
 - [x] Build Next.js reviewer/admin workspace: sign-in, inbox, evidence panel, editable draft, approve/reject, audit history and team management; frontend build passed in run 51065945807.
@@ -179,8 +179,8 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Backend tests: 77 passed, 1 skipped in run [51556190844](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190844); migration upgrade/check/downgrade included.
 - [x] PostgreSQL RLS with non-superuser runtime role passed in run [51556190796](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190796).
 - [x] Frontend production build passed in run [51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709); browser E2E passed 5/5 in run [51557282476](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282476).
-- [ ] Add assignment and priority fields/actions. Ticket lifecycle history is persisted and tenant-RLS protected, but remains application-append-only rather than cryptographically tamper-evident.
-- [ ] Add a reviewed 1,000-ticket benchmark and performance evaluation.
+- [x] Assignment and priority fields/actions are implemented in M10S/M10T. Ticket lifecycle history remains application-append-only, not cryptographically tamper-evident; see M8C3/M9 audit-integrity blocker.
+- [~] Sequential SQLite API exercise completed (1,000 creates/reads, 100 transitions). Human review, concurrent PostgreSQL load and AI resolution-quality evaluation remain open.
 
 ### M10O - 1,000-ticket synthetic corpus and dataset QA
 - [x] Expand the generator to 1,000 unique fictional support tickets across eight SaaS categories.
@@ -190,7 +190,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] GitHub Actions dataset QA passed in run [51556190833](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190833).
 - Artifact: `synthetic-support-tickets-1000`, ID `17755561859`, expires 2027-01-23; raw corpus SHA-256 `7f7d1ba013f794c41f5589d8c80c817bd9a30e82341f05770e5f3d6df668c929`.
 - [ ] Human adjudication of expected handling and required-fact labels; templates are synthetic and not representative customer data.
-- [ ] Run the support system end-to-end against the 1,000 tickets and report latency, throughput, classification/triage and resolution-quality metrics. Dataset generation and hygiene passing is not an AI quality benchmark.
+- [~] Ticket API scale exercise is recorded, but end-to-end AI triage/resolution against the 1,000 tickets, representative labels and concurrent PostgreSQL performance are still open. Dataset QA is not an AI quality benchmark.
 
 ### M10Q - Shared Redis authentication throttling and trusted proxy handling
 - [x] Keep process-local sliding-window limiter for local development/tests.
@@ -209,7 +209,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Preserve model and dataset digests and archive the comparison: [report](../reports/answer-generation-model-comparison-2026-12-24.md), workflow [51557758111](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557758111), artifact ID `17756996706`.
 - [x] Decision: keep Llama 3.2 3B as baseline. Qwen fact-group coverage 82.81% and complete-answer rate 56.25% were higher, but false-answer rate on unanswerable cases was 55.56% and citation precision/recall 76%.
 - [x] Confirm Llama v5 has 0% false answers and 100% citation-ID precision/recall on this dataset, but only 40% fully complete supported answers.
-- [ ] Do not enable customer-facing pilot; implement evidence-aware completeness validation and independent human claim-to-citation adjudication.
+- [x] Evidence-aware completeness validation implemented (latest code v1.2; fresh live evaluation pending). [ ] Keep pilot disabled until human claim-to-citation adjudication and quality acceptance pass.
 
 ### M10S - Ticket priority, assignment and triage audit (CI-verified)
 - [x] Add ticket priorities: low, normal, high and urgent; new tickets default to normal.
@@ -587,12 +587,14 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Independently adjudicate factual claims and cited evidence; no customer-facing pilot until accepted.
 
 
-### M10M1 - Evidence-aware answer completeness guard (validation pending)
-- [x] Add a deterministic post-generation gate for material numeric units/time bases, workspace scope, HTTP 429 and Retry-After behavior, refund destination/posting caveats, subscription cancellation and renewal qualifiers, identity-verification/admin handoff, weekend exceptions, multi-file export conditions and password-link expiry anchors.
-- [x] Apply the gate after the existing negative-answer/source-conflict safety gate in both the API draft path and the frozen answer-generation evaluator.
-- [x] Add regression tests for bare API-limit answers, complete API-limit answers, omitted refund caveats and preservation of already-insufficient answers.
-- [x] Backend regression suite: 102 passed, 2 skipped in [run 51566296984](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566296984); PostgreSQL RLS [51564919629](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919629), browser BFF E2E [51564919666](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919666), dependency audit [51564919619](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919619) also passed.
-- [x] First guard revision live evaluation completed in [run 51564002931](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564002931): 82.17% required fact-group coverage and 60% complete-group pass rate on supported answers, but 76% answerability accuracy and 37.5% false-abstention rate. This is not an acceptance pass.
-- [~] Fresh live evaluation of expanded completeness guard v1.1 is running in [run 51566395837](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51566395837); compare false abstentions, false answers and citations before acceptance.
-- [ ] Review all 25 case outputs for false abstentions and missed omissions; independently adjudicate claims against cited evidence. This heuristic does not establish semantic entailment.
-- [ ] Keep M10M and customer-facing release gate open until the live results and human adjudication meet acceptance thresholds.
+### M10M1 - Evidence-aware completeness and negative-claim guards (acceptance pending)
+- [x] Implement fail-closed evidence-completeness checks for numeric units/time bases, workspace scope, HTTP 429/Retry-After, refund destination/posting caveats, cancellation/renewal qualifiers, MFA identity/admin handoff, support-hour exceptions, multi-file exports and password-link expiry/recovery.
+- [x] Add negative availability/guarantee claim protection: unsupported statements such as “no provision”, “does not specify/provide” and “cannot guarantee” are escalated unless an explicit prohibition exists in evidence.
+- [x] Scope cancellation-only qualifiers to cancellation/renewal questions to avoid forcing unrelated cancellation instructions into broad subscription/fee-waiver questions.
+- [x] Add regression tests for missing-feature, trial-extension and uptime-guarantee claims, explicit policy prohibition and fee-waiver/cancellation-scope behavior.
+- [x] Backend suite passed 105 tests, 2 skipped in [run 51568809488](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809488); PostgreSQL RLS passed [51568809509](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809509); dependency audit passed [51568809557](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809557).
+- [~] Browser BFF E2E [51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454) was still running at the time of this update.
+- [x] Expanded v1.1 live evaluation completed on 25 cases × 3 repetitions: Llama 3.2 3B had 68% answerability accuracy, 0% false answers, 50% false abstentions, 75% complete fact-group pass rate and 72% citation precision/recall; Qwen 2.5 3B had 68% accuracy, 33.33% false answers, 31.25% false abstentions, 81.82% complete fact-group pass rate and 64% citation precision/recall. Artifacts 17761010767 / 17760940393; report updated.
+- [ ] Run fresh three-repeat live evaluation with safety gate v2 and completeness gate v1.2; the latest v1.1 artifacts predate these changes.
+- [ ] Human-adjudicate all claims against exact cited passages and score semantic entailment; literal matching and citation-ID overlap are not sufficient.
+- [ ] Keep customer-facing pilot and message sending disabled until the v1.2 evaluation and human adjudication meet release thresholds.
