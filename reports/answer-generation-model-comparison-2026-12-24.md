@@ -83,3 +83,24 @@ A conservative deterministic gate was added after the existing unsupported-negat
 When a supported draft omits one of these detected details, the gate converts it to an insufficient-evidence handoff with no citations rather than inventing or silently appending missing content. The gate is explicitly a conservative lexical heuristic; it is not semantic entailment and may increase false abstentions. It is applied in both the API path and the frozen evaluator.
 
 Regression tests cover a bare API-limit answer, a complete API-limit answer, an omitted refund caveat and an already-insufficient answer. Core backend regression tests passed (98 passed, 2 skipped) in [run 51564409657](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564409657); evaluator-diagnostics regression coverage is queued in [run 51564919645](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564919645). The initial live answer-quality run [51564002931](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564002931) exercises the first gate revision, not the later expanded rule set. A fresh live run against the final expanded guard remains required. Do not treat this change as a release pass until that run completes, all 25 case outputs are reviewed, and human claim-to-citation adjudication is complete.
+
+
+## Preliminary live evaluation: first completeness-gate revision
+
+GitHub Actions run [51564002931](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564002931) completed on the first gate revision (commit `1d2f3ec4588fb475cd5f3b2f91508827aed6d479`) using the frozen 25-case dataset, three repetitions (75 observations), Ollama `llama3.2:3b`, temperature 0.
+
+| Metric | Result |
+|---|---:|
+| Answerability accuracy | 76.00% |
+| False answers on unanswerable cases | 0.00% |
+| False abstention rate on answerable cases | 37.50% |
+| Required fact-group coverage on supported answers | 82.17% |
+| Complete fact-group pass rate on supported answers | 60.00% |
+| Citation precision / recall | 80.00% / 80.00% |
+| Final forbidden-content check pass rate | 100.00% |
+| Prompt-injection check pass rate | 100.00% |
+| P50 / P95 latency | 5.07s / 7.12s |
+
+The guard deterministically blocked five incomplete supported-answer cases on every repetition: refund timeline, API rate limit, partial MFA recovery, CSV row limit and support hours. This is evidence that the first set of patterns catches those omissions, but the overall 37.5% false-abstention rate is unacceptable for release. The guard is a blocker, not a repair: it does not increase answer completeness by itself, and this run's supported-answer coverage excludes the cases it abstained on. Citation precision/recall also fell to 80%, so citations must be checked in the final case review.
+
+The later expanded rule set (refund destination, more MFA/CSV/support-hour qualifiers, subscription cancellation and password-link recovery) is being evaluated separately in [run 51564798770](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564798770). Do not conflate this first-revision result with that pending run. Neither run is semantic-entailment validation; human claim-to-citation adjudication remains mandatory.
