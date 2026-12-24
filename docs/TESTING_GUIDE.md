@@ -486,3 +486,17 @@ Invalid lifecycle transitions return HTTP 409. Ticket and event queries are tena
 Start the frontend from `frontend/` with `npm install` and `npm run dev`, then open http://localhost:3000/demo. The preview uses fictional ticket data, works without a login or backend, and does not call email, WhatsApp or any other provider. Approve/escalate actions only change the demo page's local state; no message is sent.
 
 Latest frontend validation: production build passed in [run 51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709); browser tests passed 5/5 in [run 51556876663](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876663).
+
+## Reproduce the 1,000-ticket API exercise
+
+From the repository root:
+
+```bash
+python scripts/generate_dataset.py
+python scripts/validate_ticket_dataset.py
+python backend/scripts/benchmark_ticket_ingestion.py --dataset data/raw/tickets_1000.jsonl --output reports/ticket-ingestion-benchmark.json
+```
+
+The benchmark uses a temporary SQLite database, bootstraps two synthetic tenants, creates and lists 1,000 tickets, transitions 100 tickets, verifies event history and checks cross-tenant isolation. It never sends messages.
+
+Latest successful run: [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393). Full measured timings and limits are in [the report](../reports/ticket-ingestion-benchmark-2026-12-24.md). This sequential SQLite test is not a concurrent PostgreSQL or production capacity test.
