@@ -362,3 +362,9 @@ undefined
 - Synthetic dataset QA: passed (run 51556190833; artifact 17755561859).
 - Frontend build: passed (run 51555605930); browser E2E selector fix rerun pending.
 - Prompt-v5 answer-completeness quality gate remains failed; customer messaging remains disabled.
+
+### 2026-12-24 - Ticket lifecycle and load exercise
+- Added ticket status event history, reason capture and tenant-scoped event API.
+- Added Alembic 0005/0006 for event storage and PostgreSQL RLS.
+- Added 1,000-ticket API exercise; run 51557282393 passed. Temporary SQLite runner measured 113.39 sequential create requests/sec; see report for limitations.
+- Frontend build and browser E2E passed (5/5).
