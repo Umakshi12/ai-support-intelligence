@@ -43,4 +43,3 @@ class TicketResponse(BaseModel):
     human_approval_required: bool
     created_at: datetime
     updated_at: datetime
-    updated_at: datetime
