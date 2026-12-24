@@ -193,3 +193,47 @@ def list_ticket_events(
         "details": event.details_json,
         "created_at": event.created_at,
     } for event in events]}
+
+@router.patch("/{ticket_id}/triage", response_model=TicketResponse)
+def update_ticket_triage(
+    ticket_id: str,
+    payload: TicketTriageUpdate,
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    if user.role not in {"admin", "reviewer"}:
+        raise HTTPException(status_code=403, detail="Only admins and reviewers can update ticket triage.")
+    supplied = payload.model_fields_set & {"priority", "assignee_user_id"}
+    if not supplied:
+        raise HTTPException(status_code=422, detail="Provide a priority or assignee change.")
+
+    row = _ticket_or_404(db, user.tenant_id, ticket_id)
+    previous = {"priority": row.priority, "assignee_user_id": row.assignee_user_id}
+
+    if "priority" in supplied and payload.priority is not None:
+        row.priority = payload.priority
+    if "assignee_user_id" in supplied:
+        if payload.assignee_user_id is not None:
+            assignee = db.scalar(select(UserAccount).where(
+                UserAccount.id == payload.assignee_user_id,
+                UserAccount.tenant_id == user.tenant_id,
+                UserAccount.is_active.is_(True),
+            ))
+            if assignee is None:
+                raise HTTPException(status_code=404, detail="Active assignee not found in this tenant.")
+        row.assignee_user_id = payload.assignee_user_id
+
+    current = {"priority": row.priority, "assignee_user_id": row.assignee_user_id}
+    if current != previous:
+        now = datetime.now(timezone.utc)
+        row.updated_at = now
+        db.add(TicketStatusEvent(
+            event_id=str(uuid.uuid4()), tenant_id=user.tenant_id, ticket_id=row.ticket_id,
+            actor_user_id=user.id, event_type="triage_updated",
+            previous_status=row.status, new_status=row.status,
+            reason=payload.reason, details_json={"before": previous, "after": current},
+            created_at=now,
+        ))
+        db.commit()
+    return _response(row)
+
