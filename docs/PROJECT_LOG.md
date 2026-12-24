@@ -615,3 +615,10 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Active same-tenant assignee validation and explicit unassignment are covered by tests. Agent role cannot change triage.
 - Backend 89 passed, 2 skipped [51561150446](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150446); PostgreSQL RLS [51561150431](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150431); frontend build [51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439); dependency audit [51561150392](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150392) passed. Browser E2E including the new local demo interaction is pending [51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316).
 - Added `docs/TICKET_API.md` and interactive demo controls for priority and assignment; these demo controls are browser-local only.
+
+
+## 2026-12-24 - Authenticated ticket workspace
+- Added a live `/tickets` route behind the same-origin BFF/httpOnly session. Reviewers/admins can create tickets, filter the tenant queue, inspect event history, and set priority/active same-tenant assignee. No external provider is connected and ticket actions do not send customer messages.
+- Added `GET /api/v1/tickets/assignees` with admin/reviewer authorization and tenant filtering.
+- Browser E2E passed 7/7 in [run 51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762), including authenticated ticket create, urgent priority, assignee update and event-history verification.
+- Backend 91 passed, 2 skipped [51562378514](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378514); PostgreSQL RLS [51562378648](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378648); frontend build [51562378545](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378545); dependency audit [51562378579](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378579) passed.
