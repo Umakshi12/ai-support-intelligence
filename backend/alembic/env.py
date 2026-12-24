@@ -8,7 +8,7 @@ from app.core.database import Base
 from app.models import KnowledgeChunkRecord, KnowledgeSource, KnowledgeEmbedding
 from app.models.identity import RevokedAccessToken, UserAccount, UserInvitation
 from app.models.review import AnswerDraftRecord, ReviewAuditEvent
-from app.models.ticket import SupportTicket
+from app.models.ticket import SupportTicket, TicketStatusEvent
 
 config = context.config
 if config.config_file_name is not None:
