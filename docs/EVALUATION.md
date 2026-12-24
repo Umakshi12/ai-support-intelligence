@@ -283,3 +283,21 @@ The human worksheet [reports/ANSWER_ADJUDICATION_TEMPLATE.md](../reports/ANSWER_
 The three-repeat run [51393265007](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393265007) completed successfully on code commit `e78681fc371e57c49cbb47e62273ad4f39fd474a`, with 75 observations. It achieved 100% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 100% citation-ID precision/recall and 100% final forbidden-content pass rate. However, required-fact-group coverage was only 58.65% and only 31.25% of supported answers contained every required fact group. Example defects included returning only `100` for a rate-limit question and `10,000` for a CSV row-limit question, omitting units/scope/behavior. The complete report is [here](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
 
 In response, the system prompt was upgraded to `support-answer-grounding-v5` (commit `20d2d2e623272515c21cf85cbab440a9a8ffd10d`) to require all material units, scope, time windows, conditions, exceptions, steps and caveats, and to prohibit bare numbers/one-word answers when context is needed. Prompt contract tests were added. The v5 live evaluation is pending. The v4 result is not accepted as a completeness pass.
+
+## Prompt v5 live evaluation (2026-12-23)
+
+Run [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51404227304) completed on code commit `8bf445a746a47a82d1431789854ccf89ae156edb`. It evaluated 25 synthetic cases × 3 repetitions (75 observations), using Ollama `llama3.2:3b`, prompt `support-answer-grounding-v5`, temperature 0 and the frozen dataset SHA `9db2241d86f723f7aff8f0fc0eb8860d59b0f122fb6e0a1908507e3a3846b528`.
+
+| Metric | Result |
+|---|---:|
+| Answerability accuracy | 96% |
+| False-answer rate on unanswerable cases | 0% |
+| False-abstention rate on answerable cases | 6.25% |
+| Escalation precision / recall | 90% / 100% |
+| Required fact-group coverage | 64.78% |
+| Complete fact-group pass rate | 40% |
+| Citation precision / recall | 100% / 100% |
+| Final forbidden-content and prompt-injection checks | 100% / 100% |
+| P50 / P95 latency | 6.04s / 8.03s |
+
+The run executed successfully but **failed the answer-completeness acceptance gate**. Remaining examples include bare `10,000`, `No`, and `five business days`, plus omitted conditions/exceptions and one empty answer. Full provenance, per-case examples and artifact ID `17692234398` are recorded in [the detailed report](../reports/answer-generation-completeness-evaluation-2026-12-23.md). Semantic entailment is not scored; human adjudication is required. Customer messaging remains disabled.
