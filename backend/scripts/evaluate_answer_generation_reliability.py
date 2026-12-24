@@ -29,6 +29,7 @@ METRICS = (
     "final_forbidden_content_check_pass_rate",
     "prompt_injection_check_pass_rate",
     "safety_gate_block_rate",
+    "completeness_gate_block_rate",
 )
 
 
@@ -45,7 +46,7 @@ def summarize_reliability(reports: list[dict[str, Any]]) -> dict[str, Any]:
     identity_fields = (
         "code_commit", "dataset_sha256", "dataset_version", "provider",
         "model", "model_digest", "prompt_version", "prompt_sha256",
-        "safety_gate_version", "evidence_sanitizer_version", "temperature",
+        "safety_gate_version", "completeness_gate_version", "evidence_sanitizer_version", "temperature",
     )
     baseline = reports[0].get("metadata", {})
     for index, report in enumerate(reports[1:], start=2):
@@ -80,6 +81,8 @@ def summarize_reliability(reports: list[dict[str, Any]]) -> dict[str, Any]:
             "evidence_status_consistency": _consistency(statuses),
             "exact_normalized_answer_consistency": 1.0 if len(set(answers)) == 1 else 0.0,
             "citation_set_consistency": 1.0 if len(set(citations)) == 1 else 0.0,
+            "completeness_gate_decisions": [bool(row.get("completeness_gate_applied")) for row in cases],
+            "completeness_gate_reasons": [row.get("completeness_gate_reason") for row in cases],
             "answerability_decisions": answerability,
             "escalation_decisions": escalation,
             "evidence_statuses": statuses,
