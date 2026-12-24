@@ -20,7 +20,7 @@ test("authenticated ticket workspace creates and triages a tenant ticket", async
   await expect(page.getByText("Human approval required")).toBeVisible();
 
   await page.locator(".ticket-triage-form").getByLabel("Priority").selectOption("high");
-  await page.getByLabel("Assigned to").selectOption({ label: /e2e-admin@example.com/ });
+  await page.getByLabel("Assigned to").selectOption({ label: "e2e-admin@example.com · admin" });
   await expect(page.getByText("triage updated", { exact: true })).toBeVisible();
   await expect(page.getByText("Updated from the ticket workspace")).toBeVisible();
 });
