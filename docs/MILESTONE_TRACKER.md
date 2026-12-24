@@ -228,9 +228,10 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Add ticket creation, tenant-filtered queue, status filters, detail view, active assignee lookup, priority/assignee controls and event history.
 - [x] Add active same-tenant assignee lookup API, restricted to admins/reviewers.
 - [x] Add browser test for ticket creation, urgent priority, assignment and triage history.
-- [x] Backend suite passed 91 tests, 2 skipped in [run 51561984375](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984375); PostgreSQL RLS passed in [51561984369](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984369) (run is still finalizing).
-- [x] Frontend build passed in [run 51561984383](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984383).
-- [ ] Browser BFF/E2E including new authenticated ticket workflow is running in [51561984377](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561984377).
+- [x] Backend suite passed 91 tests, 2 skipped in [run 51562378514](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378514).
+- [x] PostgreSQL RLS passed in [run 51562378648](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378648); dependency audit passed in [51562378579](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378579).
+- [x] Frontend build passed in [run 51562378545](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378545).
+- [ ] Browser BFF/E2E including new authenticated ticket workflow is running in [51562378762](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51562378762).
 
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
