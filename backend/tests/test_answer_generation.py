@@ -382,3 +382,61 @@ def test_completeness_gate_blocks_missing_password_expiry_recovery():
     assert safe["evidence_status"] == "insufficient"
     assert "link-expiry start point" in reason
     assert "expired-link recovery action" in reason
+
+
+
+def test_completeness_gate_blocks_missing_refund_destination():
+    evidence = [{
+        "chunk_id": "refund-02",
+        "text": (
+            "Approved refunds are returned to the original payment method within five business days. "
+            "Bank posting times may vary."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "Where will my approved refund be sent?",
+        evidence,
+        {"answer": "Approved refunds are returned within five business days. Bank posting times may vary.",
+         "evidence_status": "supported", "citations": ["refund-02"]},
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert "refund destination" in reason
+
+
+def test_completeness_gate_blocks_missing_subscription_cancellation_qualifiers():
+    evidence = [{
+        "chunk_id": "billing-03",
+        "text": (
+            "To cancel your subscription, go to Settings > Billing and choose Cancel subscription. "
+            "This stops the next renewal. Charges already paid are not automatically refunded."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "How do I cancel my subscription?",
+        evidence,
+        {"answer": "Go to Settings > Billing and choose Cancel subscription.",
+         "evidence_status": "supported", "citations": ["billing-03"]},
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert "renewal effect" in reason
+    assert "no-automatic-refund qualifier" in reason
+
+
+def test_completeness_gate_allows_complete_subscription_cancellation_answer():
+    answer = (
+        "Go to Settings > Billing and choose Cancel subscription. "
+        "This stops the next renewal. Charges already paid are not automatically refunded."
+    )
+    evidence = [{
+        "chunk_id": "billing-03",
+        "text": answer,
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "How do I cancel my subscription?",
+        evidence,
+        {"answer": answer, "evidence_status": "supported", "citations": ["billing-03"]},
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
