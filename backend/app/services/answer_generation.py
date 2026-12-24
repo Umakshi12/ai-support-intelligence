@@ -271,11 +271,11 @@ def apply_answer_completeness_gate(
         for pattern, label in requirement_patterns:
             # Avoid forcing cancellation steps into unrelated subscription questions.
             if label in {"settings navigation", "billing navigation"} and not re.search(
-                r"\b(?:cancel|cancellation|renewal|invoice|billing)\b", query_folded
+                r"\b(?:cancel|cancellation|renew\w*|invoice|billing)\b", query_folded
             ):
                 continue
             if label in {"cancellation action", "renewal effect", "no-automatic-refund qualifier"} and not re.search(
-                r"\b(?:cancel|cancellation|renewal)\b", query_folded
+                r"\b(?:cancel|cancellation|renew\w*)\b", query_folded
             ):
                 continue
             match = re.search(pattern, folded, re.IGNORECASE)
