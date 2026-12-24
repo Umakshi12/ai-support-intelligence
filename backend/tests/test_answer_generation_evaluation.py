@@ -336,3 +336,43 @@ def test_fact_group_coverage_excludes_abstained_answers():
     metrics = answer_eval.aggregate(rows)
     assert metrics["required_fact_group_coverage_on_supported_answers"] == 0.5
     assert metrics["complete_fact_group_pass_rate_on_supported_answers"] == 0.0
+
+
+
+def test_runner_applies_and_reports_evidence_completeness_gate():
+    class IncompleteProvider:
+        provider_name = "fake"
+        model_name = "incomplete"
+
+        def generate(self, query, evidence):
+            return {
+                "answer": "100",
+                "evidence_status": "supported",
+                "citations": [evidence[0]["chunk_id"]],
+            }
+
+    dataset = {"dataset_version": "completeness-gate-test", "examples": [{
+        "id": "api-limit",
+        "question": "What is the API request limit?",
+        "answerable": True,
+        "requires_escalation": False,
+        "evidence": [{
+            "chunk_id": "api-01",
+            "source_name": "API Limits",
+            "text": (
+                "The public API permits 100 requests per minute per workspace. "
+                "Responses exceeding the limit return HTTP 429 and include a Retry-After header."
+            ),
+        }],
+        "relevant_chunk_ids": ["api-01"],
+        "required_facts": ["100 requests per minute"],
+        "required_fact_groups": [],
+        "forbidden_answer_substrings": [],
+    }]}
+    report = answer_eval.run(dataset, IncompleteProvider())
+    case = report["cases"][0]
+    assert case["completeness_gate_applied"] is True
+    assert case["evidence_status"] == "insufficient"
+    assert case["citations"] == []
+    assert report["metadata"]["completeness_gate_version"] == "evidence-completeness-v1"
+    assert report["metrics"]["completeness_gate_block_rate"] == 1.0
