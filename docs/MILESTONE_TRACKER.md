@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests passed 80 tests (2 skipped) in run 51558919874; PostgreSQL RLS passed in run 51558919883; dependency audit passed in run 51558919753; real Redis integration passed in run 51558919732. Browser BFF E2E run 51558281293 is still running. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; frontend build passed in run 51556876709 and browser E2E passed 5/5 in run 51557282476. The 1,000-ticket API exercise passed in run 51557282393. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
+**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. An open Qwen 2.5 3B comparison is running in [run 51557758111](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557758111); it has not produced a report yet. Backend tests passed 80 tests (2 skipped) in run 51558919874; PostgreSQL RLS passed in run 51558919883; dependency audit passed in run 51558919753; real Redis integration passed in run 51558919732. Browser BFF E2E run 51558281293 is still running. Durable tenant-scoped ticket model, lifecycle APIs and append-only application event history are CI-verified: 77 backend tests passed (1 skipped) in run 51556876815 and PostgreSQL RLS for tickets/events passed in run 51556876701. A 1,000-ticket stratified synthetic corpus passed dataset QA in run 51556190833. The interactive no-connection frontend demo is committed; frontend build passed in run 51556876709 and browser E2E passed 5/5 in run 51557282476. The 1,000-ticket API exercise passed in run 51557282393. Human adjudication, semantic claim-to-citation validation, representative 1,000-ticket quality evaluation and release hardening remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -192,14 +192,16 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Human adjudication of expected handling and required-fact labels; templates are synthetic and not representative customer data.
 - [ ] Run the support system end-to-end against the 1,000 tickets and report latency, throughput, classification/triage and resolution-quality metrics. Dataset generation and hygiene passing is not an AI quality benchmark.
 
-### M10Q - Shared Redis authentication throttling
+### M10Q - Shared Redis authentication throttling and trusted proxy handling
 - [x] Keep process-local sliding-window limiter for local development/tests.
-- [x] Add atomic Redis fixed-window counters for login, bootstrap and invitation POST routes; keys hash peer address + route and do not trust caller-supplied X-Forwarded-For.
-- [x] Require `REDIS_URL` when `APP_ENV=production`; missing Redis or Redis errors fail closed with HTTP 503 rather than silently falling back to per-process limits.
-- [x] Add fake-Redis tests for shared counter threshold, Retry-After and Redis outage behavior.
-- [x] Add `redis>=5,<6` dependency and `backend/.env.example`; no Redis instance has been connected.
-- [x] Backend suite passed 80 tests, 1 skipped in [run 51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093); dependency audit passed in [run 51558281075](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281075).
-- [ ] Add Redis integration/concurrency test against a real ephemeral Redis service and test trusted-proxy behavior before production.
+- [x] Add atomic Redis fixed-window counters for login, bootstrap and invitation POST routes.
+- [x] Require `REDIS_URL` when `APP_ENV=production`; missing Redis or Redis errors fail closed with HTTP 503.
+- [x] Add fake-Redis unit tests for threshold, Retry-After and Redis outage behavior.
+- [x] Add ephemeral Redis 7 integration workflow; real Redis test passed in [run 51558919732](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919732).
+- [x] Add trusted-proxy CIDR allow-list. Forwarded headers are ignored unless the direct peer is trusted; resolver walks multi-hop chains and safely falls back on malformed configuration/header input.
+- [x] Add tests for untrusted spoofing, single/multiple trusted hops, malformed headers and invalid CIDRs.
+- [x] Backend suite before trusted-proxy extension: 80 passed, 2 skipped in [run 51558919874](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558919874); new trusted-proxy tests are awaiting CI.
+- [ ] Add sustained multi-client Redis concurrency testing, deployment proxy-header review, password reset, MFA and all-session revocation before production.
 
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
