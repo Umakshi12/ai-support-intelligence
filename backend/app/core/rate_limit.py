@@ -18,6 +18,14 @@ _LOCK = Lock()
 _LAST_CLEANUP = monotonic()
 _REDIS_CLIENT = None
 _REDIS_URL = None
+_REDIS_WINDOW_SCRIPT = """
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('TTL', KEYS[1])
+return {count, ttl}
+"""
 
 
 def reset_rate_limit_state() -> None:
@@ -69,11 +77,8 @@ class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
             key = f"ai-support:rate-limit:{digest}"
             try:
                 client = await _get_redis_client(redis_url)
-                count = await client.incr(key)
-                if count == 1:
-                    await client.expire(key, window_seconds)
+                count, ttl = await client.eval(_REDIS_WINDOW_SCRIPT, 1, key, window_seconds)
                 if count > limit:
-                    ttl = await client.ttl(key)
                     return JSONResponse(
                         status_code=429,
                         content={"detail": "Too many requests. Please try again later."},
