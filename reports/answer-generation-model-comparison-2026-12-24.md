@@ -74,3 +74,12 @@ Qwen improved several answer-completeness cases, but incorrectly treated some un
 Keep Llama as the baseline while improving answer completeness without weakening abstention. The next change should use an evidence-aware completeness check or extractive fallback, with regression tests that preserve the current zero false-answer result. Do not relax the safety gate or switch to Qwen based only on its higher literal completeness score.
 
 **Release status: not approved for customer-facing pilot.**
+
+
+## Follow-up engineering: evidence completeness gate (2026-12-24)
+
+A conservative deterministic gate was added after the existing unsupported-negative/source-conflict gate. It inspects relevant retrieved evidence sentences (and adjacent sentences) for high-confidence operational details, including numeric units/time bases, per-workspace scope, HTTP 429, Retry-After, bank-posting caveats, no-automatic-refund qualifiers, identity verification, administrator handoff, MFA reset, weekend exceptions, multi-file export conditions and password-link expiry anchors.
+
+When a supported draft omits one of these detected details, the gate converts it to an insufficient-evidence handoff with no citations rather than inventing or silently appending missing content. The gate is explicitly a conservative lexical heuristic; it is not semantic entailment and may increase false abstentions. It is applied in both the API path and the frozen evaluator.
+
+Regression tests cover a bare API-limit answer, a complete API-limit answer, an omitted refund caveat and an already-insufficient answer. Validation is running in [backend test run 51564003108](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564003108) and [live answer-quality run 51564002931](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51564002931). Do not treat this change as a release pass until both runs complete, all 25 case outputs are reviewed, and human claim-to-citation adjudication is complete.
