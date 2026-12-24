@@ -1,5 +1,7 @@
 name: Answer-generation quality evaluation
 
+# Includes the evidence-completeness guard; artifacts retain raw and post-gate case results.
+
 on:
   push:
     branches: [main]
