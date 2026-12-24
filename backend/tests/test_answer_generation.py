@@ -311,3 +311,74 @@ def test_completeness_gate_does_not_change_insufficient_answer():
     )
     assert reason is None
     assert safe == generated
+
+
+
+def test_completeness_gate_blocks_missing_mfa_handoff():
+    evidence = [{
+        "chunk_id": "security-01",
+        "source_name": "MFA Recovery",
+        "text": (
+            "If no recovery code is available, contact the workspace administrator "
+            "to verify your identity and reset MFA."
+        ),
+    }]
+    generated = {
+        "answer": "Use a recovery code.",
+        "evidence_status": "supported",
+        "citations": ["security-01"],
+    }
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "I lost my authenticator device and recovery codes. Can support reset MFA immediately without identity verification?",
+        evidence, generated
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert "administrator handoff" in reason
+    assert "identity-verification prerequisite" in reason
+
+
+def test_completeness_gate_blocks_missing_csv_and_support_hours_qualifiers():
+    cases = [
+        (
+            "How many rows can a CSV export contain?",
+            "A single CSV export can contain up to 10,000 rows. Larger exports must be split into multiple files.",
+            "The export limit is 10,000 rows.",
+            "multi-file export condition",
+        ),
+        (
+            "When is live chat staffed?",
+            "Live chat is staffed Monday to Friday, 09:00 to 17:00 UTC. Live chat is not staffed on weekends.",
+            "Live chat is staffed Monday to Friday.",
+            "weekend-hours exception",
+        ),
+    ]
+    for index, (query, source_text, answer, expected_reason) in enumerate(cases):
+        safe, reason = answer_generation.apply_answer_completeness_gate(
+            query,
+            [{"chunk_id": f"case-{index}", "text": source_text}],
+            {"answer": answer, "evidence_status": "supported", "citations": [f"case-{index}"]},
+        )
+        assert reason is not None
+        assert safe["evidence_status"] == "insufficient"
+        assert expected_reason in reason
+
+
+def test_completeness_gate_blocks_missing_password_expiry_recovery():
+    evidence = [{
+        "chunk_id": "account-04",
+        "source_name": "Password Reset",
+        "text": (
+            "A password reset link expires 30 minutes after it is issued. "
+            "If it expires, request a new link from the sign-in page."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "How long does the password reset link remain valid?",
+        evidence,
+        {"answer": "The link expires after 30 minutes.", "evidence_status": "supported", "citations": ["account-04"]},
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert "link-expiry start point" in reason
+    assert "expired-link recovery action" in reason
