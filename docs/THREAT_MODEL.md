@@ -28,15 +28,15 @@
 
 | Threat | Impact | Current mitigation | Remaining work |
 |---|---|---|---|
-| Cross-tenant object access / IDOR | Disclosure or modification of another tenant's data | Bearer authentication, tenant derived from database-backed principal, tenant-scoped queries and tests | PostgreSQL RLS, systematic route/query review and adversarial tests |
-| Credential guessing / account takeover | Unauthorized access and approvals | PBKDF2 password hashing, generic login failure, one-hour signed tokens | Rate limits, reset flow, MFA decision, session revocation and abuse monitoring |
+| Cross-tenant object access / IDOR | Disclosure or modification of another tenant's data | Bearer authentication, tenant derived from database-backed principal, tenant-scoped queries/tests and PostgreSQL RLS for knowledge, drafts, tickets and ticket events | Systematic route/query review, real deployment role review and adversarial tests |
+| Credential guessing / account takeover | Unauthorized access and approvals | PBKDF2 password hashing, generic login failure, one-hour signed tokens, Redis shared throttling in production (fails closed without Redis) and token revocation | Password reset, MFA decision, all-session revocation and abuse monitoring |
 | Stolen bearer token | Unauthorized actions until expiry | Short-lived token and account/role lookup on requests | Browser token moved to httpOnly BFF cookie; production CSP, HTTPS, origin/CSRF review and session controls remain |
 | Privilege escalation | Unauthorized review/admin actions | Server-side role dependencies and active-account checks | Comprehensive authorization matrix tests and RLS |
 | Prompt injection in uploaded knowledge | Unsafe or manipulated answer | Retrieved content is framed as untrusted evidence; citations are allow-listed; human approval required | Independent claim faithfulness checks, adversarial corpus and live-model evaluation |
 | Unsupported or fabricated citations | Incorrect customer response | Citation IDs must belong to retrieved evidence; invalid output fails closed | Citation entailment and answer-quality metrics |
 | Approval tampering / TOCTOU | Unauthorized message release | Exact text hash, reviewer active-state check and latest approval event verification | Hash-chained audit records, DB permissions/triggers, transaction/concurrency tests |
 | Malicious or oversized upload | Parser exploit, resource exhaustion | Type/signature validation, size cap and DOCX archive checks | Malware scanning, stricter decompression/resource limits, sandboxing and OCR policy |
-| Denial of service | API/database/model outage | Request schema bounds and model timeout | Per-user/IP rate limits, queue limits, quotas and monitoring |
+| Denial of service | API/database/model outage | Request schema bounds, model timeout, process-local development throttling and shared Redis production throttling | Per-user quotas, queue limits, concurrency controls and monitoring |
 | Secret leakage | Account takeover or data exposure | Deployment secret minimum for signing key | Secret manager, rotation procedure, secret scanning and operational access policy |
 | Dependency compromise/vulnerability | Code execution or data exposure | Dependency manifest and automated tests | Automated dependency audit and patch process |
 
@@ -56,7 +56,7 @@
 - Add answer-quality cases for supported, partially supported, conflicting and unanswerable questions.
 - Measure citation precision/recall, claim faithfulness, escalation recall, false approvals and reviewer override rate.
 - Run dependency vulnerability scanning and review findings before releases.
-- Add rate limiting and session/token revocation before external exposure.
+- Validate Redis with an ephemeral integration/concurrency test and configure trusted proxy handling; add password reset, MFA and all-session revocation before external exposure.
 - Introduce Alembic migrations and PostgreSQL RLS; test both application-level and database-level isolation.
 - Define backup, restore, retention and deletion procedures and test restoration.
 - Add structured logs, request IDs, service metrics and alertable failure signals without logging credentials or sensitive answer bodies.
@@ -65,8 +65,8 @@
 
 The following are not implemented or independently verified as of this document:
 
-- Rate limiting, password reset, MFA, token revocation and session management.
-- Alembic migrations, PostgreSQL RLS, backup/restore and retention enforcement.
+- Password reset, MFA, all-session revocation, trusted-proxy configuration and real-Redis concurrency verification.
+- Backup/restore and retention enforcement; Alembic migrations and PostgreSQL RLS are implemented and CI-tested.
 - Tamper-evident audit storage against privileged database access.
 - Production observability, deployment controls and incident response.
 - Live-model faithfulness and representative answer-quality evaluation.
@@ -81,7 +81,7 @@ An initial PostgreSQL RLS migration is now committed as `0002_postgresql_rls`. I
 
 A separate PostgreSQL 16 CI workflow runs the migration and an integration test using a dedicated runtime role with NOBYPASSRLS and no table ownership. It checks forced RLS and cross-tenant source read/insert denial. This is automated integration coverage, not a production penetration test.
 
-Identity and invitation tables are intentionally outside this initial RLS set because bootstrap, login and one-time invitation acceptance occur before an authenticated tenant context is established. Their application-level authorization remains a security boundary. In-memory tickets are also outside database RLS.
+Identity and invitation tables are intentionally outside this initial RLS set because bootstrap, login and one-time invitation acceptance occur before an authenticated tenant context is established. Their application-level authorization remains a security boundary. Support tickets and ticket lifecycle events are now persisted and protected by separate PostgreSQL RLS revisions 0003-0006.
 
 **Deployment invariant:** the API must connect with a non-superuser, non-owner role without BYPASSRLS. A superuser or BYPASSRLS role bypasses RLS and defeats the control. Use separate migration and runtime credentials. The PostgreSQL 16 integration workflow passed in [run 51076289651](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289651), and backend regression tests passed in [run 51076289694](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51076289694). This verifies the CI database configuration only; production role grants and deployment behavior still require review.
 
@@ -97,3 +97,13 @@ This reduces direct token extraction through JavaScript but does not prevent XSS
 
 The M10D Playwright suite now checks the BFF's most important session boundary behaviors in Chromium: token not exposed in login JSON, httpOnly/SameSite cookie attributes, session restoration after reload, no bearer token in Web Storage, logout cookie clearing, unauthenticated proxy denial and mismatched-Origin mutation rejection. The dedicated workflow uses disposable SQLite data and a synthetic administrator. The first CI result must pass before these checks are treated as validated. Additional tests are still needed for reviewer decisions, invitation acceptance, expired/revoked sessions, XSS/CSP posture and deployed reverse-proxy origin handling.
 \n\nM10D validation outcome: the core Chromium browser suite passed in [run 51078193262](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51078193262) (2 tests). It verifies the core cookie/session and Origin-check behaviors in a local test deployment. It does not cover production TLS termination, CSP/XSS, reviewer decision races, invitation lifecycle or external penetration testing.\n
+
+## 9. Ticket persistence and shared throttling update (2026-12-24)
+
+- Support tickets are now stored in SQLAlchemy with tenant-scoped create/list/read/status APIs. Ticket creation and status transitions write lifecycle events with actor, old/new status and optional reason.
+- Alembic revisions 0003/0004 add ticket storage and RLS; 0005/0006 add lifecycle event storage and RLS. PostgreSQL integration now checks forced RLS on both tables using a restricted runtime role. CI passed in [run 51557282456](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282456).
+- Backend suite passed 80 tests (1 skipped) in [run 51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093).
+- Sensitive auth/invitation POST routes now use atomic Redis fixed-window counters when `REDIS_URL` is configured. In `APP_ENV=production`, missing/unavailable Redis returns HTTP 503; the process-local limiter is only for development/test. No Redis instance has been connected. Backend and dependency audit CI passed in [runs 51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093) and [51558281075](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281075).
+- The Redis implementation still needs an integration/concurrency test against an ephemeral Redis service and trusted-proxy validation. Do not treat the fake-Redis unit tests as proof of production Redis behavior.
+- The 1,000-ticket API exercise passed using temporary SQLite; it does not replace PostgreSQL concurrency/performance testing.
+- Human approval remains mandatory; customer messaging remains disabled and no external provider is connected.
