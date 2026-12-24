@@ -185,9 +185,9 @@ def apply_answer_completeness_gate(
         return generated, None
 
     answer = generated.get("answer")
+    answer_is_empty = not isinstance(answer, str) or not answer.strip()
     if not isinstance(answer, str):
-        return generated, None
-    answer_is_empty = not answer.strip()
+        answer = ""
 
     stop_words = {
         "the", "and", "for", "with", "from", "what", "when", "where", "which",
@@ -235,6 +235,18 @@ def apply_answer_completeness_gate(
             })
 
     if not relevant_records:
+        if answer_is_empty:
+            reason = (
+                "The model returned no usable answer and no relevant cited evidence was available "
+                "for a safe extractive fallback. A support specialist must review the request."
+            )
+            return {
+                **generated,
+                "answer": "I don't have enough verified information to provide a complete answer. A support specialist should review the cited policy details.",
+                "evidence_status": "insufficient",
+                "citations": [],
+                "escalation_reason": reason,
+            }, reason
         return generated, None
 
     requirement_patterns = [
@@ -311,7 +323,17 @@ def apply_answer_completeness_gate(
             if isinstance(chunk_id, str) and chunk_id in cited_ids:
                 extractive_records[(chunk_id, record["sentence"])] = record
         if not extractive_records:
-            return generated, None
+            reason = (
+                "The model returned no usable answer and no cited relevant evidence was available "
+                "for a safe extractive fallback. A support specialist must review the request."
+            )
+            return {
+                **generated,
+                "answer": "I don't have enough verified information to provide a complete answer. A support specialist should review the cited policy details.",
+                "evidence_status": "insufficient",
+                "citations": [],
+                "escalation_reason": reason,
+            }, reason
         extractive_sentences = list(extractive_records.values())
         extractive_answer = (
             "The retrieved documentation states: "
