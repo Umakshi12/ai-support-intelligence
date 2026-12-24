@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type User = { id: string; email: string; role: string; tenant_id: string };
@@ -215,6 +216,7 @@ export default function Home() {
             <button className="primary-button full-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
           </form>
           <p className="login-foot">Access is managed by your workspace administrator.</p>
+          <Link className="demo-entry-link" href="/demo">Explore the interactive demo <span>→</span></Link>
         </section>
         <aside className="login-aside"><div className="orb orb-one" /><div className="orb orb-two" /><div className="aside-content"><span className="aside-kicker">HUMAN IN THE LOOP</span><h2>Evidence first.<br />Every decision traceable.</h2><p>One workspace for grounded answers, reviewer judgement and accountable outcomes.</p><div className="aside-rule" /><span className="aside-caption">AI-assisted · Human-approved · Audit-ready</span></div></aside>
       </main>
