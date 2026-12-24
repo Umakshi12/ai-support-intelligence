@@ -31,6 +31,7 @@ Python 3.11+ recommended.
 
 ```bash
 cd backend
+cp .env.example .env  # Windows: copy .env.example .env
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
