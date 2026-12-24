@@ -51,14 +51,14 @@ def run(dataset_path: Path) -> dict:
         bootstrap = client.post("/api/v1/auth/bootstrap", json={
             "bootstrap_token": os.environ["AUTH_BOOTSTRAP_TOKEN"],
             "tenant_id": "synthetic-benchmark-tenant",
-            "email": "benchmark-admin@example.invalid",
+            "email": "benchmark-admin@example.com",
             "password": "benchmark-only-password-2026",
             "role": "admin",
         })
         if bootstrap.status_code != 201:
             raise AssertionError(f"Bootstrap failed: {bootstrap.status_code} {bootstrap.text}")
         login = client.post("/api/v1/auth/login", json={
-            "email": "benchmark-admin@example.invalid",
+            "email": "benchmark-admin@example.com",
             "password": "benchmark-only-password-2026",
         })
         if login.status_code != 200:
@@ -118,14 +118,14 @@ def run(dataset_path: Path) -> dict:
         other_bootstrap = client.post("/api/v1/auth/bootstrap", json={
             "bootstrap_token": os.environ["AUTH_BOOTSTRAP_TOKEN"],
             "tenant_id": "synthetic-benchmark-other-tenant",
-            "email": "benchmark-other@example.invalid",
+            "email": "benchmark-other@example.com",
             "password": "benchmark-only-password-2026",
             "role": "admin",
         })
         if other_bootstrap.status_code != 201:
             raise AssertionError("Could not create second synthetic tenant.")
         other_login = client.post("/api/v1/auth/login", json={
-            "email": "benchmark-other@example.invalid",
+            "email": "benchmark-other@example.com",
             "password": "benchmark-only-password-2026",
         })
         other_headers = {"Authorization": "Bearer " + other_login.json()["access_token"]}
