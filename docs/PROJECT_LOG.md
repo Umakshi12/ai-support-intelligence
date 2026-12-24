@@ -581,3 +581,11 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Added interactive fictional-data frontend preview at `/demo`; no backend or external provider calls. Frontend build passed [51555605930](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51555605930). Browser test selector correction is awaiting rerun.
 - Expanded synthetic ticket generator to 1,000 unique cases with stratified splits; dataset QA passed [51556190833](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556190833). Artifact ID `17755561859`; labels still need human review.
 - No external integrations were connected. Human approval remains mandatory and customer messaging stays disabled.
+
+## 2026-12-24 - Ticket event history and 1,000-ticket API benchmark
+
+- Added ticket lifecycle event persistence and tenant-scoped history endpoint; transitions record actor, old/new status and optional reason.
+- Added PostgreSQL RLS for event history via Alembic revisions 0005/0006.
+- Validation: backend 77 passed, 1 skipped [51556876815](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876815); PostgreSQL RLS [51556876701](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876701); frontend build [51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709); browser suite 5/5 [51556876663](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876663).
+- Sequential 1,000-ticket API workload passed [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393): 1,000 create/list, 100 status transitions, event and tenant-isolation checks. SQLite runner create throughput 113.39 requests/sec; not a production load test.
+- Report: [ticket-ingestion-benchmark-2026-12-24.md](../reports/ticket-ingestion-benchmark-2026-12-24.md). Artifact ID 17755958513.
