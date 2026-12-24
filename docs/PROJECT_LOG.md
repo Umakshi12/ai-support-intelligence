@@ -589,3 +589,10 @@ Current status: code and documentation are committed. Backend CI passed 75 tests
 - Validation: backend 77 passed, 1 skipped [51556876815](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876815); PostgreSQL RLS [51556876701](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876701); frontend build [51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709); browser suite 5/5 [51556876663](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876663).
 - Sequential 1,000-ticket API workload passed [51557282393](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557282393): 1,000 create/list, 100 status transitions, event and tenant-isolation checks. SQLite runner create throughput 113.39 requests/sec; not a production load test.
 - Report: [ticket-ingestion-benchmark-2026-12-24.md](../reports/ticket-ingestion-benchmark-2026-12-24.md). Artifact ID 17755958513.
+
+## 2026-12-24 - Shared Redis throttling
+
+- Added atomic Redis fixed-window rate limiting for authentication and invitation routes, with process-local development fallback and production fail-closed behavior.
+- Added `REDIS_URL` documentation and backend environment example; no Redis instance connected.
+- Backend tests: 80 passed, 1 skipped [51558281093](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281093); dependency audit passed [51558281075](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51558281075).
+- Real Redis integration/concurrency and trusted-proxy tests remain open.
