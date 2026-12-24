@@ -49,7 +49,7 @@ const seedTickets: Ticket[] = [
     id: "TKT-1046", customer: "Aarav Mehta", initials: "AM",
     subject: "Request to delete account data",
     preview: "Please remove all information associated with...",
-    channel: "Email", priority: "High", status: "Escalated", time: "46 min ago",
+    channel: "Email", priority: "High", assignee: "Aisha Khan", status: "Escalated", time: "46 min ago",
     question: "Please delete all personal information associated with my account and confirm when it is complete.",
     answer: "This request needs review by our privacy team. I have flagged it for a specialist and won't confirm deletion until the request and account ownership have been verified.",
     evidence: [
