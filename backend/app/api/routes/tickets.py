@@ -123,6 +123,21 @@ def list_tickets(
     return {"items": [_response(row).model_dump() for row in rows], "limit": limit, "offset": offset}
 
 
+@router.get("/assignees", response_model=dict)
+def list_ticket_assignees(
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    if user.role not in {"admin", "reviewer"}:
+        raise HTTPException(status_code=403, detail="Only admins and reviewers can view assignable members.")
+    rows = db.scalars(
+        select(UserAccount)
+        .where(UserAccount.tenant_id == user.tenant_id, UserAccount.is_active.is_(True))
+        .order_by(UserAccount.email.asc())
+    ).all()
+    return {"items": [{"id": row.id, "email": row.email, "role": row.role} for row in rows]}
+
+
 @router.get("/{ticket_id}", response_model=TicketResponse)
 def read_ticket(
     ticket_id: str,
