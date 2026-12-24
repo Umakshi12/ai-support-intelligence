@@ -1,17 +1,11 @@
-from app.schemas.ticket import TicketRecord
+from sqlalchemy import delete
 
-# Local-development store; tenant is part of the key to prevent cross-tenant reads.
-_TICKETS: dict[tuple[str, str], TicketRecord] = {}
-
-
-def create_ticket(tenant_id: str, ticket: TicketRecord) -> TicketRecord:
-    _TICKETS[(tenant_id, ticket.ticket_id)] = ticket
-    return ticket
-
-
-def get_ticket(tenant_id: str, ticket_id: str) -> TicketRecord | None:
-    return _TICKETS.get((tenant_id, ticket_id))
+from app.core.database import SessionLocal
+from app.models.ticket import SupportTicket
 
 
 def clear_tickets() -> None:
-    _TICKETS.clear()
+    """Clear ticket rows for isolated tests; never used by application routes."""
+    with SessionLocal() as db:
+        db.execute(delete(SupportTicket))
+        db.commit()
