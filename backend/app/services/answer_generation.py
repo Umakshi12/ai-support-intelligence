@@ -157,6 +157,117 @@ def apply_answer_safety_gate(
     return generated, None
 
 
+def apply_answer_completeness_gate(
+    query: str, evidence: list[dict], generated: dict
+) -> tuple[dict, str | None]:
+    """Block supported drafts that omit high-confidence operational qualifiers.
+
+    This is a conservative lexical guard, not semantic entailment. It only checks
+    explicit units, scopes, exceptions and process qualifiers present in cited-
+    candidate evidence sentences that overlap the question (plus adjacent
+    sentences). Uncertain cases are escalated rather than silently rewritten.
+    """
+    if not isinstance(generated, dict) or generated.get("evidence_status") != "supported":
+        return generated, None
+
+    answer = generated.get("answer")
+    if not isinstance(answer, str) or not answer.strip():
+        return generated, None
+
+    stop_words = {
+        "the", "and", "for", "with", "from", "what", "when", "where", "which",
+        "who", "how", "does", "do", "did", "can", "could", "would", "should",
+        "is", "are", "was", "were", "will", "my", "our", "your", "you", "i",
+        "a", "an", "to", "of", "in", "on", "by", "it", "this", "that", "me",
+        "please", "help", "there", "any", "get", "take", "about",
+    }
+    query_terms = {
+        token.rstrip("s")
+        for token in re.findall(r"[a-z0-9]+", query.casefold())
+        if len(token) > 2 and token not in stop_words
+    }
+    if "authenticator" in query_terms or "device" in query_terms:
+        query_terms.update({"mfa", "multi", "factor", "authentication"})
+
+    answer_folded = re.sub(r"\s+", " ", answer.casefold())
+    relevant_sentences = []
+    for item in evidence:
+        text = item.get("text")
+        if not isinstance(text, str):
+            continue
+        sentences = [
+            part.strip()
+            for part in re.split(r"(?<=[.!?])\s+", text)
+            if part.strip()
+        ]
+        matched = set()
+        for index, sentence in enumerate(sentences):
+            sentence_terms = {
+                token.rstrip("s")
+                for token in re.findall(r"[a-z0-9]+", sentence.casefold())
+            }
+            if query_terms.intersection(sentence_terms):
+                matched.update({index, max(0, index - 1), min(len(sentences) - 1, index + 1)})
+        relevant_sentences.extend(sentences[index] for index in sorted(matched))
+
+    if not relevant_sentences:
+        return generated, None
+
+    # Patterns are deliberately narrow: only material operational details whose
+    # omission commonly changes the meaning of a support answer are enforced.
+    requirement_patterns = [
+        (r"\b\d[\d,]*(?:\.\d+)?\s+(?:requests?\s+per\s+(?:minute|hour|day)|rows?|business\s+days?|days?|hours?|minutes?|seconds?|mb|gb)\b",
+         "numeric value and its unit/time basis"),
+        (r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|thirty)\s+business\s+days?\b",
+         "numeric value and its unit/time basis"),
+        (r"\bper\s+workspace\b", "per-workspace scope"),
+        (r"\bhttp\s*429\b", "HTTP 429 rate-limit behavior"),
+        (r"\bretry-after\b", "Retry-After header behavior"),
+        (r"\bbank\s+posting\s+times?\s+may\s+vary\b", "bank-posting caveat"),
+        (r"\bdoes\s+not\s+automatically\s+refund(?:\s+charges\s+already\s+paid)?\b",
+         "no-automatic-refund qualifier"),
+        (r"\b(?:verify\s+your\s+identity|identity\s+verification)\b",
+         "identity-verification prerequisite"),
+        (r"\bworkspace\s+administrator\b", "administrator handoff"),
+        (r"\breset\s+mfa\b", "MFA reset action"),
+        (r"\bweekends?\b", "weekend-hours exception"),
+        (r"\b(?:split\s+into\s+multiple|multiple\s+(?:csv\s+)?files)\b",
+         "multi-file export condition"),
+        (r"\bafter\s+(?:the\s+)?(?:email|link)\s+(?:is\s+)?sent\b",
+         "link-expiry start point"),
+    ]
+    missing = []
+    seen = set()
+    for sentence in relevant_sentences:
+        folded = sentence.casefold()
+        for pattern, label in requirement_patterns:
+            match = re.search(pattern, folded, re.IGNORECASE)
+            if not match:
+                continue
+            requirement = (label, match.group(0).casefold())
+            if requirement in seen:
+                continue
+            seen.add(requirement)
+            if not re.search(pattern, answer_folded, re.IGNORECASE):
+                missing.append(label)
+
+    if not missing:
+        return generated, None
+
+    reason = (
+        "The draft omitted material details explicitly present in relevant evidence: "
+        + ", ".join(dict.fromkeys(missing))
+        + ". A reviewer should verify a complete answer before approval."
+    )
+    return {
+        **generated,
+        "answer": "I don't have enough verified information to provide a complete answer. A support specialist should review the cited policy details.",
+        "evidence_status": "insufficient",
+        "citations": [],
+        "escalation_reason": reason,
+    }, reason
+
+
 class GenerationProvider(Protocol):
     provider_name: str
     model_name: str
