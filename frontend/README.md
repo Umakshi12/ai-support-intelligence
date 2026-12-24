@@ -1,10 +1,58 @@
-# Frontend
+# Frontend - Support Intelligence Review Workspace
 
-Reserved for the Next.js + TypeScript reviewer workspace. Planned screens:
-- Support inbox
-- Ticket detail and AI draft
-- Evidence/source panel
-- Approve, edit, reject and escalate controls
-- Evaluation and operations dashboard
+The reviewer/admin application is implemented with Next.js 15, React 19 and TypeScript.
 
-No frontend implementation is claimed in this milestone.
+## Screens
+- Secure sign-in through same-origin Next.js session routes.
+- Reviewer inbox with pending, approved and rejected filters.
+- Draft detail with customer query, editable AI response, retrieved evidence and citation metadata.
+- Human approve/reject actions and review audit history.
+- Admin team screen for member listing, invitations, role changes and account activation.
+- Interactive `/demo` workspace with fictional tickets. Demo actions update local component state only and do not call the backend or send messages.
+
+## Run locally
+
+Terminal 1 - backend:
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Terminal 2 - frontend:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open:
+- http://localhost:3000 - sign-in and live reviewer/admin workspace
+- http://localhost:3000/demo - interactive fictional-data preview (no credentials or integrations required)
+- http://localhost:8000/docs - backend API documentation
+
+Set `BACKEND_API_URL=http://127.0.0.1:8000` in `.env.local` if the local backend runs elsewhere. The frontend uses a same-origin BFF and httpOnly session cookie; it does not store bearer tokens in localStorage/sessionStorage.
+
+To sign in, bootstrap the first tenant administrator using the backend's `AUTH_BOOTSTRAP_TOKEN`, then log in through the frontend. Keep bootstrap and signing secrets private.
+
+## Safety
+- Demo mode uses hard-coded fictional sample tickets and never makes API calls.
+- The live reviewer workspace can edit and approve/reject drafts; approval records a human decision only.
+- No email, WhatsApp, CRM or other external provider is connected.
+- Message delivery remains disabled. Approval must not be interpreted as a sent customer response.
+
+## Validation
+
+```bash
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+The current repository has prior CI evidence for the reviewer/admin frontend and BFF flows. Run the commands above against the latest commit before deployment.
