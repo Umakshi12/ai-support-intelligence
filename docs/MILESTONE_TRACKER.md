@@ -218,7 +218,10 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Record before/after priority and assignee in structured ticket event details with actor and timestamp.
 - [x] Add Alembic revision `0007_ticket_triage`; existing ticket/event RLS remains tenant-keyed.
 - [x] Add tests for assignment, filtering, audit details, role restrictions, unassignment and invalid assignee.
-- [ ] Verify backend, PostgreSQL RLS, dependency audit, frontend build and browser E2E on the final triage commit before marking complete.
+- [x] Backend suite passed 89 tests, 2 skipped in [run 51561150446](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150446).
+- [x] PostgreSQL RLS passed in [run 51561150431](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150431); dependency audit passed in [51561150392](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150392).
+- [x] Frontend production build passed in [run 51561150439](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150439).
+- [ ] Browser BFF/E2E including the new triage demo interaction is running in [51561150316](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51561150316); mark complete only after it passes.
 
 ### M10P - 1,000-ticket API ingestion benchmark (passed)
 - [x] Add a sequential in-process API exercise using a temporary SQLite database; it creates 1,000 synthetic tickets, pages through the full list, transitions 100 tickets, checks lifecycle history and verifies cross-tenant isolation.
