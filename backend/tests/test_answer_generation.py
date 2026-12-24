@@ -500,3 +500,25 @@ def test_completeness_gate_does_not_force_cancellation_steps_into_fee_waiver_que
     )
     assert reason is None
     assert safe["evidence_status"] == "supported"
+
+
+def test_completeness_gate_recognizes_stop_subscription_renewing_question():
+    evidence = [{
+        "chunk_id": "billing-01",
+        "text": (
+            "Workspace administrators can open Settings, choose Billing, select the active subscription "
+            "and choose Cancel subscription. Cancellation stops the next renewal. "
+            "Cancellation does not automatically refund charges already paid."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "How do I stop my subscription renewing?",
+        evidence,
+        {"answer": "You can stop the subscription from renewing in Workspace settings.",
+         "evidence_status": "supported", "citations": ["billing-01"]},
+    )
+    assert reason is not None
+    assert safe["evidence_status"] == "insufficient"
+    assert "billing navigation" in reason
+    assert "cancellation action" in reason
+    assert "renewal effect" in reason
