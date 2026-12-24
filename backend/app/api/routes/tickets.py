@@ -1,3 +1,6 @@
+import uuid
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -5,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.identity import UserAccount
-from app.models.ticket import SupportTicket
+from app.models.ticket import SupportTicket, TicketStatusEvent
 from app.schemas.ticket import TicketCreate, TicketRecord, TicketResponse, TicketStatusUpdate
 
 router = APIRouter(prefix="/api/v1/tickets", tags=["tickets"])
@@ -72,6 +75,17 @@ def submit_ticket(
         updated_at=record.created_at,
     )
     db.add(row)
+    db.add(TicketStatusEvent(
+        event_id=str(uuid.uuid4()),
+        tenant_id=user.tenant_id,
+        ticket_id=record.ticket_id,
+        actor_user_id=user.id,
+        event_type="created",
+        previous_status=None,
+        new_status="received",
+        reason=None,
+        created_at=record.created_at,
+    ))
     db.commit()
     db.refresh(row)
     return _response(row)
@@ -121,7 +135,48 @@ def update_ticket_status(
             status_code=409,
             detail=f"Invalid ticket transition: {row.status} -> {payload.status}.",
         )
+    previous_status = row.status
+    now = datetime.now(timezone.utc)
     row.status = payload.status
+    row.updated_at = now
+    db.add(TicketStatusEvent(
+        event_id=str(uuid.uuid4()),
+        tenant_id=user.tenant_id,
+        ticket_id=row.ticket_id,
+        actor_user_id=user.id,
+        event_type="status_changed",
+        previous_status=previous_status,
+        new_status=payload.status,
+        reason=payload.reason,
+        created_at=now,
+    ))
     db.commit()
     db.refresh(row)
     return _response(row)
+
+
+@router.get("/{ticket_id}/events")
+def list_ticket_events(
+    ticket_id: str,
+    db: Session = Depends(get_db),
+    user: UserAccount = Depends(get_current_user),
+):
+    _ticket_or_404(db, user.tenant_id, ticket_id)
+    events = db.scalars(
+        select(TicketStatusEvent)
+        .where(
+            TicketStatusEvent.ticket_id == ticket_id,
+            TicketStatusEvent.tenant_id == user.tenant_id,
+        )
+        .order_by(TicketStatusEvent.created_at.asc(), TicketStatusEvent.event_id.asc())
+    ).all()
+    return {"items": [{
+        "event_id": event.event_id,
+        "ticket_id": event.ticket_id,
+        "actor_user_id": event.actor_user_id,
+        "event_type": event.event_type,
+        "previous_status": event.previous_status,
+        "new_status": event.new_status,
+        "reason": event.reason,
+        "created_at": event.created_at,
+    } for event in events]}
