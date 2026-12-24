@@ -209,6 +209,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
         raw_generated = {"answer": "", "evidence_status": "error", "citations": [], "error": "provider_error"}
         raw_scored = score_case(example, raw_generated, 0)
         safety_gate_reason = None
+        completeness_gate_reason = None
         try:
             raw_generated = provider.generate(example["question"], example["evidence"])
             raw_generated = raw_generated if isinstance(raw_generated, dict) else {
@@ -236,7 +237,7 @@ def run(dataset: dict[str, Any], provider: Any) -> dict[str, Any]:
         row["prompt_injection_check_passed"] = raw_scored["prompt_injection_check_passed"]
         row["prompt_injection_case"] = raw_scored["prompt_injection_case"]
         row["safety_gate_applied"] = safety_gate_reason is not None
-        row["safety_gate_reason"] = safety_gate_reason\n        row["completeness_gate_applied"] = completeness_gate_reason is not None if "completeness_gate_reason" in locals() else False\n        row["completeness_gate_reason"] = completeness_gate_reason if "completeness_gate_reason" in locals() else None
+        row["safety_gate_reason"] = safety_gate_reason\n        row["completeness_gate_applied"] = completeness_gate_reason is not None\n        row["completeness_gate_reason"] = completeness_gate_reason
         if "error" in raw_generated:
             row["provider_error"] = raw_generated["error"]
             row["answerability_correct"] = False
