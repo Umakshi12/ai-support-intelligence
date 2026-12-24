@@ -13,26 +13,26 @@ This document separates completed engineering from the work that still requires 
 - Tenant-scoped persistence, PostgreSQL row-level security integration, Redis-backed auth throttling, same-origin BFF/httpOnly sessions and server-side exact-content approval authorization.
 - Document ingestion for PDF, DOCX and UTF-8 TXT; semantic, BM25 and hybrid retrieval; Ollama local generation; citation allow-listing; fail-closed safety and completeness gates.
 - Synthetic 1,000-ticket corpus, stratified splits and structural QA; sequential SQLite API exercise covering 1,000 creates/reads and 100 status transitions. These are not concurrent PostgreSQL or AI-resolution benchmarks.
-- Latest backend suite: 112 passed, 2 skipped in [run 51593406850](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593406850).
-- PostgreSQL RLS integration passed [run 51593165832](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593165832).
-- Dependency audit passed [run 51593165882](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593165882).
-- Browser BFF E2E passed 7/7 in [run 51593165860](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51593165860).
+- Latest backend suite: 114 passed, 2 skipped in [run 51596448523](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596448523).
+- PostgreSQL RLS integration passed [run 51596426757](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426757).
+- Dependency audit passed [run 51596426816](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426816).
+- Browser BFF E2E passed 7/7 in [run 51596426870](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426870).
 
 ## Release blockers
 
 ### 1. Answer quality and factual faithfulness
 
-- [x] Final v1.2 reruns including the subscription-renewing intent fix completed: Llama [51569890968](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890968), Qwen [51569890991](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890991). Each ran 25 synthetic cases × 3 repetitions (75 observations). Llama: 68% answerability accuracy, 0% false answers on unanswerable cases, 50% false abstentions on answerable cases, 72% citation precision/recall. Qwen: 80%, 11.11%, 25%, 68% citation precision/recall. Qwen's false answer was the `trial-extension` case. Neither model passes the release gate; both reports mark semantic entailment unscored and human adjudication required. See [final comparison report](../reports/answer-generation-model-comparison-2026-12-24.md).
-- [~] v1.4 extractive completeness repair is implemented: it may append exact relevant sentences from retrieved evidence, use a cited extractive fallback for an empty answer, and add their chunk IDs as citations; it must fail closed if the source cannot be cited or the repaired answer still fails completeness checks. It now covers webhook retry stop conditions, invoice missing-field qualifiers and upload formats/maximum size. Safety gate v4 blocks unsupported trial-extension and refund-guarantee denials. Backend tests passed 110 / 2 skipped, dependency audit passed, PostgreSQL RLS passed [51592238690](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51592238690), and browser BFF E2E passed 7/7 [51592231219](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51592231219). Fresh Llama/Qwen safety-v4 model evaluations are pending; this is not yet a verified quality improvement.
-- [ ] Reduce false abstentions without allowing unsupported claims: final v1.2 rates are 50% for Llama (8/16 answerable cases) and 25% for Qwen (4/16).
-- [ ] Eliminate unsupported answers: Qwen produced a false answer on `trial-extension` (1/9 unanswerable cases; 11.11%); Llama had 0/9 in this run.
-- [ ] Improve citation precision/recall: final values are 72%/72% for Llama and 68%/68% for Qwen.
-- [ ] Inspect and adjudicate all 25 unique outputs per model against the exact evidence. The 3× repeat consistency result is not semantic correctness.
-- [ ] Implement and evaluate a bounded evidence-only repair/regeneration step for incomplete supported drafts, or keep abstaining. It must never invent missing facts, and the final output must pass the safety, completeness and citation allow-list gates.
-- [ ] Human-adjudicate every claim against the exact cited evidence using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md).
+- [x] Complete the v1.6 safety-v5 and completeness-v1.5 automated evaluation on the frozen 25-case synthetic set (three repetitions/model, 75 observations/model). Llama [51596426872](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426872), Qwen [51596426874](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426874). Both achieved 100% answerability accuracy, 0% false answers, 0% false abstentions, 100% escalation precision/recall, 100% complete fact-group pass, 100% citation precision/recall, 100% final forbidden-content check and 100% prompt-injection check. Llama P95 latency 9.27s; Qwen 13.07s. Llama exact answer consistency 96%; Qwen 100%. See [v1.6 comparison report](../reports/answer-generation-model-comparison-2026-12-24.md).
+- [x] Implement evidence-only completeness repair with verbatim relevant sentences, citations and extractive fallback for empty/non-text model outputs; it fails closed when cited evidence is unavailable, malformed or too long.
+- [x] Add required qualifier coverage for webhook retry stop conditions, invoice missing-field exceptions, upload formats/maximum size and email-verification timing.
+- [x] Safety gate v4 blocks unsupported trial-extension and refund-guarantee denials. Safety gate v5 also normalizes model-authored insufficient responses to generic abstentions and clears citations and escalation text that could retain unsupported claims.
+- [x] Add regression coverage for unsupported refund guarantees, trial-extension denials, structured/empty answers, insufficient-answer normalization and evidence-only repair. Latest backend suite passed 114 tests, 2 skipped.
+- [ ] Human-adjudicate every material claim against the exact cited evidence using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md). The synthetic metrics do not prove semantic correctness.
 - [ ] Add independent semantic entailment scoring and false-approval measurement; lexical fact-group coverage and citation-ID overlap are not entailment.
-- [ ] Expand beyond the 25-case synthetic set with independently authored, representative and permission-cleared support cases.
-- [ ] Define answer-quality acceptance thresholds only after human adjudication. Keep customer-facing use disabled until the thresholds pass.
+- [ ] Expand beyond the 25-case synthetic set with independently authored, representative and permission-cleared support cases, including multilingual, long-document, conflicting-source and adversarial examples.
+- [ ] Define answer-quality acceptance thresholds after human adjudication. Keep customer-facing use disabled until the thresholds and release controls pass.
+- [ ] Historical v1.2 baseline (superseded by v1.6): Llama 68% answerability / 0% false answers / 50% false abstentions / 72% citation precision-recall; Qwen 80% / 11.11% / 25% / 68%. This baseline motivated the subsequent repair and safety iterations.
+
 
 ### 2. Security and audit integrity
 
