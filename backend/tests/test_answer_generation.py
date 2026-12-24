@@ -474,6 +474,11 @@ def test_safety_gate_blocks_negative_capability_claims_from_silence():
             "A free trial lasts 14 days. Workspace owners can view the trial end date in Settings, Billing.",
             "The free trial duration is 14 days and cannot be extended.",
         ),
+        (
+            "Can you guarantee a refund for a used annual subscription?",
+            "Approved refunds are returned to the original payment method within five business days. The processing timeline does not define eligibility for used annual subscriptions.",
+            "The refund policy does not guarantee refunds for used annual subscriptions.",
+        ),
     ]
     for query, evidence_text, answer in cases:
         safe, reason = answer_generation.apply_answer_safety_gate(
@@ -611,3 +616,29 @@ def test_completeness_gate_repairs_missing_invoice_field_qualifier():
     assert safe["evidence_status"] == "supported"
     assert "If no number is configured, that field is omitted." in safe["answer"]
     assert safe["citations"] == ["invoice-02"]
+
+def test_completeness_gate_repairs_missing_email_verification_effective_condition():
+    evidence = [{
+        "chunk_id": "account-02",
+        "source_name": "Profile Settings",
+        "text": (
+            "Open Profile Settings, enter the new email address and select Save. "
+            "A verification link is sent to the new address; the change takes effect after verification."
+        ),
+    }]
+    safe, reason = answer_generation.apply_answer_completeness_gate(
+        "How do I change the email on my account?",
+        evidence,
+        {
+            "answer": (
+                "Open Profile Settings, enter the new email address and select Save. "
+                "A verification link will be sent to the new address, and the change will take effect after you verify it."
+            ),
+            "evidence_status": "supported",
+            "citations": ["account-02"],
+        },
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "the change takes effect after verification" in safe["answer"]
+    assert safe["citations"] == ["account-02"]
