@@ -1,0 +1,45 @@
+name: Redis rate-limit integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/app/core/rate_limit.py"
+      - "backend/app/main.py"
+      - "backend/tests/test_rate_limit_redis_integration.py"
+      - "backend/requirements.txt"
+      - ".github/workflows/redis-rate-limit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  redis-rate-limit:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      REDIS_RATE_LIMIT_TEST_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Verify atomic Redis throttling against ephemeral Redis
+        working-directory: backend
+        env:
+          PYTHONPATH: .
+        run: pytest -q tests/test_rate_limit_redis_integration.py
