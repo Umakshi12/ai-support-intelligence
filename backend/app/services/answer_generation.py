@@ -226,7 +226,7 @@ def apply_answer_completeness_gate(
         (r"\bhttp\s*429\b", "HTTP 429 rate-limit behavior"),
         (r"\bretry-after\b", "Retry-After header behavior"),
         (r"\bbank\s+posting\s+times?\s+may\s+vary\b", "bank-posting caveat"),
-        (r"\bdoes\s+not\s+automatically\s+refund(?:\s+charges\s+already\s+paid)?\b",
+        (r"\bdoes\s+not\s+automatically\s+refund(?:\s+charges\s+already\s+paid)?\b|\b(?:are|is)\s+not\s+automatically\s+refunded\b",
          "no-automatic-refund qualifier"),
         (r"\b(?:verify\s+your\s+identity|identity\s+verification)\b",
          "identity-verification prerequisite"),
