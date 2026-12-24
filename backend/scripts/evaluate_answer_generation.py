@@ -197,6 +197,9 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "safety_gate_block_rate": round(
             sum(bool(row.get("safety_gate_applied")) for row in results) / len(results), 4
         ) if results else None,
+        "completeness_gate_block_rate": round(
+            sum(bool(row.get("completeness_gate_applied")) for row in results) / len(results), 4
+        ) if results else None,
         "latency_p50_ms": percentile(latencies, 0.50),
         "latency_p95_ms": percentile(latencies, 0.95),
         "semantic_entailment_scored": False,
