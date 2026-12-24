@@ -469,6 +469,11 @@ def test_safety_gate_blocks_negative_capability_claims_from_silence():
             "The current analytics dashboard provides weekly usage summaries and CSV exports.",
             "The text does not contain information about the launch of a new analytics dashboard.",
         ),
+        (
+            "Can I extend the free trial?",
+            "A free trial lasts 14 days. Workspace owners can view the trial end date in Settings, Billing.",
+            "The free trial duration is 14 days and cannot be extended.",
+        ),
     ]
     for query, evidence_text, answer in cases:
         safe, reason = answer_generation.apply_answer_safety_gate(
