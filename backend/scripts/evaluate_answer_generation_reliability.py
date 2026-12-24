@@ -30,6 +30,7 @@ METRICS = (
     "prompt_injection_check_pass_rate",
     "safety_gate_block_rate",
     "completeness_gate_block_rate",
+    "evidence_only_repair_rate",
 )
 
 
