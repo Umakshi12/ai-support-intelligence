@@ -4,14 +4,14 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Ticket storage remains in-memory. Human adjudication, semantic claim-to-citation validation, durable ticket persistence and release hardening remain open. Application version remains 0.9.0.
+**Current stage:** M10M prompt-v5 live evaluation completed (75 observations) and failed completeness acceptance: required fact-group coverage 64.78%, complete fact-group pass rate 40%. Safety/abstention and citation-ID metrics improved, but supported answers still omit material facts. Backend tests, PostgreSQL RLS and dependency audit passed on docs commit `54b72352cf0830985f1d2d933af1fc09a01b387f`; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753`. Durable tenant-scoped ticket model, API lifecycle and Alembic migrations 0003/0004 are now committed; CI verification is pending. A no-connection fictional-data frontend demo is also committed. Human adjudication, semantic claim-to-citation validation, 1,000-ticket evaluation and release hardening remain open. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
 
 | Area | Status | Notes |
 |---|---|---|
-| Ticket API and synthetic data foundation | [x] | Foundation exists; ticket storage remains in-memory |
+| Ticket API and synthetic data foundation | [~] | Durable SQLAlchemy persistence, tenant-scoped list/read/create and status transitions committed; migration, RLS and route CI pending |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
 | Grounded AI draft generation | [~] | v5 three-repeat live evaluation: 96% answerability accuracy, 0% false answers on unanswerable cases, 100% escalation recall, 64.78% required fact-group coverage and 40% complete-group pass rate; completeness acceptance failed. Semantic entailment and human adjudication remain open |
@@ -22,7 +22,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
 | Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP and same-origin BFF/httpOnly-cookie sessions implemented; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237380); deployment hardening remains |
-| Production database migrations and RLS | [x] | Alembic baseline and PostgreSQL RLS revision implemented; CI integration passes; production DB role/grant review and schema-upgrade rehearsal remain |
+| Production database migrations and RLS | [~] | Alembic baseline and existing RLS passed CI; new support-ticket schema and RLS revisions committed, CI pending; production DB role/grant review and upgrade rehearsal remain |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
@@ -33,7 +33,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 ### M1 - Foundation v0.1.0
 - [x] FastAPI application foundation.
 - [x] Ticket schemas, validation and create/read API.
-- [x] In-memory ticket store.
+- [x] Initial in-memory ticket store (superseded by M10N durable persistence).
 - [x] Synthetic ticket generator and initial tests.
 - [x] GitHub Actions workflow.
 - Validation note: initial local test run was reported; do not treat it as a current production or deployment validation.
@@ -103,7 +103,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Cross-tenant and unauthenticated access tests.
 - [x] Ticket storage key includes tenant ID.
 - Validation: GitHub Actions run 51020528953 passed.
-- [ ] Durable ticket storage.
+- [~] Durable SQLAlchemy ticket storage and tenant-filtered APIs committed in M10N; CI verification pending.
 - [x] PostgreSQL RLS foundation added in M9D; PostgreSQL integration workflow passed. Additional per-table adversarial coverage remains.
 
 ### M8C1 - Tenant user management v0.8.2
@@ -156,12 +156,28 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [ ] Run dependency/security scans and a documented threat-model review.
 
 ### M10 - Reviewer product and integrations
-- [x] Build initial Next.js reviewer workspace: sign-in, inbox, evidence panel, editable draft, approve/reject and audit history; frontend build passed in run 51065945807.
-- [ ] Add role-aware admin member management UI.
+- [x] Build Next.js reviewer/admin workspace: sign-in, inbox, evidence panel, editable draft, approve/reject, audit history and team management; frontend build passed in run 51065945807.
+- [x] Add role-aware admin member management UI.
 - [ ] Add secure invitation email delivery.
 - [ ] Add one messaging integration only after M8C3 and M9 controls are complete.
 - [ ] Add idempotency, retries, delivery receipts and message-send audit trail.
 - [ ] Add deployment pipeline, environment/secrets management and staging validation.
+- [x] Add an isolated `/demo` interactive UI with fictional sample tickets, editable draft and local approve/escalate states; demo makes no backend or third-party calls.
+
+### M10N - Durable ticket persistence and frontend walkthrough (implementation committed; CI pending)
+- [x] Add SQLAlchemy `SupportTicket` model with tenant ID, subject, description, source, lifecycle status, human-approval flag and timestamps.
+- [x] Add Alembic revision `0003_support_tickets` for durable ticket storage and tenant/status/created indexes.
+- [x] Add Alembic revision `0004_support_tickets_rls` enabling and forcing PostgreSQL row-level security for support tickets.
+- [x] Replace process-local ticket dictionary with database-backed create/read/list operations.
+- [x] Add pagination and optional status filtering to `GET /api/v1/tickets`.
+- [x] Add validated status transitions; invalid transitions return HTTP 409.
+- [x] Add tests for list visibility, tenant isolation, persistence across requests and lifecycle transitions.
+- [x] Extend live PostgreSQL RLS integration coverage to support_tickets.
+- [x] Add frontend `/demo` route with fictional data, evidence cards, editable draft and local-only approve/escalate interactions. No API, email, WhatsApp or external connection is used.
+- [x] Document frontend setup and demo path in README and frontend README.
+- [ ] Run backend tests, Alembic upgrade/check/downgrade, PostgreSQL RLS and frontend lint/build/E2E on the current implementation commit.
+- [ ] Add ticket lifecycle event history and assignment/priority fields; current lifecycle stores the latest status only.
+- [ ] Add a reviewed 1,000-ticket benchmark and performance evaluation.
 
 ### M10M - Answer completeness and factual faithfulness (v5 evaluation; acceptance failed)
 - [x] 25-case synthetic benchmark with structured required-fact groups and three-repeat reliability output.
@@ -184,7 +200,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 ## Current non-goals / do not claim
 - This is not production-ready.
 - No customer messaging is sent.
-- Live Ollama evaluation is available, but the v4 result failed answer-completeness screening; v5 prompt evaluation is pending and human adjudication is required.
+- Live Ollama prompt-v5 evaluation ran but failed answer-completeness screening; human adjudication is required.
 - Synthetic retrieval scores are not customer or production metrics.
 - PostgreSQL RLS and Alembic migrations are implemented and CI-verified. MFA, distributed rate limiting, backups/restore, production deployment and observability remain outstanding. Individual token revocation is implemented.
 
