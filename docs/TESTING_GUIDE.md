@@ -452,3 +452,37 @@ The quality gate **failed**:
 To inspect the raw output, open the Actions run, download artifact `answer-generation-evaluation-51404227304` (artifact ID `17692234398`), and inspect `answer-generation-reliability-51404227304.json`. The detailed checked-in report is [here](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
 
 Do not enable customer message delivery based on this run. A successful workflow only means the evaluation executed. Human adjudication and claim-to-evidence entailment review are still required.
+
+## Ticket persistence and lifecycle verification
+
+After starting the backend and obtaining a bearer token:
+
+```bash
+# Create a ticket
+curl -X POST http://127.0.0.1:8000/api/v1/tickets \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"subject":"Cannot access my workspace","description":"The workspace returns an error after I sign in.","source":"manual"}'
+
+# List tickets for the authenticated tenant
+curl "http://127.0.0.1:8000/api/v1/tickets?limit=50&offset=0" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+
+# Update a ticket status (use a real ticket ID)
+curl -X PATCH "http://127.0.0.1:8000/api/v1/tickets/TKT-REPLACE/status" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"validated","reason":"Account ownership checked."}'
+
+# Inspect append-only application lifecycle events
+curl "http://127.0.0.1:8000/api/v1/tickets/TKT-REPLACE/events" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+Invalid lifecycle transitions return HTTP 409. Ticket and event queries are tenant-scoped; PostgreSQL RLS is enabled for both tables. Event history is append-only through the application API, not cryptographically tamper-evident against database administrators.
+
+## Frontend demo preview
+
+Start the frontend from `frontend/` with `npm install` and `npm run dev`, then open http://localhost:3000/demo. The preview uses fictional ticket data, works without a login or backend, and does not call email, WhatsApp or any other provider. Approve/escalate actions only change the demo page's local state; no message is sent.
+
+Latest frontend validation: production build passed in [run 51556876709](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876709); browser tests passed 5/5 in [run 51556876663](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51556876663).
