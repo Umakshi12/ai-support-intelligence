@@ -4,7 +4,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 
 **Repository:** https://github.com/Umakshi12/ai-support-intelligence  
 **Current application version:** 0.9.0  
-**Current stage:** M10M answer-quality acceptance remains blocked. Latest v1.1 live runs (25 synthetic cases × 3 repetitions) completed: Llama 3.2 3B achieved 68% answerability accuracy, 0% false answers and 50% false abstentions; Qwen 2.5 3B achieved 68% accuracy, 33.33% false answers and 31.25% false abstentions. Neither model is accepted. See [updated model report](../reports/answer-generation-model-comparison-2026-12-24.md). Safety gate v2 and completeness gate v1.2 were added after those runs; backend tests passed 105/2 skipped [51568809488](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809488), PostgreSQL RLS passed [51568809509](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809509), dependency audit passed [51568809557](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809557); browser BFF E2E passed 7/7 [51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454). Latest v1.2 code has not yet had a fresh live model evaluation. Production deployment, backups/restore, observability, password reset/MFA/session revocation, tamper-evident audit, concurrent PostgreSQL load testing, representative support evaluation and human claim-to-citation adjudication remain open. Human approval is mandatory; customer messaging remains disabled. Application version remains 0.9.0.
+**Current stage:** M10M answer-quality acceptance remains blocked. Latest v1.1 live runs (25 synthetic cases × 3 repetitions) completed: Llama 3.2 3B achieved 68% answerability accuracy, 0% false answers and 50% false abstentions; Qwen 2.5 3B achieved 68% accuracy, 33.33% false answers and 31.25% false abstentions. Neither model is accepted. See [updated model report](../reports/answer-generation-model-comparison-2026-12-24.md). Safety gate v2 and completeness gate v1.2 were added after those runs; backend tests passed 105/2 skipped [51569890883](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890883), PostgreSQL RLS passed [51569890826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890826), dependency audit passed [51569890924](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890924); browser BFF E2E passed 7/7 [51569890951](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890951). Latest v1.2 code has not yet had a fresh live model evaluation. Production deployment, backups/restore, observability, password reset/MFA/session revocation, tamper-evident audit, concurrent PostgreSQL load testing, representative support evaluation and human claim-to-citation adjudication remain open. Human approval is mandatory; customer messaging remains disabled. Application version remains 0.9.0.
 **Status key:** [x] implemented and CI-verified · [~] implemented but validation pending or historical evidence only · [ ] not implemented
 
 ## At-a-glance
@@ -26,7 +26,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
-| Dependency vulnerability audit | [x] | Latest dependency audit passed in run 51568809557; findings still require manual review |
+| Dependency vulnerability audit | [x] | Latest dependency audit passed in run 51569890924; findings still require manual review |
 
 ## Milestone-by-milestone checklist
 
@@ -154,7 +154,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 - [x] Add Alembic baseline and PostgreSQL RLS migration; PostgreSQL integration passed in run 51076289651.
 - [ ] Add backup/restore and retention policy.
 - [ ] Add structured logs, request IDs, metrics, traces and failure monitoring.
-- [~] Dependency audit runs in CI (latest pass 51568809557). Documented threat-model review and manual findings disposition remain open.
+- [~] Dependency audit runs in CI (latest pass 51569890924). Documented threat-model review and manual findings disposition remain open.
 
 ### M10 - Reviewer product and integrations
 - [x] Build Next.js reviewer/admin workspace: sign-in, inbox, evidence panel, editable draft, approve/reject, audit history and team management; frontend build passed in run 51065945807.
@@ -582,7 +582,7 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Three-repeat v4 evaluation completed in [run 51393265007](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51393265007): 75 observations, answerability accuracy 100%, false-answer rate 0%, escalation recall 100%.
 - [x] Completeness failed: required-fact-group coverage 58.65%; complete-group pass rate 31.25%. Several answers were bare numbers or omitted material conditions. Full findings are in [the evaluation report](../reports/answer-generation-completeness-evaluation-2026-12-23.md).
 - [x] Upgrade the system prompt to `support-answer-grounding-v5` with explicit completeness instructions and regression assertions.
-- [x] Verify backend, browser BFF E2E, PostgreSQL RLS and dependency workflows for the current safety/completeness guard code (runs 51568809488, 51568809454, 51568809509 and 51568809557).
+- [x] Verify backend, browser BFF E2E, PostgreSQL RLS and dependency workflows for the current safety/completeness guard code (runs 51569890883, 51569890951, 51569890826 and 51569890924).
 - [x] Complete the fresh v1.1 three-repeat Llama and Qwen live evaluations and inspect all 75 outputs per model; results archived in the model comparison report.
 - [ ] Independently adjudicate factual claims and cited evidence; no customer-facing pilot until accepted.
 
@@ -592,8 +592,8 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Add negative availability/guarantee claim protection: unsupported statements such as “no provision”, “does not specify/provide” and “cannot guarantee” are escalated unless an explicit prohibition exists in evidence.
 - [x] Scope cancellation-only qualifiers to cancellation/renewal questions to avoid forcing unrelated cancellation instructions into broad subscription/fee-waiver questions.
 - [x] Add regression tests for missing-feature, trial-extension and uptime-guarantee claims, explicit policy prohibition and fee-waiver/cancellation-scope behavior.
-- [x] Backend suite passed 105 tests, 2 skipped in [run 51568809488](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809488); PostgreSQL RLS passed [51568809509](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809509); dependency audit passed [51568809557](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809557).
-- [x] Browser BFF E2E passed 7/7 [51568809454](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51568809454).
+- [x] Backend suite passed 105 tests, 2 skipped in [run 51569890883](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890883); PostgreSQL RLS passed [51569890826](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890826); dependency audit passed [51569890924](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890924).
+- [x] Browser BFF E2E passed 7/7 [51569890951](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51569890951).
 - [x] Expanded v1.1 live evaluation completed on 25 cases × 3 repetitions: Llama 3.2 3B had 68% answerability accuracy, 0% false answers, 50% false abstentions, 75% complete fact-group pass rate and 72% citation precision/recall; Qwen 2.5 3B had 68% accuracy, 33.33% false answers, 31.25% false abstentions, 81.82% complete fact-group pass rate and 64% citation precision/recall. Artifacts 17761010767 / 17760940393; report updated.
 - [ ] Run fresh three-repeat live evaluation with safety gate v2 and completeness gate v1.2; the latest v1.1 artifacts predate these changes.
 - [ ] Human-adjudicate all claims against exact cited passages and score semantic entailment; literal matching and citation-ID overlap are not sufficient.
