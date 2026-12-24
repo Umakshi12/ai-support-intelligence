@@ -84,3 +84,53 @@ def test_redis_failure_fails_closed(monkeypatch):
     )
     assert response.status_code == 503
 
+
+def test_forwarded_for_is_ignored_when_direct_peer_is_untrusted():
+    from app.core.rate_limit import resolve_client_ip
+
+    assert resolve_client_ip(
+        "198.51.100.8",
+        "203.0.113.9",
+        "192.0.2.0/24",
+    ) == "198.51.100.8"
+
+
+def test_forwarded_for_is_used_when_direct_peer_is_trusted():
+    from app.core.rate_limit import resolve_client_ip
+
+    assert resolve_client_ip(
+        "192.0.2.20",
+        "198.51.100.9",
+        "192.0.2.0/24",
+    ) == "198.51.100.9"
+
+
+def test_forwarded_for_walks_multiple_trusted_proxy_hops():
+    from app.core.rate_limit import resolve_client_ip
+
+    assert resolve_client_ip(
+        "192.0.2.20",
+        "198.51.100.9, 192.0.2.10",
+        "192.0.2.0/24",
+    ) == "198.51.100.9"
+
+
+def test_malformed_forwarded_for_falls_back_to_direct_peer():
+    from app.core.rate_limit import resolve_client_ip
+
+    assert resolve_client_ip(
+        "192.0.2.20",
+        "not-an-ip",
+        "192.0.2.0/24",
+    ) == "192.0.2.20"
+
+
+def test_invalid_trusted_proxy_configuration_fails_safe():
+    from app.core.rate_limit import resolve_client_ip
+
+    assert resolve_client_ip(
+        "192.0.2.20",
+        "198.51.100.9",
+        "not-a-cidr",
+    ) == "192.0.2.20"
+
