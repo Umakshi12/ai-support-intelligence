@@ -301,3 +301,8 @@ Run [51404227304](https://github.com/Umakshi12/ai-support-intelligence/actions/r
 | P50 / P95 latency | 6.04s / 8.03s |
 
 The run executed successfully but **failed the answer-completeness acceptance gate**. Remaining examples include bare `10,000`, `No`, and `five business days`, plus omitted conditions/exceptions and one empty answer. Full provenance, per-case examples and artifact ID `17692234398` are recorded in [the detailed report](../reports/answer-generation-completeness-evaluation-2026-12-23.md). Semantic entailment is not scored; human adjudication is required. Customer messaging remains disabled.
+
+
+## 2026-12-24 - Open model comparison
+
+The same frozen prompt-v5 benchmark was run three times with Qwen 2.5 3B in [workflow 51557758111](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51557758111). Qwen increased required fact-group coverage to 82.81% and fully complete supported answers to 56.25%, but false answers on unanswerable cases rose to 55.56% and citation precision/recall fell to 76%. Llama 3.2 3B remains the safer baseline (0% false answers and 100% citation-ID precision/recall) but only 40% of supported answers were fully complete. Neither model meets release acceptance. Full provenance and comparison: [report](../reports/answer-generation-model-comparison-2026-12-24.md).
