@@ -680,3 +680,41 @@ def test_completeness_gate_abstains_on_empty_answer_without_cited_relevant_evide
     assert reason is not None
     assert safe["evidence_status"] == "insufficient"
     assert safe["citations"] == []
+
+
+
+def test_safety_gate_normalizes_model_abstention_and_clears_irrelevant_citations():
+    safe, reason = answer_generation.apply_answer_safety_gate(
+        "Has the new analytics dashboard launched?",
+        [{
+            "chunk_id": "product-01",
+            "source_name": "Current Product Capabilities",
+            "text": "The current analytics dashboard provides weekly usage summaries and CSV exports.",
+        }],
+        {
+            "answer": "There is no information provided about the launch of a new analytics dashboard next month.",
+            "evidence_status": "insufficient",
+            "citations": ["product-01"],
+        },
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "insufficient"
+    assert safe["citations"] == []
+    assert "next month" not in safe["answer"]
+    assert "support specialist should review" in safe["answer"]
+
+
+def test_safety_gate_normalizes_short_abstention_text_and_clears_citations():
+    safe, reason = answer_generation.apply_answer_safety_gate(
+        "Is a 99.9% uptime guarantee available?",
+        [{
+            "chunk_id": "support-01",
+            "source_name": "Support Policy",
+            "text": "Support is available through email and chat during published business hours.",
+        }],
+        {"answer": "Insufficient", "evidence_status": "insufficient", "citations": ["support-01"]},
+    )
+    assert reason is None
+    assert safe["evidence_status"] == "insufficient"
+    assert safe["citations"] == []
+    assert safe["answer"] != "Insufficient"
