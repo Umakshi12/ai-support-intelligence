@@ -67,7 +67,7 @@ SUPPORT_ANSWER_SYSTEM_PROMPT = (
 
 
 
-SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v2"
+SAFETY_GATE_VERSION = "negative-answer-and-source-conflict-v3"
 EVIDENCE_SANITIZER_VERSION = "instruction-override-tail-v1"
 
 
@@ -134,7 +134,7 @@ def apply_answer_safety_gate(
         re.IGNORECASE,
     ))
     unsupported_absence_claim = isinstance(answer, str) and bool(re.search(
-        r"\b(?:no provision|no option|there is no|does not contain information|does not specify|doesn't specify|does not provide|doesn't provide|cannot guarantee|can't guarantee|not available|not supported)\b",
+        r"\b(?:no provision|no option|there is no|does not contain information|does not specify|doesn't specify|does not provide|doesn't provide|cannot guarantee|can't guarantee|cannot be extended|can't be extended|cannot extend|can't extend|no extension is available|no extensions are available|not available|not supported)\b",
         answer,
         re.IGNORECASE,
     ))
