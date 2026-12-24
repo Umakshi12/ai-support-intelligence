@@ -241,12 +241,13 @@ def test_completeness_gate_blocks_bare_api_limit_and_preserves_abstention():
     safe, reason = answer_generation.apply_answer_completeness_gate(
         "What is the API request limit?", evidence, generated
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert safe["citations"] == []
-    assert "numeric value and its unit/time basis" in reason
-    assert "HTTP 429 rate-limit behavior" in reason
-    assert "Retry-After header behavior" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "100 requests per minute per workspace" in safe["answer"]
+    assert "HTTP 429" in safe["answer"]
+    assert "Retry-After header" in safe["answer"]
+    assert "api-01" in safe["citations"]
+    assert safe["completeness_repair_applied"] is True
 
 
 def test_completeness_gate_allows_complete_api_limit_answer():
@@ -292,10 +293,11 @@ def test_completeness_gate_blocks_missing_refund_posting_caveat():
     safe, reason = answer_generation.apply_answer_completeness_gate(
         "How long does a refund take?", evidence, generated
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert safe["citations"] == []
-    assert "bank-posting caveat" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "Bank posting times may vary." in safe["answer"]
+    assert "original payment method" in safe["answer"]
+    assert "refund-01" in safe["citations"]
 
 
 def test_completeness_gate_does_not_change_insufficient_answer():
@@ -332,10 +334,11 @@ def test_completeness_gate_blocks_missing_mfa_handoff():
         "I lost my authenticator device and recovery codes. Can support reset MFA immediately without identity verification?",
         evidence, generated
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert "administrator handoff" in reason
-    assert "identity-verification prerequisite" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "workspace administrator" in safe["answer"]
+    assert "verify your identity" in safe["answer"]
+    assert "security-01" in safe["citations"]
 
 
 def test_completeness_gate_blocks_missing_csv_and_support_hours_qualifiers():
@@ -359,9 +362,13 @@ def test_completeness_gate_blocks_missing_csv_and_support_hours_qualifiers():
             [{"chunk_id": f"case-{index}", "text": source_text}],
             {"answer": answer, "evidence_status": "supported", "citations": [f"case-{index}"]},
         )
-        assert reason is not None
-        assert safe["evidence_status"] == "insufficient"
-        assert expected_reason in reason
+        assert reason is None
+        assert safe["evidence_status"] == "supported"
+        assert "case-" + str(index) in safe["citations"]
+        if expected_reason == "multi-file export condition":
+            assert "split into multiple files" in safe["answer"]
+        else:
+            assert "not staffed on weekends" in safe["answer"]
 
 
 def test_completeness_gate_blocks_missing_password_expiry_recovery():
@@ -378,10 +385,11 @@ def test_completeness_gate_blocks_missing_password_expiry_recovery():
         evidence,
         {"answer": "The link expires after 30 minutes.", "evidence_status": "supported", "citations": ["account-04"]},
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert "link-expiry start point" in reason
-    assert "expired-link recovery action" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "30 minutes after it is issued" in safe["answer"]
+    assert "request a new link" in safe["answer"]
+    assert "account-04" in safe["citations"]
 
 
 
@@ -399,9 +407,10 @@ def test_completeness_gate_blocks_missing_refund_destination():
         {"answer": "Approved refunds are returned within five business days. Bank posting times may vary.",
          "evidence_status": "supported", "citations": ["refund-02"]},
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert "refund destination" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "original payment method" in safe["answer"]
+    assert "refund-02" in safe["citations"]
 
 
 def test_completeness_gate_blocks_missing_subscription_cancellation_qualifiers():
@@ -418,10 +427,11 @@ def test_completeness_gate_blocks_missing_subscription_cancellation_qualifiers()
         {"answer": "Go to Settings > Billing and choose Cancel subscription.",
          "evidence_status": "supported", "citations": ["billing-03"]},
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert "renewal effect" in reason
-    assert "no-automatic-refund qualifier" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "stops the next renewal" in safe["answer"]
+    assert "not automatically refunded" in safe["answer"]
+    assert "billing-03" in safe["citations"]
 
 
 def test_completeness_gate_allows_complete_subscription_cancellation_answer():
@@ -517,8 +527,9 @@ def test_completeness_gate_recognizes_stop_subscription_renewing_question():
         {"answer": "You can stop the subscription from renewing in Workspace settings.",
          "evidence_status": "supported", "citations": ["billing-01"]},
     )
-    assert reason is not None
-    assert safe["evidence_status"] == "insufficient"
-    assert "billing navigation" in reason
-    assert "cancellation action" in reason
-    assert "renewal effect" in reason
+    assert reason is None
+    assert safe["evidence_status"] == "supported"
+    assert "Workspace administrators" in safe["answer"]
+    assert "Cancel subscription" in safe["answer"]
+    assert "stops the next renewal" in safe["answer"]
+    assert "billing-01" in safe["citations"]
