@@ -38,7 +38,7 @@ This document separates completed engineering from the work that still requires 
 
 - [x] Implement account-wide session revocation using a per-user `auth_version` claim and authenticated `POST /api/v1/auth/logout-all`; individual token revocation remains available. Migration `0008_user_auth_version.py` supports fresh metadata-created schemas and upgrades from earlier schemas.
 - [x] Implement authenticated password change with current-password verification, password-reuse rejection and all-session invalidation. Role changes and account disable/enable transitions also invalidate old sessions. The responsive `/settings` page uses a same-origin BFF route and clears the revoked browser cookie on success.
-- [ ] Implement email-based password reset and MFA enrollment/recovery. Latest CI for password and account-lifecycle invalidation is pending.
+- [ ] Implement email-based password reset and MFA enrollment/recovery. Backend tests, PostgreSQL RLS, frontend production build, browser BFF E2E and dependency audit passed on [commit 2e7fde6](https://github.com/Umakshi12/ai-support-intelligence/commit/2e7fde6b6a0dcdaf780f1cdac16432f67414f11d).
 - [ ] Make audit history tamper-evident (for example, hash chaining plus restricted database permissions/triggers); current application-level append-only behavior is not protection against privileged database edits.
 - [ ] Stress-test Redis throttling with multiple concurrent clients and workers.
 - [ ] Validate trusted proxy CIDRs, forwarded-header behavior, HTTPS, cookie domain/path, CSRF protections, CSP and allowed origins in the actual target deployment.
