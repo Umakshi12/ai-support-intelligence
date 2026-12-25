@@ -27,6 +27,9 @@ def test_postgresql_rls_policies_and_tenant_isolation():
         conn.execute(text(f"GRANT USAGE ON SCHEMA public TO {role_name}"))
         conn.execute(text(f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {role_name}"))
         conn.execute(text(f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {role_name}"))
+        # Audit history is append-only for the runtime role, even if tenant RLS is bypassed.
+        conn.execute(text(f"REVOKE UPDATE, DELETE, TRUNCATE ON TABLE review_audit_events FROM {role_name}"))
+        conn.execute(text(f"GRANT SELECT, INSERT ON TABLE review_audit_events TO {role_name}"))
 
         protected = conn.execute(text("""
             SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity
@@ -77,6 +80,13 @@ def test_postgresql_rls_policies_and_tenant_isolation():
     runtime_url = make_url(ADMIN_URL).set(username=role_name, password=role_password)
     runtime_engine = create_engine(runtime_url, future=True)
     try:
+        with runtime_engine.connect() as conn:
+            assert conn.execute(text("SELECT has_table_privilege(current_user, 'review_audit_events', 'SELECT')")).scalar()
+            assert conn.execute(text("SELECT has_table_privilege(current_user, 'review_audit_events', 'INSERT')")).scalar()
+            assert not conn.execute(text("SELECT has_table_privilege(current_user, 'review_audit_events', 'UPDATE')")).scalar()
+            assert not conn.execute(text("SELECT has_table_privilege(current_user, 'review_audit_events', 'DELETE')")).scalar()
+            assert not conn.execute(text("SELECT has_table_privilege(current_user, 'review_audit_events', 'TRUNCATE')")).scalar()
+
         with runtime_engine.begin() as conn:
             conn.execute(text("SELECT set_config('app.current_tenant_id', 'tenant-a', true)"))
             visible = conn.execute(text("SELECT tenant_id FROM knowledge_sources ORDER BY tenant_id")).scalars().all()
