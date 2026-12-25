@@ -33,8 +33,8 @@ def send_password_reset_email(recipient: str, token: str) -> bool:
     username = os.getenv("SMTP_USERNAME", "")
     password = os.getenv("SMTP_PASSWORD", "")
     use_tls = os.getenv("SMTP_USE_TLS", "true").strip().lower() in {"1", "true", "yes", "on"}
-    if username and not use_tls:
-        raise RuntimeError("SMTP authentication requires STARTTLS.")
+    if not use_tls:
+        raise RuntimeError("Password reset email delivery requires STARTTLS.")
     with smtplib.SMTP(host, port, timeout=10) as client:
         client.ehlo()
         if use_tls:
