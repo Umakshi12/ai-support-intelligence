@@ -176,3 +176,6 @@ For local test commands, see [TESTING_GUIDE.md](TESTING_GUIDE.md).
 ## 9. Final statement
 
 The engineering MVP is implemented; production readiness is not. The highest-risk remaining items are factual claim verification, account recovery/MFA, independent audit anchoring, real deployment controls, backup recovery evidence and operational monitoring. Keep the system in reviewer-only mode until the release gates are met and the project owner gives explicit approval.
+
+## MFA status update (2026-12-25)
+The repository now contains tested TOTP/AES-GCM/recovery-code cryptographic primitives and an implementation checklist in [MFA_IMPLEMENTATION.md](MFA_IMPLEMENTATION.md). This is not an end-to-end MFA feature: login remains password-only and MFA must not be described as enabled. Enrollment persistence, login challenge enforcement, replay prevention, consume-once recovery codes, rate limits, BFF/UI, migration/RLS and full CI verification remain outstanding.
