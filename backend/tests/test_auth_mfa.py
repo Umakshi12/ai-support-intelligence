@@ -74,7 +74,7 @@ def test_recovery_code_is_consumed_once_and_disabling_revokes_sessions(client, m
     assert "access_token" in password_login.json()
 
 
-def test_mfa_enrollment_requires_valid_code_and_expires(client, monkeypatch):
+def test_mfa_enrollment_requires_valid_authenticator_code(client, monkeypatch):
     monkeypatch.setenv("MFA_ENCRYPTION_KEY", base64.urlsafe_b64encode(os.urandom(32)).decode())
     _, _, headers = _account(client)
     started = client.post("/api/v1/auth/mfa/enroll", headers=headers)
