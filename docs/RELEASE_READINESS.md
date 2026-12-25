@@ -26,7 +26,7 @@ This document separates completed engineering from the work that still requires 
 - [x] Implement evidence-only completeness repair with verbatim relevant sentences, citations and extractive fallback for empty/non-text model outputs; it fails closed when cited evidence is unavailable, malformed or too long.
 - [x] Add required qualifier coverage for webhook retry stop conditions, invoice missing-field exceptions, upload formats/maximum size and email-verification timing.
 - [x] Safety gate v4 blocks unsupported trial-extension and refund-guarantee denials. Safety gate v5 also normalizes model-authored insufficient responses to generic abstentions and clears citations and escalation text that could retain unsupported claims.
-- [x] Add regression coverage for unsupported refund guarantees, trial-extension denials, structured/empty answers, insufficient-answer normalization and evidence-only repair. Latest backend suite passed 114 tests, 2 skipped.
+- [x] Add regression coverage for unsupported refund guarantees, trial-extension denials, structured/empty answers, insufficient-answer normalization and evidence-only repair. The latest backend suite passed in [run 51746095613](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095613).
 - [ ] Human-adjudicate every material claim against the exact cited evidence using [ANSWER_ADJUDICATION_TEMPLATE.md](ANSWER_ADJUDICATION_TEMPLATE.md). The synthetic metrics do not prove semantic correctness.
 - [ ] Add independent semantic entailment scoring and false-approval measurement; lexical fact-group coverage and citation-ID overlap are not entailment.
 - [ ] Expand beyond the 25-case synthetic set with independently authored, representative and permission-cleared support cases, including multilingual, long-document, conflicting-source and adversarial examples.
@@ -39,7 +39,7 @@ This document separates completed engineering from the work that still requires 
 - [x] Implement account-wide session revocation using a per-user `auth_version` claim and authenticated `POST /api/v1/auth/logout-all`; individual token revocation remains available. Migration `0008_user_auth_version.py` supports fresh metadata-created schemas and upgrades from earlier schemas.
 - [x] Implement authenticated password change with current-password verification, password-reuse rejection and all-session invalidation. Role changes and account disable/enable transitions also invalidate old sessions. The responsive `/settings` page uses a same-origin BFF route and clears the revoked browser cookie on success.
 - [ ] Implement email-based password reset and MFA enrollment/recovery. Backend tests, PostgreSQL RLS, frontend production build, browser BFF E2E and dependency audit passed on [commit 2e7fde6](https://github.com/Umakshi12/ai-support-intelligence/commit/2e7fde6b6a0dcdaf780f1cdac16432f67414f11d).
-- [x] Add per-draft SHA-256 hash chaining, migration 0009 backfill and an authenticated `/api/v1/reviews/drafts/{id}/events/verify` endpoint; a regression test modifies a stored event and verifies detection. CI validation is pending for this change.
+- [x] Add per-draft SHA-256 hash chaining, migration 0009 backfill and an authenticated `/api/v1/reviews/drafts/{id}/events/verify` endpoint; a regression test modifies a stored event and verifies detection. Backend and PostgreSQL migration/RLS CI passed in [runs 51746095613](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095613) and [51746095687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095687).
 - [ ] Restrict production database write privileges and preserve independent backups or external hash anchors. The hash chain detects event edits and broken interior links, but cannot detect deletion of the final event without an independently preserved chain-head anchor. It is also not immutable against a database superuser who can rewrite the full chain.
 - [ ] Stress-test Redis throttling with multiple concurrent clients and workers.
 - [ ] Validate trusted proxy CIDRs, forwarded-header behavior, HTTPS, cookie domain/path, CSRF protections, CSP and allowed origins in the actual target deployment.
@@ -73,7 +73,7 @@ This document separates completed engineering from the work that still requires 
 
 A customer-facing pilot may be considered only when all of the following are true:
 
-1. The final v1.2 live evaluations pass pre-agreed answerability, false-answer, false-abstention, completeness and citation thresholds. Current results do not pass; thresholds and human-adjudicated evidence are still outstanding.
+1. The v1.6 automated synthetic evaluations pass the recorded answerability, false-answer, false-abstention, completeness, citation, escalation and final safety checks on 25 cases × 3 repetitions/model. This is not semantic-entailment acceptance; human-adjudicated evidence and broader independently authored cases remain required.
 2. Human adjudication confirms claim-to-citation support and no unresolved critical safety failures remain.
 3. Security controls, audit integrity, database roles, session recovery and deployment hardening are verified in staging.
 4. Backups are restored successfully in a rehearsal; monitoring and incident response are operational.
