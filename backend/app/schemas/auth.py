@@ -18,6 +18,7 @@ class UserResponse(BaseModel):
     email: str
     role: str
     is_active: bool
+    mfa_enabled: bool = False
 
 class TokenResponse(BaseModel):
     access_token: str
