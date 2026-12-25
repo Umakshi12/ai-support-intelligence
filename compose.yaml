@@ -27,6 +27,7 @@ services:
       APP_DB_USER: ${APP_DB_USER:?Set APP_DB_USER in .env}
       AUTO_CREATE_SCHEMA: "false"
       AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?Set AUTH_SECRET_KEY in .env}
+      AUTH_BOOTSTRAP_TOKEN: ${AUTH_BOOTSTRAP_TOKEN:?Set AUTH_BOOTSTRAP_TOKEN in .env}
       REDIS_URL: redis://redis:6379/0
     command: ["sh", "-c", "alembic upgrade head && python scripts/harden_runtime_role.py"]
     depends_on:
@@ -54,6 +55,7 @@ services:
       APP_ENV: production
       DATABASE_URL: postgresql+psycopg://${APP_DB_USER}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
       AUTO_CREATE_SCHEMA: "false"
+      APP_DB_USER: ${APP_DB_USER:?Set APP_DB_USER in .env}
       AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?Set AUTH_SECRET_KEY in .env}
       AUTH_BOOTSTRAP_TOKEN: ${AUTH_BOOTSTRAP_TOKEN:?Set AUTH_BOOTSTRAP_TOKEN in .env}
       REDIS_URL: redis://redis:6379/0
