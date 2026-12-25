@@ -69,3 +69,37 @@ def test_logout_revokes_only_the_presented_access_token(auth_client):
     # Logout is intentionally not idempotent from a revoked token: the token
     # cannot authenticate a second logout attempt.
     assert auth_client.post("/api/v1/auth/logout", headers=first_headers).status_code == 401
+
+
+def test_logout_all_revokes_every_session_and_allows_fresh_login(auth_client):
+    created = auth_client.post("/api/v1/auth/bootstrap", json={
+        "bootstrap_token": "test-bootstrap-secret-value",
+        "tenant_id": "tenant-logout-all",
+        "email": "logout-all@example.com",
+        "password": "a-long-test-password",
+        "role": "reviewer",
+    })
+    assert created.status_code == 201
+
+    first = auth_client.post("/api/v1/auth/login", json={
+        "email": "logout-all@example.com", "password": "a-long-test-password"
+    })
+    second = auth_client.post("/api/v1/auth/login", json={
+        "email": "logout-all@example.com", "password": "a-long-test-password"
+    })
+    assert first.status_code == 200 and second.status_code == 200
+    first_headers = {"Authorization": "Bearer " + first.json()["access_token"]}
+    second_headers = {"Authorization": "Bearer " + second.json()["access_token"]}
+
+    revoked = auth_client.post("/api/v1/auth/logout-all", headers=first_headers)
+    assert revoked.status_code == 200
+    assert revoked.json()["status"] == "all_sessions_revoked"
+    assert auth_client.get("/api/v1/auth/me", headers=first_headers).status_code == 401
+    assert auth_client.get("/api/v1/auth/me", headers=second_headers).status_code == 401
+
+    fresh = auth_client.post("/api/v1/auth/login", json={
+        "email": "logout-all@example.com", "password": "a-long-test-password"
+    })
+    assert fresh.status_code == 200
+    fresh_headers = {"Authorization": "Bearer " + fresh.json()["access_token"]}
+    assert auth_client.get("/api/v1/auth/me", headers=fresh_headers).status_code == 200
