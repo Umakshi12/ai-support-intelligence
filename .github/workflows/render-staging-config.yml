@@ -12,6 +12,7 @@ on:
       - "frontend/Dockerfile"
       - "frontend/lib/server-session.ts"
       - "scripts/backup/**"
+      - "scripts/test_r2_backup.sh"
       - ".github/workflows/render-staging-config.yml"
   pull_request:
     paths:
@@ -53,6 +54,7 @@ jobs:
           python -m py_compile backend/scripts/render_prepare_db.py
       - name: Check backup scripts and build backup container
         run: |
-          for script in scripts/backup/r2-backup.sh scripts/backup_postgres.sh; do bash -n "$script"; done
+          for script in scripts/backup/r2-backup.sh scripts/backup_postgres.sh scripts/test_r2_backup.sh; do bash -n "$script"; done
+          bash scripts/test_r2_backup.sh
           docker build -f scripts/backup/Dockerfile -t ai-support-r2-backup:ci .
           docker run --rm --entrypoint bash ai-support-r2-backup:ci -lc 'test -f /workspace/scripts/backup_postgres.sh && bash -n /workspace/scripts/backup/r2-backup.sh'
