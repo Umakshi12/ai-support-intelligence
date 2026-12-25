@@ -100,6 +100,20 @@ Do not create a production schedule until the first manual upload and full resto
 
 Cloudflare's [R2 S3 API guide](https://developers.cloudflare.com/r2/get-started/s3/) documents the endpoint and bucket-scoped S3 credentials. R2 access keys are secrets and must remain in Render's secret store.
 
+### Manual R2 recovery commands
+
+Run these only on a trusted recovery machine with the AWS CLI, `age`, PostgreSQL 16 client tools and the offline age identity available:
+
+```bash
+aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://$R2_BUCKET/postgres/<backup>.dump.age" ./backup.dump.age
+aws --endpoint-url "$R2_ENDPOINT" s3 cp "s3://$R2_BUCKET/postgres/<backup>.dump.age.sha256" ./backup.dump.age.sha256
+sha256sum -c ./backup.dump.age.sha256
+age --decrypt --identity /secure/offline/age-identity.txt --output ./backup.dump ./backup.dump.age
+pg_restore --list ./backup.dump
+```
+
+Only after verifying the intended isolated recovery database, use the guarded restore script with `BACKUP_FILE=./backup.dump`, `RESTORE_TARGET_DATABASE_URL` and the exact confirmation phrase documented in [BACKUP_RESTORE.md](BACKUP_RESTORE.md). Never restore directly over the live staging database during a drill.
+
 ## Remaining owner inputs (never paste secrets here)
 
 - Confirm the Render Blueprint resource plan and approve any recurring charges.
