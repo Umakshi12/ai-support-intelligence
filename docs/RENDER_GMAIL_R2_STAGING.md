@@ -29,7 +29,7 @@ The database runtime role must not be a superuser and must not have `BYPASSRLS`.
 2. From the repository's `backend/` directory run `python scripts/render_prepare_db.py --phase before`.
 3. Run `alembic upgrade head` with `DATABASE_URL` set to the owner URL (or set `MIGRATION_DATABASE_URL` and run the updated Alembic config).
 4. Run `python scripts/render_prepare_db.py --phase after` with the same operator-only environment. The helper checks the runtime role is not superuser/BYPASSRLS and removes UPDATE/DELETE/TRUNCATE on the review audit table.
-5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime` and the runtime password. Store only that URL as Render's `APP_DATABASE_URL` secret.
+5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime` and the runtime password. For example, in a trusted local shell with those variables already securely injected, use SQLAlchemy's `make_url(MIGRATION_DATABASE_URL).set(username=APP_DB_USER, password=APP_DB_PASSWORD).render_as_string(hide_password=False)`. Store only that URL as Render's `APP_DATABASE_URL` secret.
 6. Keep the owner URL and runtime password in a secure operator secret manager. Do not paste either into chat, source control or build logs.
 
 
@@ -41,7 +41,7 @@ The database runtime role must not be a superuser and must not have `BYPASSRLS`.
    - `MFA_ENCRYPTION_KEY`: dedicated base64url-encoded 32-byte random key; store a separately protected recovery copy.
    - Gmail values listed below.
    - `FRONTEND_BASE_URL`: the actual HTTPS URL Render assigns to the reviewer service.
-5. Set the frontend's `BACKEND_API_URL` to the API's private Render hostname and port if the service name/private DNS differs from the blueprint's default. Do not expose PostgreSQL or Redis publicly.
+5. The Blueprint wires `BACKEND_API_HOSTPORT` from Render's API service `hostport` property. The Next.js BFF builds its private HTTP URL server-side; do not expose PostgreSQL or Redis publicly.
 6. Verify `/health` and `/ready`, run the browser login/reviewer E2E checks, and confirm tenant isolation and approval authorization against the staging PostgreSQL instance.
 7. Create the first tenant admin using the one-time bootstrap token from Render's secret environment. Rotate/remove the bootstrap token after use. Never send it in chat or commit it.
 
