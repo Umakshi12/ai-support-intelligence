@@ -648,3 +648,12 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Provision and verify restricted DB roles/RLS, add secrets through provider dashboards, and perform staging smoke tests.
 - [ ] Perform a manual encrypted R2 upload/download/decrypt/restore drill before creating a scheduled job or lifecycle retention rule.
 - [ ] Send one controlled Gmail password-reset test only after sender verification; customer ticket messaging remains disabled.
+
+
+## Render staging configuration review (2026-12-25)
+
+- [x] Add an explicit empty `ipAllowList` to the Redis Key Value Blueprint so the service is reachable only over Render's private network.
+- [x] Remove the frontend Docker image's baked-in `BACKEND_API_URL=http://api:8000`; the Next.js server now resolves the Render private `BACKEND_API_HOSTPORT` instead of silently preferring a nonexistent Docker-network hostname.
+- [x] Confirm the Blueprint YAML, role helper syntax, backup shell scripts and backup image build in [Render configuration workflow](https://github.com/Umakshi12/ai-support-intelligence/actions/workflows/render-staging-config.yml).
+- [ ] Import/provision Render resources after owner reviews pricing and authorizes the plan; configure secrets in Render only.
+- [ ] Run live PostgreSQL role/migration checks, deploy both services, verify health and reviewer flows, configure Gmail app-password credentials (email remains disabled until deliberately enabled), and perform an encrypted R2 upload plus isolated restore drill.
