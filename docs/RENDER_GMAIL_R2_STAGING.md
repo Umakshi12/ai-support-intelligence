@@ -13,11 +13,13 @@
 - Gmail SMTP: password-reset email only, explicitly disabled until the owner enables it.
 - Cloudflare R2: encrypted off-site PostgreSQL backup archives.
 
-The checked-in `render.yaml` provisions only PostgreSQL and Redis. `render-services.yaml` is a separate second-stage blueprint for the API and reviewer frontend. Import the first file, provision the restricted DB role and apply migrations, then import the second file. Neither file creates resources until imported and explicitly approved in Render. Review all resource plans and estimated charges before approval.
+The checked-in `render.yaml` provisions only PostgreSQL and Redis. Redis is configured with `ipAllowList: []`, which keeps it on Render's private network rather than exposing a public allow-list. `render-services.yaml` is a separate second-stage blueprint for the API and reviewer frontend. Import the first file, provision the restricted DB role and apply migrations, then import the second file. Neither file creates resources until imported and explicitly approved in Render. Review all resource plans and estimated charges before approval.
 
 ## Important database privilege gate
 
 The API receives only `APP_DATABASE_URL`, a manually supplied restricted runtime-role URL. The Render database-owner URL is deliberately not included in any application service environment. `render.yaml` is stage 1 (datastores only); after it is provisioned, run `backend/scripts/render_prepare_db.py` from a trusted operator machine using `MIGRATION_DATABASE_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` held in that machine's environment. Phase `before` creates/hardens the runtime role, Alembic runs with the owner URL, and phase `after` grants table/sequence privileges while denying UPDATE/DELETE/TRUNCATE on `review_audit_events`. The helper checks the role is neither SUPERUSER nor BYPASSRLS. Then derive the restricted role connection URL and enter only that value as Render's `APP_DATABASE_URL` when importing `render-services.yaml`. Never put the migration-owner URL in an API or frontend service environment.
+
+The frontend container deliberately does not bake in a local `BACKEND_API_URL`; `frontend/lib/server-session.ts` resolves `BACKEND_API_HOSTPORT` at runtime for Render's private service network. Keep the frontend and API in the same Render workspace/region.
 
 The database runtime role must not be a superuser and must not have `BYPASSRLS`. Keep migrations separate from API startup.
 
@@ -136,3 +138,8 @@ Only after verifying the intended isolated recovery database, use the guarded re
 - [ ] Human approval remains required and ticket send/delivery capability remains disabled.
 
 This staging setup does not make the product production-ready or authorize real customer data, customer-facing pilots, or autonomous responses.
+
+
+## Configuration validation
+
+The Render configuration workflow parses both Blueprint files, asserts Redis has an empty/private `ipAllowList`, checks the frontend API service reference uses `hostport`, compiles the database-role helper, runs shell syntax checks, and builds the encrypted-backup container. These checks validate repository configuration; they do not provision Render resources or prove live service connectivity.
