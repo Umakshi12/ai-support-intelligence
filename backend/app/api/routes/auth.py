@@ -245,23 +245,28 @@ def request_password_reset(request: PasswordResetRequest, db: Session = Depends(
 def reset_password(request: PasswordResetConfirmRequest, db: Session = Depends(get_db)):
     """Consume a short-lived, one-time reset token and revoke all sessions."""
     token_hash = hashlib.sha256(request.token.encode("utf-8")).hexdigest()
-    query = select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash)
-    if db.bind and db.bind.dialect.name == "postgresql":
-        query = query.with_for_update()
-    reset = db.scalar(query)
-    if reset is None or reset.consumed_at is not None:
-        raise HTTPException(status_code=400, detail="Reset link is invalid or expired. Request a new one.")
-    expires = reset.expires_at
-    if expires.tzinfo is None:
-        expires = expires.replace(tzinfo=timezone.utc)
-    now = datetime.now(timezone.utc)
-    if expires <= now:
+    # Read the owner first, then lock user -> reset token. Forgot requests use
+    # the same lock order, avoiding a user/token deadlock under concurrency.
+    reset = db.get(PasswordResetToken, token_hash)
+    if reset is None:
         raise HTTPException(status_code=400, detail="Reset link is invalid or expired. Request a new one.")
     user_query = select(UserAccount).where(UserAccount.id == reset.user_id)
     if db.bind and db.bind.dialect.name == "postgresql":
         user_query = user_query.with_for_update()
     user = db.scalar(user_query)
     if user is None or not user.is_active:
+        raise HTTPException(status_code=400, detail="Reset link is invalid or expired. Request a new one.")
+    reset_query = select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash)
+    if db.bind and db.bind.dialect.name == "postgresql":
+        reset_query = reset_query.with_for_update()
+    reset = db.scalar(reset_query)
+    if reset is None or reset.user_id != user.id or reset.consumed_at is not None:
+        raise HTTPException(status_code=400, detail="Reset link is invalid or expired. Request a new one.")
+    expires = reset.expires_at
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    if expires <= now:
         raise HTTPException(status_code=400, detail="Reset link is invalid or expired. Request a new one.")
     user.password_hash = hash_password(request.new_password)
     user.auth_version += 1
