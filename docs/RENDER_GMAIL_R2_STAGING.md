@@ -38,7 +38,7 @@ The database runtime role must not be a superuser and must not have `BYPASSRLS`.
 2. From the repository's `backend/` directory run `python scripts/render_prepare_db.py --phase before`.
 3. Run `alembic upgrade head` with `MIGRATION_DATABASE_URL` set to the owner URL. The repository's Alembic environment reads this variable.
 4. Run `python scripts/render_prepare_db.py --phase after` with the same operator-only environment. The helper checks the runtime role is not superuser/BYPASSRLS and removes UPDATE/DELETE/TRUNCATE on the review audit table.
-5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime` and the runtime password. In a trusted local shell with those variables securely injected, use SQLAlchemy's `make_url(MIGRATION_DATABASE_URL).set(username=APP_DB_USER, password=APP_DB_PASSWORD).render_as_string(hide_password=False)`. Store only that URL as Render's `APP_DATABASE_URL` secret.
+5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime`, the runtime password and SQLAlchemy driver `postgresql+psycopg`. In a trusted local shell with those variables securely injected, use `make_url(MIGRATION_DATABASE_URL).set(drivername="postgresql+psycopg", username=APP_DB_USER, password=APP_DB_PASSWORD).render_as_string(hide_password=False)`. Store only that URL as Render's `APP_DATABASE_URL` secret.
 6. Keep the owner URL and runtime password in a secure operator secret manager. Do not paste either into chat, source control or build logs.
 
 ### Stage 2: deploy API and reviewer frontend
