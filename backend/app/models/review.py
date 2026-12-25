@@ -56,6 +56,8 @@ class ReviewAuditEvent(Base):
     new_content_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     content_snapshot: Mapped[str] = mapped_column(Text, nullable=False)
     event_metadata: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    previous_event_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    event_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
