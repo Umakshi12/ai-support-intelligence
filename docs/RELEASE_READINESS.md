@@ -148,6 +148,6 @@ See [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md). Provider selection
 
 ### Encrypted R2 backup uploader hardening
 
-- [x] Add `scripts/test_r2_backup.sh` mocked integration coverage: ensure plaintext dumps are never uploaded, encrypted archive/checksum/manifest uploads are issued, remote archive and checksum `head-object` checks run, and local plaintext staging artifacts are removed only after verification.
+- [x] Add `scripts/test_r2_backup.sh` mocked integration coverage: ensure plaintext dumps are never uploaded, encrypted archive/checksum/manifest uploads are issued, remote archive and checksum `head-object` checks run, and all local staging artifacts are removed only after verification.
 - [x] Run this test in the Render staging configuration workflow and build the backup container in CI.
 - [ ] Complete a real Cloudflare R2 upload/download, verify checksum, decrypt with the offline age identity and restore to isolated PostgreSQL 16; provider credentials and a recovery target are still required.
