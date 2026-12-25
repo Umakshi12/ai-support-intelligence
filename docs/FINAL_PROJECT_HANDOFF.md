@@ -45,7 +45,7 @@ The project has automated synthetic evaluation and security/operations foundatio
 - 1,000-ticket synthetic corpus with structural QA.
 - Sequential SQLite ticket API exercise; this is not a concurrent PostgreSQL capacity test.
 - Backend, PostgreSQL migration/RLS, browser BFF and dependency-audit CI workflows have passed on previously verified commits. Check the Actions tab for the exact head SHA before treating a result as current.
-- Health and database-aware readiness endpoints, request correlation ID, structured request logs and opt-in Prometheus request counters/latency histogram (`/metrics` disabled by default). External scraping, dashboards, alerting, tracing and incident response remain open; see [observability guide](OBSERVABILITY.md).
+- Health and database-aware readiness endpoints, request correlation ID, structured request logs and opt-in Prometheus request counters/latency histogram (`/metrics` disabled by default). backend endpoint tests passed in [run 51810751598](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51810751598). External scraping, dashboards, alerting, tracing and incident response remain open; see [observability guide](OBSERVABILITY.md).
 - Docker Compose foundation for Next.js, FastAPI, PostgreSQL and Redis.
 - PostgreSQL logical backup and restore scripts with checksum and destructive-restore safeguards.
 - Backup/restore shell-safety CI passed in [run 51751750997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751750997). The real PostgreSQL 16 backup/restore round-trip and restored-row verification passed in [run 51804781997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51804781997).
