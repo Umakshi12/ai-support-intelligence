@@ -50,7 +50,7 @@ This document separates completed engineering from the work that still requires 
 
 ### 3. Operations and production readiness
 
-- [~] Add guarded PostgreSQL logical backup and restore scripts with archive preflight, SHA-256 sidecar verification, restrictive local permissions and an explicit destructive-restore confirmation. Shell-safety tests run in `.github/workflows/backup-restore-scripts.yml`; see [backup/restore guide](BACKUP_RESTORE.md). This is tooling only: encrypted off-host storage, scheduling, retention and an isolated production-like restore drill are still release blockers.
+- [~] Add guarded PostgreSQL logical backup and restore scripts with archive preflight, SHA-256 sidecar verification, restrictive local permissions and an explicit destructive-restore confirmation. Shell syntax and mocked backup/restore safety tests passed in [run 51751750997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751750997); see [backup/restore guide](BACKUP_RESTORE.md). This is tooling only: encrypted off-host storage, scheduling, retention and an isolated production-like restore drill are still release blockers.
 
 - [x] Add a local Docker Compose stack for the Next.js frontend, FastAPI API, PostgreSQL and Redis, with migrations, health checks and internal-only database/cache/API networking. Compose validation and both image builds passed in [run 51749347451](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51749347451).
 - [ ] Choose and provision staging/production hosting, PostgreSQL, Redis, domains and TLS. No production infrastructure is currently connected.
