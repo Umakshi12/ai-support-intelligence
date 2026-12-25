@@ -159,6 +159,7 @@ export default function TicketsPage() {
         <Link href="/" className="tickets-brand"><span className="tickets-mark">SI</span><span><b>Support Intelligence</b><small>WORKSPACE</small></span></Link>
         <Link href="/" className="tickets-nav">▤ Review inbox</Link>
         <Link href="/tickets" className="tickets-nav active">▣ Tickets</Link>
+        <Link href="/settings" className="tickets-nav">⚙ Account security</Link>
         {user.role === "admin" && <Link href="/" className="tickets-nav">♙ Team members</Link>}
         <div className="tickets-sidebar-foot"><span className="online-dot" /> Secure session <small>{user.email}</small></div>
       </aside>
