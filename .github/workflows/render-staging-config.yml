@@ -39,6 +39,6 @@ jobs:
           python -m py_compile backend/scripts/render_prepare_db.py
       - name: Check backup scripts and build backup container
         run: |
-          bash -n scripts/backup/r2-backup.sh scripts/backup_postgres.sh
+          for script in scripts/backup/r2-backup.sh scripts/backup_postgres.sh; do bash -n "$script"; done
           docker build -f scripts/backup/Dockerfile -t ai-support-r2-backup:ci .
           docker run --rm --entrypoint bash ai-support-r2-backup:ci -lc 'test -f /workspace/scripts/backup_postgres.sh && bash -n /workspace/scripts/backup/r2-backup.sh'
