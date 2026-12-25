@@ -35,6 +35,7 @@ The project has reached a tested engineering MVP with a working reviewer/admin f
 
 
 ### Release disposition and remaining blockers
+- PostgreSQL logical backup/restore operator scripts now exist with archive preflight, SHA-256 verification, restrictive file permissions and explicit destructive-restore confirmation. Automated shell-safety CI is configured; actual isolated restore drills, encrypted off-host storage, scheduling and retention remain unverified. See [backup/restore guide](BACKUP_RESTORE.md).
 - Human approval remains mandatory; automated sending is disabled and no customer messaging integrations are connected.
 - Account-wide session revocation, authenticated password change, and session invalidation on role/status changes are implemented with Alembic migration 0008; the `/settings` frontend and same-origin BFF route expose password changes. Email-based password reset and MFA remain open.
 - Review audit events now use a per-draft SHA-256 hash chain with migration 0009 backfill and `/events/verify`; backend regression tests cover tamper detection. The chain does not prevent a privileged DB actor from rewriting it or detect tail truncation without an independent chain-head anchor. Production DB write restrictions and independent anchors remain open.
