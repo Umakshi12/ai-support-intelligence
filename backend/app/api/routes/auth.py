@@ -26,7 +26,7 @@ router = APIRouter(prefix="/api/v1/auth", tags=["authentication"])
 
 
 def _user_response(user: UserAccount) -> UserResponse:
-    return UserResponse(id=user.id, tenant_id=user.tenant_id, email=user.email, role=user.role, is_active=user.is_active)
+    return UserResponse(id=user.id, tenant_id=user.tenant_id, email=user.email, role=user.role, is_active=user.is_active, mfa_enabled=user.mfa_enabled)
 
 
 def _token_response(user: UserAccount) -> TokenResponse:
