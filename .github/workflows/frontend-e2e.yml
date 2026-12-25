@@ -17,6 +17,7 @@ jobs:
       DATABASE_URL: sqlite:///./e2e.db
       AUTH_BOOTSTRAP_TOKEN: test-bootstrap-token-value
       AUTH_SECRET_KEY: test-signing-key-value-longer-than-thirty-two-characters
+      MFA_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       APP_ENV: development
       AUTO_CREATE_SCHEMA: "true"
       BACKEND_API_URL: http://127.0.0.1:8000
