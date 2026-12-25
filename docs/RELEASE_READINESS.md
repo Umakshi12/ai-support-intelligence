@@ -13,10 +13,10 @@ This document separates completed engineering from the work that still requires 
 - Tenant-scoped persistence, PostgreSQL row-level security integration, Redis-backed auth throttling, same-origin BFF/httpOnly sessions and server-side exact-content approval authorization.
 - Document ingestion for PDF, DOCX and UTF-8 TXT; semantic, BM25 and hybrid retrieval; Ollama local generation; citation allow-listing; fail-closed safety and completeness gates.
 - Synthetic 1,000-ticket corpus, stratified splits and structural QA; sequential SQLite API exercise covering 1,000 creates/reads and 100 status transitions. These are not concurrent PostgreSQL or AI-resolution benchmarks.
-- Latest backend suite: 114 passed, 2 skipped in [run 51596448523](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596448523).
-- PostgreSQL RLS integration passed [run 51596426757](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426757).
-- Dependency audit passed [run 51596426816](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426816).
-- Browser BFF E2E passed 7/7 in [run 51596426870](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426870).
+- Latest backend suite passed in [run 51746095613](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095613).
+- PostgreSQL RLS integration and migration verification passed [run 51746095687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095687).
+- Dependency audit passed [run 51746095527](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095527).
+- Browser BFF E2E passed in [run 51746095596](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095596).
 
 ## Release blockers
 
