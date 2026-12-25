@@ -6,7 +6,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.database import Base
 from app.models import KnowledgeChunkRecord, KnowledgeSource, KnowledgeEmbedding
-from app.models.identity import RevokedAccessToken, UserAccount, UserInvitation
+from app.models.identity import PasswordResetToken, RevokedAccessToken, UserAccount, UserInvitation
 from app.models.review import AnswerDraftRecord, ReviewAuditEvent
 from app.models.ticket import SupportTicket, TicketStatusEvent
 
