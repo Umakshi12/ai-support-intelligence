@@ -55,3 +55,18 @@ def test_readiness_endpoint_fails_closed_when_database_is_unavailable(client, mo
     assert response.status_code == 503
     assert response.json()["status"] == "not_ready"
     assert "database unavailable" not in response.text
+
+
+def test_metrics_endpoint_is_disabled_by_default(client, monkeypatch):
+    monkeypatch.delenv("METRICS_ENABLED", raising=False)
+    response = client.get("/metrics")
+    assert response.status_code == 404
+
+
+def test_metrics_endpoint_exposes_bounded_route_metrics_when_enabled(client, monkeypatch):
+    monkeypatch.setenv("METRICS_ENABLED", "true")
+    client.get("/health")
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "ai_support_http_requests_total" in response.text
+    assert 'route="/health"' in response.text
