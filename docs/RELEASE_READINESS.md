@@ -36,7 +36,8 @@ This document separates completed engineering from the work that still requires 
 
 ### 2. Security and audit integrity
 
-- [ ] Implement password reset, MFA enrollment/recovery and all-session revocation.
+- [x] Implement account-wide session revocation using a per-user `auth_version` claim and authenticated `POST /api/v1/auth/logout-all`; individual token revocation remains available. Migration `0008_user_auth_version.py` supports fresh metadata-created schemas and upgrades from earlier schemas. CI validation is pending for the 2026-12-25 commit.
+- [ ] Implement password reset and MFA enrollment/recovery.
 - [ ] Make audit history tamper-evident (for example, hash chaining plus restricted database permissions/triggers); current application-level append-only behavior is not protection against privileged database edits.
 - [ ] Stress-test Redis throttling with multiple concurrent clients and workers.
 - [ ] Validate trusted proxy CIDRs, forwarded-header behavior, HTTPS, cookie domain/path, CSRF protections, CSP and allowed origins in the actual target deployment.
