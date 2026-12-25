@@ -7,6 +7,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "compose.yaml"
+      - "db/init/**"
       - ".dockerignore"
       - ".env.docker.example"
       - ".github/workflows/container-build.yml"
@@ -30,8 +31,10 @@ jobs:
       - name: Validate Compose configuration
         env:
           POSTGRES_DB: ai_support
-          POSTGRES_USER: ai_support_app
-          POSTGRES_PASSWORD: local-ci-only-url-safe-password
+          POSTGRES_USER: ai_support_migrator
+          POSTGRES_PASSWORD: local-ci-only-url-safe-migration-password
+          APP_DB_USER: ai_support_runtime
+          APP_DB_PASSWORD: local-ci-only-url-safe-runtime-password
           AUTH_SECRET_KEY: local-ci-only-secret-key-at-least-64-characters-long-for-build
           AUTH_BOOTSTRAP_TOKEN: local-ci-only-bootstrap-token-value
         run: docker compose config --quiet
