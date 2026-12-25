@@ -61,7 +61,7 @@ if grep -Eq 's3 cp [^ ]+\.dump s3://' "$MOCK_LOG"; then
   echo "Plaintext dump must never be uploaded" >&2
   exit 1
 fi
-if find "$BACKUP_DIR" \\( -name '*.dump' -o -name '*.dump.sha256' -o -name '*.dump.age' -o -name '*.dump.age.sha256' -o -name '*.manifest.txt' \\) | grep -q .; then
+if find "$BACKUP_DIR" \( -name '*.dump' -o -name '*.dump.sha256' -o -name '*.dump.age' -o -name '*.dump.age.sha256' -o -name '*.manifest.txt' \) | grep -q .; then
   echo "Local plaintext/encrypted staging artifacts should be removed after verified upload" >&2
   exit 1
 fi
