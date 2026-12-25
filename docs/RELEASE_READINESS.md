@@ -107,3 +107,13 @@ A customer-facing pilot may be considered only when all of the following are tru
 - [ ] Apply migration in staging, verify RLS behavior and rehearse rollback/recovery.
 - [ ] Provision MFA_ENCRYPTION_KEY in secret manager and independently back it up.
 - **Release status:** implementation committed, verification and staging gates remain open. Do not declare production-ready yet.
+
+
+## Password recovery release gate (updated 2026-12-25)
+- [x] Non-enumerating reset request, hashed one-time token, 20-minute expiry and session revocation implemented.
+- [x] SMTP adapter requires STARTTLS and is disabled by default; public BFF never returns development reset tokens.
+- [x] Forgot/reset frontend routes and backend lifecycle tests committed.
+- [ ] Same-commit backend/frontend/browser/PostgreSQL/container/security CI passes.
+- [ ] Configure sender domain (SPF/DKIM/DMARC), SMTP secret and FRONTEND_BASE_URL in deployment secret manager after approval.
+- [ ] Staging email delivery and reset-flow exercise.
+- **Release status:** code implemented; CI and staging/email delivery remain open. No outbound email has been sent.
