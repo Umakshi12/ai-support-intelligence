@@ -24,11 +24,11 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP, same-origin BFF/httpOnly-cookie sessions and responsive account-security/password-change page implemented; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237380); deployment hardening remains |
 | Production database migrations and RLS | [x] | Fresh Alembic upgrade/check/downgrade and RLS for support tickets/events passed in runs 51556876815 and 51556876701; production DB role/grant review and backup-based upgrade rehearsal remain |
 | Application observability foundation | [x] | Database-aware `/ready`, validated `X-Request-ID` correlation and structured request logs; backend, PostgreSQL RLS, browser BFF E2E and dependency audit passed on commit `8257cc6` (runs 51748637366, 51748637337, 51748637315, 51748637328) |
-| Local container stack | [~] | Dockerfiles and Compose topology for Next.js, FastAPI, PostgreSQL and Redis added with migration-on-start, health checks and internal-only API/database/cache; Compose config and both images passed [container build run 51749347451](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51749347451). Public production hosting remains not provisioned |
+| Local container stack | [x] | One-shot migration service uses the owner account; API uses a separate non-superuser, non-BYPASSRLS runtime account. Runtime audit-table UPDATE/DELETE/TRUNCATE denied. Compose config, image builds and full stack startup/role smoke passed [run 51750710581](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51750710581). Public production hosting remains not provisioned |
 | Production deployment/operations | [~] | External metrics/traces/alerts, hosting, CI/CD, backups/restore and runbooks remain |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
-| Dependency vulnerability audit | [x] | Latest dependency audit passed in [run 51746095527](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095527); findings still require manual review |
+| Dependency vulnerability audit | [x] | Latest dependency audit passed in [run 51750981770](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51750981770); findings still require manual review |
 
 ## Milestone-by-milestone checklist
 
