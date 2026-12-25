@@ -8,6 +8,7 @@ from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.models.identity import UserAccount
 from app.models.review import AnswerDraftRecord, ReviewAuditEvent
+from app.services.audit_chain import append_review_audit_event
 
 EMAIL = "e2e-admin@example.com"
 QUERY = "How do I reset my account password?"
@@ -57,7 +58,7 @@ def main() -> None:
             created_at=now,
             updated_at=now,
         ))
-        db.add(ReviewAuditEvent(
+        append_review_audit_event(db, ReviewAuditEvent(
             id=str(uuid.uuid4()),
             tenant_id=user.tenant_id,
             draft_id=draft_id,
