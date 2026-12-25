@@ -1,7 +1,7 @@
 """Provision a least-privilege Render runtime role using the managed DB owner URL.
 
-The API never receives the migration-owner connection. Run before and after Alembic
-migrations from Render's preDeployCommand.
+The API never receives the migration-owner connection. Run both phases from a
+trusted operator machine around the Alembic migration command.
 """
 import argparse
 import os
@@ -22,6 +22,9 @@ def main() -> int:
     password = os.getenv("APP_DB_PASSWORD", "")
     if not owner_url or not role or not password:
         print("MIGRATION_DATABASE_URL, APP_DB_USER and APP_DB_PASSWORD are required", file=sys.stderr)
+        return 2
+    if len(password) < 32:
+        print("APP_DB_PASSWORD must contain at least 32 characters", file=sys.stderr)
         return 2
     if role == make_url(owner_url).username:
         print("Runtime role must differ from the migration-owner role", file=sys.stderr)
