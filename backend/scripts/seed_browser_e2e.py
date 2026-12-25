@@ -104,7 +104,7 @@ def main() -> None:
             created_at=older,
             updated_at=older,
         ))
-        db.add(ReviewAuditEvent(
+        append_review_audit_event(db, ReviewAuditEvent(
             id=str(uuid.uuid4()),
             tenant_id=user.tenant_id,
             draft_id=insufficient_id,
