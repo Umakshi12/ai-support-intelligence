@@ -635,3 +635,16 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Add backend tests for token lifecycle and session revocation; update Alembic migration checks for revision 0011_password_reset.
 - [ ] Verify backend, frontend, browser, PostgreSQL, container and dependency workflows on the final password-recovery commit.
 - [ ] Configure sender domain and SMTP credentials in secret manager only after explicit operational approval; no email is currently sent.
+
+
+### M12 - Staging infrastructure preparation (templates committed; provisioning not started)
+- [x] Record owner selection: Render, Gmail SMTP and Cloudflare R2.
+- [x] Add `render.yaml` for Singapore-region API/frontend, managed PostgreSQL 16 and Redis; secrets are generated or manually supplied, never committed.
+- [x] Keep migration-owner and API runtime database URLs separate; restricted runtime-role URL is a deployment prerequisite.
+- [x] Add Gmail STARTTLS password-reset configuration with sending disabled by default.
+- [x] Add age-encrypted PostgreSQL backup upload script and dedicated PostgreSQL 16/AWS CLI/age backup image for R2.
+- [x] Document provider setup, owner-only secret entry, backup decryption/restore and staging exit criteria in [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md).
+- [ ] Validate Blueprint and recurring costs in Render before approving resource creation.
+- [ ] Provision and verify restricted DB roles/RLS, add secrets through provider dashboards, and perform staging smoke tests.
+- [ ] Perform a manual encrypted R2 upload/download/decrypt/restore drill before creating a scheduled job or lifecycle retention rule.
+- [ ] Send one controlled Gmail password-reset test only after sender verification; customer ticket messaging remains disabled.
