@@ -50,14 +50,14 @@ jobs:
         env:
           PGPASSWORD: ci-only-password
         run: |
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE source_db"
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE restore_db"
-          psql -h localhost -U postgres -d source_db -v ON_ERROR_STOP=1 -c "CREATE TABLE recovery_probe (id integer PRIMARY KEY, value text NOT NULL); INSERT INTO recovery_probe VALUES (1, 'backup-roundtrip-ok'), (2, 'second-row')"
+          psql -h postgres -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE source_db"
+          psql -h postgres -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE restore_db"
+          psql -h postgres -U postgres -d source_db -v ON_ERROR_STOP=1 -c "CREATE TABLE recovery_probe (id integer PRIMARY KEY, value text NOT NULL); INSERT INTO recovery_probe VALUES (1, 'backup-roundtrip-ok'), (2, 'second-row')"
       - name: Back up source and restore into isolated target
         env:
           PGPASSWORD: ci-only-password
-          DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/source_db
-          RESTORE_TARGET_DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/restore_db
+          DATABASE_URL: postgresql://postgres:ci-only-password@postgres:5432/source_db
+          RESTORE_TARGET_DATABASE_URL: postgresql://postgres:ci-only-password@postgres:5432/restore_db
           BACKUP_DIR: ${{ runner.temp }}/postgres-backups
           RESTORE_CONFIRM: I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE
         run: |
@@ -69,5 +69,5 @@ jobs:
         env:
           PGPASSWORD: ci-only-password
         run: |
-          count="$(psql -h localhost -U postgres -d restore_db -Atqc "SELECT count(*) FROM recovery_probe WHERE value IN ('backup-roundtrip-ok', 'second-row')")"
+          count="$(psql -h postgres -U postgres -d restore_db -Atqc "SELECT count(*) FROM recovery_probe WHERE value IN ('backup-roundtrip-ok', 'second-row')")"
           test "$count" = "2"
