@@ -45,7 +45,7 @@ The project has automated synthetic evaluation and security/operations foundatio
 - 1,000-ticket synthetic corpus with structural QA.
 - Sequential SQLite ticket API exercise; this is not a concurrent PostgreSQL capacity test.
 - Backend, PostgreSQL migration/RLS, browser BFF and dependency-audit CI workflows have passed on previously verified commits. Check the Actions tab for the exact head SHA before treating a result as current.
-- Health and database-aware readiness endpoints, request correlation ID and structured request logs.
+- Health and database-aware readiness endpoints, request correlation ID, structured request logs and opt-in Prometheus request counters/latency histogram (`/metrics` disabled by default). External scraping, dashboards, alerting, tracing and incident response remain open; see [observability guide](OBSERVABILITY.md).
 - Docker Compose foundation for Next.js, FastAPI, PostgreSQL and Redis.
 - PostgreSQL logical backup and restore scripts with checksum and destructive-restore safeguards.
 - Backup/restore shell-safety CI passed in [run 51751750997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751750997). The real PostgreSQL 16 backup/restore round-trip and restored-row verification passed in [run 51804781997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51804781997).
@@ -78,7 +78,7 @@ References:
 | P0 | Email-based password recovery with expiring single-use tokens, rate limits and audit events | Backend tests, browser E2E and sandbox email test |
 | P0 | MFA enrollment, challenge, recovery codes and lost-device policy | Backend/browser tests, secure secret storage and recovery procedure |
 | P0 | Independent audit-chain anchoring and tail-truncation detection | Signed export/verification utility and manifest-tamper unit tests added; CI result pending. Still require an independent signer/storage boundary, read-only DB access, scheduled exports and a PostgreSQL tail-deletion drill |
-| P0 | Production observability | External error/metrics/uptime monitoring, alert rules, dashboards and incident runbooks |
+| P0 | Production observability | Opt-in Prometheus endpoint and local request logs are implemented; still require private scrape ingress, external metrics/error/uptime monitoring, alert rules, dashboards and incident runbooks |
 | P0 | Concurrent PostgreSQL load and multi-worker Redis testing | Reproducible workload and documented throughput/latency/error limits |
 | P1 | Deployment automation and rollback | CI/CD to selected host, migration job, health checks and rollback procedure |
 | P1 | Production web security configuration | HTTPS, Secure cookies, CSP, CSRF/origin, host validation, proxy and secrets review |
@@ -169,7 +169,7 @@ For local test commands, see [TESTING_GUIDE.md](TESTING_GUIDE.md).
 - [Engineering master document](ENGINEERING_MASTER_DOCUMENT.md) - technical implementation history.
 - [Threat model](THREAT_MODEL.md) - assets, trust boundaries and threats.
 - [Container deployment](CONTAINER_DEPLOYMENT.md) - local Compose setup.
-- [Backup and restore](BACKUP_RESTORE.md) - operator backup/restore procedure.\n- [Audit anchoring](AUDIT_ANCHORING.md) - signed external chain-head manifests, verification and operational release gates.
+- [Backup and restore](BACKUP_RESTORE.md) - operator backup/restore procedure.\n- [Audit anchoring](AUDIT_ANCHORING.md) - signed external chain-head manifests, verification and operational release gates.\n- [Observability](OBSERVABILITY.md) - health/readiness, request logs, metrics and monitoring release gates.
 - [Model comparison](../reports/answer-generation-model-comparison-2026-12-24.md) - v1.6 synthetic evaluation.
 - [Adjudication worksheet](../reports/ANSWER_ADJUDICATION_TEMPLATE.md) - human model-answer review.
 
