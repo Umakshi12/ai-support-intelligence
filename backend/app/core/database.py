@@ -16,7 +16,9 @@ def _runtime_database_url() -> str:
     if migration_url and runtime_user and runtime_password:
         from sqlalchemy.engine import make_url
         return make_url(migration_url).set(
-            username=runtime_user, password=runtime_password
+            drivername="postgresql+psycopg",
+            username=runtime_user,
+            password=runtime_password,
         ).render_as_string(hide_password=False)
     return os.getenv("DATABASE_URL", "sqlite:///./knowledge.db")
 
