@@ -11,7 +11,7 @@
 ## Product objective
 Build an AI-assisted support operations system that accepts tickets, classifies requests, retrieves evidence from approved knowledge, drafts a response with traceable citations, evaluates quality, and routes drafts through a mandatory human review gate.
 
-## Current status snapshot (2026-12-24)
+## Current status snapshot (2026-12-25)
 
 The project has reached a tested engineering MVP with a working reviewer/admin frontend. It is not approved for customer-facing production use.
 
@@ -33,7 +33,9 @@ The project has reached a tested engineering MVP with a working reviewer/admin f
 
 ### Release disposition and remaining blockers
 - Human approval remains mandatory; automated sending is disabled and no customer messaging integrations are connected.
-- Production hosting, CI/CD deployment, backups/restore rehearsal, monitoring/alerting, password reset/MFA/session revocation, tamper-evident audit, concurrent PostgreSQL load testing, manual accessibility/UX review, and owner approval remain open.
+- Account-wide session revocation, authenticated password change, and session invalidation on role/status changes are implemented with Alembic migration 0008; the `/settings` frontend and same-origin BFF route expose password changes. Email-based password reset and MFA remain open.
+- Review audit events now use a per-draft SHA-256 hash chain with migration 0009 backfill and `/events/verify`; backend regression tests cover tamper detection. The chain does not prevent a privileged DB actor from rewriting it or detect tail truncation without an independent chain-head anchor. Production DB write restrictions and independent anchors remain open.
+- Production hosting, CI/CD deployment, backups/restore rehearsal, monitoring/alerting, concurrent PostgreSQL load testing, manual accessibility/UX review, and owner approval remain open.
 - OCR and pgvector/ANN are deferred until user demand and measured scale justify them.
 
 
