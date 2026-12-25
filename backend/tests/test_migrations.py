@@ -35,7 +35,7 @@ def test_initial_migration_upgrade_check_and_downgrade(tmp_path):
         table_names = set(inspect(engine).get_table_names())
         assert {
             "knowledge_sources", "knowledge_chunks", "knowledge_embeddings",
-            "user_accounts", "user_invitations", "revoked_access_tokens",
+            "user_accounts", "user_invitations", "revoked_access_tokens", "password_reset_tokens",
             "answer_drafts", "review_audit_events", "support_tickets", "ticket_status_events", "alembic_version",
         }.issubset(table_names)
         ticket_columns = {column["name"] for column in inspect(engine).get_columns("support_tickets")}
