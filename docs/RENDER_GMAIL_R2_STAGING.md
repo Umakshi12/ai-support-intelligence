@@ -7,43 +7,48 @@
 ## Architecture
 
 - `ai-support-reviewer`: Next.js reviewer/admin workspace.
-- `ai-support-api`: FastAPI API, with `/ready` health check and Alembic pre-deploy migration.
+- `ai-support-api`: FastAPI API, with `/ready` health check; Alembic migrations are run by a trusted operator before the app services are deployed.
 - Render PostgreSQL 16: staging database.
 - Render Key Value: shared Redis for production-mode rate limiting.
 - Gmail SMTP: password-reset email only, explicitly disabled until the owner enables it.
 - Cloudflare R2: encrypted off-site PostgreSQL backup archives.
 
-The checked-in `render.yaml` is an infrastructure blueprint. It does not create resources until imported and explicitly approved in Render. Review all resource plans and estimated charges before approval.
+The checked-in `render.yaml` provisions only PostgreSQL and Redis. `render-services.yaml` is a separate second-stage blueprint for the API and reviewer frontend. Import the first file, provision the restricted DB role and apply migrations, then import the second file. Neither file creates resources until imported and explicitly approved in Render. Review all resource plans and estimated charges before approval.
 
 ## Important database privilege gate
 
-The API receives only `APP_DATABASE_URL`, a manually supplied restricted runtime-role URL. The Render database-owner URL is deliberately not included in the API service environment. Run `backend/scripts/render_prepare_db.py` from a trusted operator machine using `MIGRATION_DATABASE_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` held in that machine's environment: phase `before` creates/hardens the runtime role, Alembic runs with the owner URL, and phase `after` grants table/sequence privileges while denying UPDATE/DELETE/TRUNCATE on `review_audit_events`. The helper checks the role is neither SUPERUSER nor BYPASSRLS. Then derive the restricted role connection URL and enter only that value as Render's `APP_DATABASE_URL`. Never put the migration-owner URL in the API service's environment.
+The API receives only `APP_DATABASE_URL`, a manually supplied restricted runtime-role URL. The Render database-owner URL is deliberately not included in any application service environment. `render.yaml` is stage 1 (datastores only); after it is provisioned, run `backend/scripts/render_prepare_db.py` from a trusted operator machine using `MIGRATION_DATABASE_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` held in that machine's environment. Phase `before` creates/hardens the runtime role, Alembic runs with the owner URL, and phase `after` grants table/sequence privileges while denying UPDATE/DELETE/TRUNCATE on `review_audit_events`. The helper checks the role is neither SUPERUSER nor BYPASSRLS. Then derive the restricted role connection URL and enter only that value as Render's `APP_DATABASE_URL` when importing `render-services.yaml`. Never put the migration-owner URL in an API or frontend service environment.
 
 The database runtime role must not be a superuser and must not have `BYPASSRLS`. Keep migrations separate from API startup.
 
 ## Render setup
 
-### Database owner/runtime split (required before first deploy)
+### Stage 1: create PostgreSQL and Redis only
+
+1. Push the repository with `render.yaml` to the default branch.
+2. In Render, create a Blueprint from this repository and select `render.yaml`.
+3. Review the PostgreSQL 16 and Redis resource plans, Singapore region and recurring charges. Approve only the datastore resources.
+4. Open the PostgreSQL Connect panel and retrieve its **internal** owner connection URL. Keep it in a trusted operator secret manager or local environment; never paste it into chat or store it in an application service.
+5. Run the database owner/runtime split procedure below from a trusted operator machine. This provisions the restricted API role, applies migrations as owner, then verifies the runtime grants.
+6. Derive the restricted runtime URL and keep it ready for Render's `APP_DATABASE_URL` secret.
+
+### Database owner/runtime split (required before app services)
 
 1. From a trusted operator machine, export `MIGRATION_DATABASE_URL` (Render's internal owner connection string), `APP_DB_USER=ai_support_runtime`, and a long random `APP_DB_PASSWORD`. Do not place the owner URL in Render's API environment or GitHub repo.
 2. From the repository's `backend/` directory run `python scripts/render_prepare_db.py --phase before`.
-3. Run `alembic upgrade head` with `DATABASE_URL` set to the owner URL (or set `MIGRATION_DATABASE_URL` and run the updated Alembic config).
+3. Run `alembic upgrade head` with `MIGRATION_DATABASE_URL` set to the owner URL. The repository's Alembic environment reads this variable.
 4. Run `python scripts/render_prepare_db.py --phase after` with the same operator-only environment. The helper checks the runtime role is not superuser/BYPASSRLS and removes UPDATE/DELETE/TRUNCATE on the review audit table.
-5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime` and the runtime password. For example, in a trusted local shell with those variables already securely injected, use SQLAlchemy's `make_url(MIGRATION_DATABASE_URL).set(username=APP_DB_USER, password=APP_DB_PASSWORD).render_as_string(hide_password=False)`. Store only that URL as Render's `APP_DATABASE_URL` secret.
+5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime` and the runtime password. In a trusted local shell with those variables securely injected, use SQLAlchemy's `make_url(MIGRATION_DATABASE_URL).set(username=APP_DB_USER, password=APP_DB_PASSWORD).render_as_string(hide_password=False)`. Store only that URL as Render's `APP_DATABASE_URL` secret.
 6. Keep the owner URL and runtime password in a secure operator secret manager. Do not paste either into chat, source control or build logs.
 
+### Stage 2: deploy API and reviewer frontend
 
-1. Push the repository with `render.yaml` to the default branch.
-2. In Render, create a new Blueprint from this repository and select `render.yaml`.
-3. Review the proposed services, region, plans and charges. Do not approve until the database runtime-role plan is ready.
-4. Before the first API deploy, use the trusted operator procedure below to provision the runtime role and apply migrations. Then configure the API's manual environment values in Render:
-   - `APP_DATABASE_URL`: the restricted runtime-role URL only (never the owner URL).
-   - `MFA_ENCRYPTION_KEY`: dedicated base64url-encoded 32-byte random key; store a separately protected recovery copy.
-   - Gmail values listed below.
-   - `FRONTEND_BASE_URL`: the actual HTTPS URL Render assigns to the reviewer service.
-5. The Blueprint wires `BACKEND_API_HOSTPORT` from Render's API service `hostport` property. The Next.js BFF builds its private HTTP URL server-side; do not expose PostgreSQL or Redis publicly.
-6. Verify `/health` and `/ready`, run the browser login/reviewer E2E checks, and confirm tenant isolation and approval authorization against the staging PostgreSQL instance.
-7. Create the first tenant admin using the one-time bootstrap token from Render's secret environment. Rotate/remove the bootstrap token after use. Never send it in chat or commit it.
+1. Import `render-services.yaml` as a second Blueprint in the same Render workspace and Singapore region.
+2. When prompted, enter the restricted runtime-role URL as `APP_DATABASE_URL`; do not enter the owner URL.
+3. Enter `MFA_ENCRYPTION_KEY`, Gmail SMTP secrets, and the reviewer app's actual HTTPS `FRONTEND_BASE_URL`.
+4. The Blueprint wires `BACKEND_API_HOSTPORT` from Render's API service `hostport` property. The Next.js BFF builds its private HTTP URL server-side; do not expose PostgreSQL or Redis publicly.
+5. Verify `/health` and `/ready`, run the browser login/reviewer E2E checks, and confirm tenant isolation and approval authorization against the staging PostgreSQL instance.
+6. Create the first tenant admin using the one-time bootstrap token from Render's secret environment. Rotate/remove the bootstrap token after use. Never send it in chat or commit it.
 
 Render's Blueprint supports managed Postgres/Key Value references, generated secrets and manually entered secret variables. Review the official [Blueprint specification](https://render.com/docs/blueprint-spec) and [environment variable guidance](https://render.com/docs/configure-environment-variables).
 
