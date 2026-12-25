@@ -42,7 +42,7 @@ export RESTORE_CALLS="$tmp/restore.calls"
 if BACKUP_FILE="$backup_file" bash "$root/scripts/restore_postgres.sh" >/dev/null 2>&1; then
   echo "restore should require explicit confirmation" >&2; exit 1
 fi
-if BACKUP_FILE="$backup_file" RESTORE_CONFIRM=I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE "$root/scripts/restore_postgres.sh" >/dev/null 2>&1; then
+if BACKUP_FILE="$backup_file" RESTORE_CONFIRM=I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE bash "$root/scripts/restore_postgres.sh" >/dev/null 2>&1; then
   echo "restore should require a checksum" >&2; exit 1
 fi
 sha256sum "$backup_file" | awk '{print $1}' > "$backup_file.sha256"
