@@ -1,0 +1,22 @@
+name: MFA cryptographic primitives
+on:
+  push:
+    paths: ["backend/app/services/mfa_crypto.py", "backend/scripts/test_mfa_crypto.py", "backend/requirements.txt", ".github/workflows/mfa-crypto.yml"]
+  pull_request:
+    paths: ["backend/app/services/mfa_crypto.py", "backend/scripts/test_mfa_crypto.py", "backend/requirements.txt", ".github/workflows/mfa-crypto.yml"]
+  workflow_dispatch:
+jobs:
+  mfa-crypto:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: PYTHONPATH=. pytest -q scripts/test_mfa_crypto.py
