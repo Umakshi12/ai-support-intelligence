@@ -5,8 +5,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
+RUN mkdir -p /workspace/scripts/backup
 COPY scripts/backup_postgres.sh /workspace/scripts/backup_postgres.sh
-COPY scripts/backup/r2-backup.sh /workspace/scripts/r2-backup.sh
-RUN chmod 0755 /workspace/scripts/backup_postgres.sh /workspace/scripts/r2-backup.sh
+COPY scripts/backup/r2-backup.sh /workspace/scripts/backup/r2-backup.sh
+RUN chmod 0755 /workspace/scripts/backup_postgres.sh /workspace/scripts/backup/r2-backup.sh
 
-ENTRYPOINT ["/workspace/scripts/r2-backup.sh"]
+ENTRYPOINT ["/workspace/scripts/backup/r2-backup.sh"]
