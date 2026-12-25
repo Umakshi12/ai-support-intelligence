@@ -14,3 +14,18 @@ class Settings(BaseModel):
 
 
 settings = Settings()
+
+
+
+def validate_runtime_config() -> None:
+    """Fail fast on unsafe production defaults before serving requests."""
+    if settings.environment.strip().lower() not in {"production", "prod"}:
+        return
+
+    if len(os.getenv("AUTH_SECRET_KEY", "")) < 32:
+        raise RuntimeError("AUTH_SECRET_KEY must contain at least 32 characters in production.")
+    if not os.getenv("REDIS_URL", "").strip():
+        raise RuntimeError("REDIS_URL is required in production for shared authentication throttling.")
+    auto_create = os.getenv("AUTO_CREATE_SCHEMA", "true").strip().lower()
+    if auto_create in {"1", "true", "yes", "on"}:
+        raise RuntimeError("AUTO_CREATE_SCHEMA must be false in production; apply Alembic migrations before startup.")
