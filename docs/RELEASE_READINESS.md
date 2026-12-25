@@ -5,7 +5,7 @@
 **Decision:** NOT READY for a customer-facing pilot or production deployment.  
 **Policy:** Human approval remains mandatory. Customer messaging is disabled. No external integrations are connected.
 
-This document separates completed engineering from the work that still requires validation, real infrastructure, customer data, or an explicit owner decision. The canonical milestone history remains in [MILESTONE_TRACKER.md](MILESTONE_TRACKER.md).
+This document separates completed engineering from the work that still requires validation, real infrastructure, customer data, or an explicit owner decision. The consolidated owner checklist is in [FINAL_PROJECT_HANDOFF.md](FINAL_PROJECT_HANDOFF.md). The canonical milestone history remains in [MILESTONE_TRACKER.md](MILESTONE_TRACKER.md).
 
 ## Verified engineering baseline
 
