@@ -179,3 +179,7 @@ The engineering MVP is implemented; production readiness is not. The highest-ris
 
 ## MFA status update (2026-12-25)
 The repository now contains tested TOTP/AES-GCM/recovery-code cryptographic primitives and an implementation checklist in [MFA_IMPLEMENTATION.md](MFA_IMPLEMENTATION.md). This is not an end-to-end MFA feature: login remains password-only and MFA must not be described as enabled. Enrollment persistence, login challenge enforcement, replay prevention, consume-once recovery codes, rate limits, BFF/UI, migration/RLS and full CI verification remain outstanding.
+
+
+## MFA update (2026-12-25)
+TOTP MFA is now integrated into backend authentication and the Next.js reviewer workspace. The login flow returns a restricted five-minute challenge for MFA-enabled accounts and does not issue a full access token until verification. Recovery codes are hashed and consumed once; TOTP replay and challenge replay are rejected. See docs/MFA_IMPLEMENTATION.md. Alembic revision 0010_user_mfa is committed. Same-commit CI and staging PostgreSQL/browser verification remain pending; production enablement requires a separately managed MFA_ENCRYPTION_KEY.
