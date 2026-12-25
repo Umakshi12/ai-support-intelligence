@@ -36,10 +36,12 @@ cat "$input" >> "$output"
 MOCK
 cat > "$tmp/bin/aws" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >> "$MOCK_LOG"
+printf '%s\\n' "$*" >> "$MOCK_LOG"
+[[ "$1" == "--endpoint-url" && "$2" == "$R2_ENDPOINT" ]] || exit 6
+shift 2
 if [[ "$1" == "s3api" && "$2" == "head-object" ]]; then exit 0; fi
-[[ "$1" == "--endpoint-url" && "$2" == "$R2_ENDPOINT" && "$3" == "s3" && "$4" == "cp" ]] || exit 6
-[[ "$5" == *.age || "$5" == *.age.sha256 || "$5" == *.manifest.txt ]] || exit 7
+[[ "$1" == "s3" && "$2" == "cp" ]] || exit 6
+[[ "$3" == *.age || "$3" == *.age.sha256 || "$3" == *.manifest.txt ]] || exit 7
 exit 0
 MOCK
 chmod +x "$tmp/bin/"*
