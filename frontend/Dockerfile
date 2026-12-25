@@ -3,8 +3,6 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install --no-audit --no-fund
 COPY . .
-ARG BACKEND_API_URL=http://api:8000
-ENV BACKEND_API_URL=$BACKEND_API_URL
 RUN npm run build
 
 FROM node:22-alpine AS runtime
