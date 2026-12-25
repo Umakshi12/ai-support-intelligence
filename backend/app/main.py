@@ -16,7 +16,7 @@ from app.core.rate_limit import SensitiveRouteRateLimitMiddleware, close_rate_li
 from app.core.config import settings, validate_runtime_config
 from app.core.database import Base, engine
 from app.models import KnowledgeChunkRecord, KnowledgeSource
-from app.models.identity import RevokedAccessToken, UserAccount, UserInvitation
+from app.models.identity import PasswordResetToken, RevokedAccessToken, UserAccount, UserInvitation
 from app.models.review import AnswerDraftRecord, ReviewAuditEvent
 from app.models.ticket import SupportTicket, TicketStatusEvent
 from app.api.routes.auth import router as auth_router
