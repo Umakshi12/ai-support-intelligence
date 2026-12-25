@@ -62,8 +62,8 @@ test("password recovery UI returns a generic response without exposing a reset t
 
 test("reset-password UI rejects an invalid one-time link", async ({ page }) => {
   await page.goto("/reset-password?token=invalid-reset-token-value");
-  await page.getByLabel("New password").fill("new-password-long-enough-2026");
-  await page.getByLabel("Confirm new password").fill("new-password-long-enough-2026");
+  await page.getByLabel("New password", { exact: true }).fill("new-password-long-enough-2026");
+  await page.getByLabel("Confirm new password", { exact: true }).fill("new-password-long-enough-2026");
   await page.getByRole("button", { name: "Reset password" }).click();
   await expect(page.getByText(/invalid or expired/i)).toBeVisible();
 });
