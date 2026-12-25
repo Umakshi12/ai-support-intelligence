@@ -12,6 +12,7 @@ from app.models.identity import UserAccount
 from app.models.review import AnswerDraftRecord, ReviewAuditEvent
 from app.schemas.review import ReviewDecisionRequest, ReviewEditRequest, SendAuthorizationRequest
 from app.services.send_authorization import authorize_exact_approved_draft
+from app.services.audit_chain import append_review_audit_event, verify_review_audit_chain
 
 router = APIRouter(prefix="/api/v1/reviews", tags=["human review"])
 
@@ -20,13 +21,14 @@ def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def _draft_or_404(db: Session, tenant_id: str, draft_id: str) -> AnswerDraftRecord:
-    draft = db.scalar(
-        select(AnswerDraftRecord).where(
-            AnswerDraftRecord.id == draft_id,
-            AnswerDraftRecord.tenant_id == tenant_id,
-        )
+def _draft_or_404(db: Session, tenant_id: str, draft_id: str, lock: bool = False) -> AnswerDraftRecord:
+    query = select(AnswerDraftRecord).where(
+        AnswerDraftRecord.id == draft_id,
+        AnswerDraftRecord.tenant_id == tenant_id,
     )
+    if lock:
+        query = query.with_for_update()
+    draft = db.scalar(query)
     if draft is None:
         raise HTTPException(status_code=404, detail="Draft not found.")
     return draft
@@ -43,7 +45,7 @@ def _event(
     new_text: str,
     metadata: dict | None = None,
 ):
-    db.add(ReviewAuditEvent(
+    append_review_audit_event(db, ReviewAuditEvent(
         id=str(uuid.uuid4()),
         tenant_id=draft.tenant_id,
         draft_id=draft.id,
@@ -120,7 +122,7 @@ def edit_review_draft(
     db: Session = Depends(get_db),
     reviewer: UserAccount = Depends(require_reviewer),
 ):
-    draft = _draft_or_404(db, reviewer.tenant_id, draft_id)
+    draft = _draft_or_404(db, reviewer.tenant_id, draft_id, lock=True)
     if draft.review_status != "pending_review":
         raise HTTPException(status_code=409, detail="Only pending drafts can be edited.")
     previous = draft.current_answer
@@ -243,5 +245,18 @@ def list_review_events(
         "new_content_sha256": event.new_content_sha256,
         "content_snapshot": event.content_snapshot,
         "metadata": event.event_metadata,
+        "previous_event_hash": event.previous_event_hash,
+        "event_hash": event.event_hash,
         "created_at": event.created_at,
     } for event in events]}
+
+
+@router.get("/drafts/{draft_id}/events/verify")
+def verify_review_events(
+    draft_id: str,
+    db: Session = Depends(get_db),
+    reviewer: UserAccount = Depends(require_reviewer),
+):
+    """Verify the per-draft audit hash chain and identify the first invalid event."""
+    _draft_or_404(db, reviewer.tenant_id, draft_id)
+    return verify_review_audit_chain(db, draft_id)
