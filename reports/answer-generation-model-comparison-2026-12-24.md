@@ -6,6 +6,23 @@ The exact-current-code v1.6 safety-v5/completeness-v1.5 comparison achieved 100%
 
 **This is not production acceptance.** Semantic entailment was not scored, the benchmark contains only 25 synthetic cases, and both artifacts require human adjudication. Human reviewers must verify every material claim against its exact cited evidence. Keep both models in reviewer-only evaluation; do not enable autonomous sending or customer messaging.
 
+### Reproducibility and artifact provenance
+
+Both final artifacts were downloaded and their embedded JSON metadata/metrics were inspected directly.
+
+| Field | Llama 3.2 3B | Qwen 2.5 3B |
+|---|---|---|
+| Workflow | [51596426872](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426872) | [51596426874](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426874) |
+| Code commit | `980060fbc9a1ba661a58953979ba870638c5a4ab` | Same |
+| Artifact ID | `17773112602` | `17773246797` |
+| Artifact SHA-256 | `5184079ac9a5e176ff599f14a6639083d38be1b6ca09f54e60d9ddbed652b72f` | `15573b7a21772354ca3056380cfad4e638d3ef3a1a360f21707300177d36969c` |
+| Dataset / SHA-256 | `answer-support-qa-v5` / `9db2241d86f723f7aff8f0fc0eb8860d59b0f122fb6e0a1908507e3a3846b528` | Same |
+| Prompt / SHA-256 | `support-answer-grounding-v5` / `d97a39654da9128827e2e86abb4362f59e6cc7f7ca5f2d031e5d6b19e99d8bbf` | Same |
+| Safety / completeness gates | `negative-answer-and-source-conflict-v5` / `evidence-completeness-v1.5-structured-extractive-fallback` | Same |
+| Model digest | `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` | `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b` |
+
+Artifacts expire on 2027-01-23. Preserve these IDs/digests when reproducing or reviewing the run; do not substitute earlier v1.2 artifacts from the same dataset.
+
 
 ## Historical baseline (v1.0) reproducibility
 
