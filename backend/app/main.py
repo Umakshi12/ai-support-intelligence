@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.rate_limit import SensitiveRouteRateLimitMiddleware, close_rate_limit_redis
 
-from app.core.config import settings
+from app.core.config import settings, validate_runtime_config
 from app.core.database import Base, engine
 from app.models import KnowledgeChunkRecord, KnowledgeSource
 from app.models.identity import RevokedAccessToken, UserAccount, UserInvitation
@@ -66,6 +66,8 @@ class RequestObservabilityMiddleware(BaseHTTPMiddleware):
         )
         return response
 
+
+validate_runtime_config()
 
 # Keep create_all only as a local/test convenience. Deployments should set AUTO_CREATE_SCHEMA=false
 # and apply versioned Alembic migrations before starting the API.
