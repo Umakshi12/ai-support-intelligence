@@ -529,3 +529,8 @@ Password recovery now uses non-enumerating requests, hashed one-time reset token
 ## Staging deployment preparation
 
 The selected staging stack is Render (Singapore), Gmail SMTP for password recovery only, and Cloudflare R2 for encrypted off-site PostgreSQL backups. Infrastructure files and owner steps are in [Render + Gmail + R2 staging setup](docs/RENDER_GMAIL_R2_STAGING.md), with the datastore blueprint at [render.yaml](render.yaml), the app-services blueprint at [render-services.yaml](render-services.yaml), and encrypted backup container under [scripts/backup](scripts/backup/). These are prepared templates only: no resources have been provisioned, no credentials are configured, password-reset email remains disabled, and no backup schedule is active. Human approval remains mandatory; customer messaging remains disabled.
+
+
+### Render staging configuration review (2026-12-25)
+
+A deployment review caught and corrected two Blueprint/runtime wiring issues before provisioning: the Redis Key Value service now has `ipAllowList: []` (private-network-only, as required by Render), and the frontend image no longer bakes in `BACKEND_API_URL=http://api:8000`, which previously would have overridden the Render private `BACKEND_API_HOSTPORT` at runtime. Render's Blueprint specification confirms the required Key Value access-list field and the supported `hostport` service reference. See [Render staging setup](docs/RENDER_GMAIL_R2_STAGING.md). These are configuration fixes, not a deployed staging environment; provider provisioning and real backup/restore remain pending.
