@@ -155,7 +155,9 @@ def update_member_role(
         if len(admins) <= 1:
             raise HTTPException(status_code=409, detail="A tenant must retain at least one active administrator.")
 
-    member.role = payload.role
+    if member.role != payload.role:
+        member.role = payload.role
+        member.auth_version += 1
     db.commit()
     db.refresh(member)
     return _member_response(member)
@@ -190,7 +192,9 @@ def update_member_status(
         if len(admins) <= 1:
             raise HTTPException(status_code=409, detail="A tenant must retain at least one active administrator.")
 
-    member.is_active = payload.is_active
+    if member.is_active != payload.is_active:
+        member.is_active = payload.is_active
+        member.auth_version += 1
     db.commit()
     db.refresh(member)
     return _member_response(member)
