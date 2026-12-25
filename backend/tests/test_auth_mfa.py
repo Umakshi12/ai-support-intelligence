@@ -39,7 +39,7 @@ def test_mfa_enrollment_login_challenge_and_replay_protection(client, monkeypatc
     assert "access_token" not in login.json()
     assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer " + challenge}).status_code == 401
 
-    verified = client.post("/api/v1/auth/mfa/verify", json={"challenge_token": challenge, "code": _code(secret)})
+    verified = client.post("/api/v1/auth/mfa/verify", json={"challenge_token": challenge, "code": _totp(secret, int(time.time()) // 30 + 1)})
     assert verified.status_code == 200, verified.text
     access = verified.json()["access_token"]
     assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer " + access}).status_code == 200
