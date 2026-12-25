@@ -140,3 +140,24 @@ def require_admin(user: UserAccount = Depends(get_current_user)) -> UserAccount:
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="Tenant administrator permission required.")
     return user
+
+
+def create_mfa_challenge_token(user: UserAccount) -> str:
+    """Issue a five-minute signed token usable only at MFA verification."""
+    now = int(time.time())
+    header = _b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
+    payload = _b64encode(json.dumps({
+        "sub": user.id, "tenant_id": user.tenant_id, "purpose": "mfa_challenge",
+        "auth_version": user.auth_version, "jti": secrets.token_urlsafe(24),
+        "iat": now, "exp": now + 300,
+    }, separators=(",", ":")).encode())
+    signing_input = (header + "." + payload).encode("ascii")
+    signature = hmac.new(_secret().encode(), signing_input, hashlib.sha256).digest()
+    return header + "." + payload + "." + _b64encode(signature)
+
+
+def decode_mfa_challenge_token(token: str) -> dict[str, Any]:
+    claims = decode_access_token(token)
+    if claims.get("purpose") != "mfa_challenge" or "role" in claims:
+        raise HTTPException(status_code=401, detail="Invalid MFA challenge.")
+    return claims
