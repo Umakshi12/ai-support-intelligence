@@ -144,3 +144,10 @@ See [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md). Provider selection
 - [ ] Restricted DB role created, migrations applied, API and frontend deployed, `/ready` healthy, and reviewer login/ticket/review flows smoke-tested.
 - [ ] Gmail sender credentials verified in Render secret settings; password-reset email remains disabled until a controlled test is authorized.
 - [ ] Encrypted R2 backup uploaded, checksum verified, age decryption verified offline, and PostgreSQL restored to an isolated target with application/tenant/audit smoke tests.
+
+
+### Encrypted R2 backup uploader hardening
+
+- [x] Add `scripts/test_r2_backup.sh` mocked integration coverage: ensure plaintext dumps are never uploaded, encrypted archive/checksum/manifest uploads are issued, remote archive and checksum `head-object` checks run, and local plaintext staging artifacts are removed only after verification.
+- [x] Run this test in the Render staging configuration workflow and build the backup container in CI.
+- [ ] Complete a real Cloudflare R2 upload/download, verify checksum, decrypt with the offline age identity and restore to isolated PostgreSQL 16; provider credentials and a recovery target are still required.
