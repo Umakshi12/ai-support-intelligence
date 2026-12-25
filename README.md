@@ -520,3 +520,7 @@ A cryptographic foundation is committed: RFC 6238 TOTP generation/verification, 
 
 ## Multi-factor authentication
 The application now has TOTP authenticator enrollment, MFA-gated password login, one-time recovery codes, replay protection, challenge-token consumption, session revocation and account-security UI. See docs/MFA_IMPLEMENTATION.md. Before enrollment, configure a dedicated base64url 32-byte MFA_ENCRYPTION_KEY in the deployment secret manager and apply Alembic revision 0010_user_mfa. Do not commit the key. Production enablement remains gated on same-commit CI, browser E2E and PostgreSQL migration verification.
+
+
+## Password recovery
+Password recovery now uses non-enumerating requests, hashed one-time reset tokens, 20-minute expiry, session revocation and Next.js recovery pages. See docs/PASSWORD_RECOVERY.md. SMTP delivery is opt-in and remains disabled by default; no email has been sent. Configure STARTTLS SMTP settings in a secret manager and explicitly enable PASSWORD_RESET_EMAIL_ENABLED only after sender-domain setup.
