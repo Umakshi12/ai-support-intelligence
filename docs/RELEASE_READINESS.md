@@ -87,3 +87,12 @@ A customer-facing pilot may be considered only when all of the following are tru
 6. The owner explicitly approves the pilot and any messaging integration. Human approval remains in force unless separately and explicitly changed through a reviewed policy decision.
 
 **Current release disposition: blocked.** The application is a tested engineering MVP, not a production-ready autonomous support system.
+
+## MFA release gate (added 2026-12-25)
+- [x] Cryptographic primitives and isolated tests committed; see [MFA implementation notes](MFA_IMPLEMENTATION.md).
+- [ ] MFA enrollment persistence and confirmation flow.
+- [ ] Password login must return a restricted MFA challenge, never a normal access token, for MFA-enabled users.
+- [ ] TOTP replay prevention and atomic single-use recovery-code consumption.
+- [ ] Redis throttling, account recovery/disable controls, session invalidation and frontend BFF/E2E.
+- [ ] PostgreSQL migration/RLS tests and key backup/restore drill.
+- **Release status:** MFA is not active. Do not market or enforce it until every item above passes.
