@@ -17,7 +17,7 @@ The checked-in `render.yaml` is an infrastructure blueprint. It does not create 
 
 ## Important database privilege gate
 
-The API's `DATABASE_URL` is intentionally a manual secret, separate from `MIGRATION_DATABASE_URL`. Do not paste the Render database-owner URL into the API runtime variable. Before deployment, create a least-privilege application role in the managed database, grant only the required application table/sequence privileges, enable and verify RLS policies, and place that restricted role's connection URL in the API's `DATABASE_URL` secret. The Render database-owner URL is used only by the pre-deploy migration command. Do not deploy until this role/RLS check is complete.
+The API derives its runtime connection from `MIGRATION_DATABASE_URL` plus a generated `APP_DB_USER` / `APP_DB_PASSWORD`. The pre-deploy helper creates or hardens this separate role before migrations, then grants application table/sequence privileges after migrations while denying UPDATE/DELETE/TRUNCATE on `review_audit_events`. It explicitly checks that the role is neither SUPERUSER nor BYPASSRLS. The API uses the derived runtime-role URL; Alembic uses the migration-owner URL. The optional `APP_DATABASE_URL` override is for a separately provisioned restricted URL only. Review the helper and validate grants/RLS in staging before real data.
 
 The database runtime role must not be a superuser and must not have `BYPASSRLS`. Keep migrations separate from API startup.
 
@@ -27,7 +27,6 @@ The database runtime role must not be a superuser and must not have `BYPASSRLS`.
 2. In Render, create a new Blueprint from this repository and select `render.yaml`.
 3. Review the proposed services, region, plans and charges. Do not approve until the database runtime-role plan is ready.
 4. Configure the API's manual environment values in Render:
-   - `DATABASE_URL`: restricted runtime-role URL (not the owner URL).
    - `MFA_ENCRYPTION_KEY`: dedicated base64url-encoded 32-byte random key; store a separately protected recovery copy.
    - Gmail values listed below.
    - `FRONTEND_BASE_URL`: the actual HTTPS URL Render assigns to the reviewer service.
