@@ -68,6 +68,11 @@ def main() -> int:
                     )
                 )
                 cursor.execute(
+                    sql.SQL("REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON TABLE public.alembic_version FROM {}").format(
+                        sql.Identifier(role)
+                    )
+                )
+                cursor.execute(
                     sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}").format(
                         sql.Identifier(role)
                     )
@@ -98,6 +103,13 @@ def main() -> int:
                 )
                 if cursor.fetchone()[0]:
                     raise RuntimeError("Runtime role unexpectedly retains UPDATE on review_audit_events")
+                cursor.execute(
+                    "SELECT has_table_privilege(%s, 'public.alembic_version', 'UPDATE') "
+                    "OR has_table_privilege(%s, 'public.alembic_version', 'INSERT')",
+                    (role, role),
+                )
+                if cursor.fetchone()[0]:
+                    raise RuntimeError("Runtime role must not modify Alembic migration history")
         connection.commit()
     print(f"Render database role phase '{args.phase}' completed for role {role}")
     return 0
