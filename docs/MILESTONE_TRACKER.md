@@ -639,7 +639,7 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 
 ### M12 - Staging infrastructure preparation (templates committed; provisioning not started)
 - [x] Record owner selection: Render, Gmail SMTP and Cloudflare R2.
-- [x] Add `render.yaml` for Singapore-region API/frontend, managed PostgreSQL 16 and Redis; secrets are generated or manually supplied, never committed.
+- [x] Add two-stage Render blueprints: `render.yaml` for PostgreSQL 16/Redis, then `render-services.yaml` for API/frontend after restricted DB role provisioning; secrets are generated or manually supplied, never committed.
 - [x] Keep migration-owner and API runtime database URLs separate; restricted runtime-role URL is a deployment prerequisite.
 - [x] Add Gmail STARTTLS password-reset configuration with sending disabled by default.
 - [x] Add age-encrypted PostgreSQL backup upload script and dedicated PostgreSQL 16/AWS CLI/age backup image for R2.
