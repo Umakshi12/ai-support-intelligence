@@ -28,16 +28,18 @@ chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
 export DATABASE_URL="postgresql://unused"
 export BACKUP_DIR="$tmp/backups"
-"$root/scripts/backup_postgres.sh"
+bash "$root/scripts/backup_postgres.sh"
 backup_file="$(find "$tmp/backups" -name '*.dump' -print -quit)"
 test -s "$backup_file"
 manifest="${backup_file%.dump}.manifest.txt"
+test -s "$backup_file.sha256"
+rm "$backup_file.sha256"
 grep -q '^sha256=' "$manifest"
 grep -q '^created_utc=' "$manifest"
 
 export RESTORE_TARGET_DATABASE_URL="postgresql://restore-target"
 export RESTORE_CALLS="$tmp/restore.calls"
-if BACKUP_FILE="$backup_file" "$root/scripts/restore_postgres.sh" >/dev/null 2>&1; then
+if BACKUP_FILE="$backup_file" bash "$root/scripts/restore_postgres.sh" >/dev/null 2>&1; then
   echo "restore should require explicit confirmation" >&2; exit 1
 fi
 if BACKUP_FILE="$backup_file" RESTORE_CONFIRM=I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE "$root/scripts/restore_postgres.sh" >/dev/null 2>&1; then
