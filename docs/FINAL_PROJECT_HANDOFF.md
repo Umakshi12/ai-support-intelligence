@@ -183,3 +183,7 @@ The repository now contains tested TOTP/AES-GCM/recovery-code cryptographic prim
 
 ## MFA update (2026-12-25)
 TOTP MFA is now integrated into backend authentication and the Next.js reviewer workspace. The login flow returns a restricted five-minute challenge for MFA-enabled accounts and does not issue a full access token until verification. Recovery codes are hashed and consumed once; TOTP replay and challenge replay are rejected. See docs/MFA_IMPLEMENTATION.md. Alembic revision 0010_user_mfa is committed. Same-commit CI and staging PostgreSQL/browser verification remain pending; production enablement requires a separately managed MFA_ENCRYPTION_KEY.
+
+
+## Password recovery update (2026-12-25)
+Password recovery is implemented with non-enumerating requests, hashed one-time 20-minute tokens, session revocation and forgot/reset UI. SMTP is opt-in, STARTTLS-only and disabled by default. No email has been sent. See docs/PASSWORD_RECOVERY.md. Alembic revision 0011_password_reset is committed; CI and staging checks remain pending.
