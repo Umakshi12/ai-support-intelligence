@@ -210,7 +210,10 @@ def logout_all_sessions(user: UserAccount = Depends(get_current_user), db: Sessi
 def request_password_reset(request: PasswordResetRequest, db: Session = Depends(get_db)):
     """Request a reset link without disclosing whether an account exists."""
     generic = {"message": "If an active account matches that address, password reset instructions will be sent."}
-    user = db.scalar(select(UserAccount).where(UserAccount.email == request.email.lower(), UserAccount.is_active.is_(True)))
+    user_query = select(UserAccount).where(UserAccount.email == request.email.lower(), UserAccount.is_active.is_(True))
+    if db.bind and db.bind.dialect.name == "postgresql":
+        user_query = user_query.with_for_update()
+    user = db.scalar(user_query)
     if user is None:
         return generic
     now = datetime.now(timezone.utc)
