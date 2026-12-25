@@ -82,7 +82,7 @@ export default function SettingsPage() {
   async function confirmMfa(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setBusy(true);
     try {
-      const response = await fetch("/api/backend/api/v1/auth/mfa/enroll/confirm", {
+      const response = await fetch("/api/session/mfa/enroll/confirm", {
         method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: mfaCode }),
       });
@@ -97,14 +97,14 @@ export default function SettingsPage() {
   async function disableMfa(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setBusy(true);
     try {
-      const response = await fetch("/api/backend/api/v1/auth/mfa/disable", {
+      const response = await fetch("/api/session/mfa/disable", {
         method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ current_password: disablePassword, code: disableCode }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.detail || "Could not disable MFA.");
       setUser((current) => current ? { ...current, mfa_enabled: false } : current);
-      setDisablePassword(""); setDisableCode(""); setComplete(true);
+      setDisablePassword(""); setDisableCode(""); setError("MFA settings changed. Your session was revoked; sign in again to continue.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not disable MFA."); }
     finally { setBusy(false); }
   }
