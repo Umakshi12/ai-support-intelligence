@@ -132,3 +132,15 @@ A customer-facing pilot may be considered only when all of the following are tru
 - [ ] Verify Gmail sender and send only a controlled password-reset test to an owner-controlled mailbox; keep ticket-response sending disabled.
 
 See [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md). Provider selection and checked-in templates do not mean staging is deployed or production-ready.
+
+
+### 6. Render/Gmail/R2 deployment preparation
+
+- [x] Prepare separate datastore-only and application-service Blueprints, a restricted runtime database-role helper, and encrypted R2 backup container/uploader.
+- [x] Correct the Redis Blueprint to use `ipAllowList: []` for private-only access.
+- [x] Correct the frontend container so it honors Render's `BACKEND_API_HOSTPORT` instead of a baked-in local Docker hostname.
+- [x] Render configuration workflow passed on the prior deployment-config commit; backend tests, PostgreSQL RLS and dependency audit passed on commit `15340c2`. Recheck the latest Actions runs after the follow-up fixes before deployment.
+- [ ] Render resources provisioned and priced/approved by owner.
+- [ ] Restricted DB role created, migrations applied, API and frontend deployed, `/ready` healthy, and reviewer login/ticket/review flows smoke-tested.
+- [ ] Gmail sender credentials verified in Render secret settings; password-reset email remains disabled until a controlled test is authorized.
+- [ ] Encrypted R2 backup uploaded, checksum verified, age decryption verified offline, and PostgreSQL restored to an isolated target with application/tenant/audit smoke tests.
