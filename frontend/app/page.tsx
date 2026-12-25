@@ -60,6 +60,8 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaChallenge, setMfaChallenge] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [detail, setDetail] = useState<DraftDetail | null>(null);
@@ -124,17 +126,41 @@ export default function Home() {
     setBusy(true);
     setError("");
     try {
-      await request<{ user: User }>("/api/session/login", "", {
+      const result = await request<{ user?: User; requires_mfa?: boolean; challenge_token?: string }>("/api/session/login", "", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
+      if (result.requires_mfa && result.challenge_token) {
+        setMfaChallenge(result.challenge_token);
+        setPassword("");
+        setNotice("Password accepted. Enter your authenticator code or a recovery code.");
+        return;
+      }
       await establishSession("cookie-session");
       setPassword("");
+      setMfaChallenge("");
+      setMfaCode("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function verifyMfa(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!mfaChallenge) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await request("/api/session/mfa/verify", "", {
+        method: "POST",
+        body: JSON.stringify({ challenge_token: mfaChallenge, code: mfaCode }),
+      });
+      setMfaChallenge(""); setMfaCode("");
+      await establishSession("cookie-session");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "MFA verification failed.");
+    } finally { setBusy(false); }
   }
 
   async function createInvitation(event: FormEvent<HTMLFormElement>) {
@@ -209,12 +235,22 @@ export default function Home() {
           <p className="eyebrow">SUPPORT INTELLIGENCE</p>
           <h1>Review with<br /><span>confidence.</span></h1>
           <p className="login-copy">Sign in to inspect evidence, refine AI-assisted replies and make the final review decision.</p>
-          <form onSubmit={signIn} className="login-form">
-            <label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-            <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-            {error && <p className="error-text">{error}</p>}
-            <button className="primary-button full-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-          </form>
+          {mfaChallenge ? (
+            <form onSubmit={verifyMfa} className="login-form">
+              <p className="login-copy">Two-factor verification is required. Enter a six-digit authenticator code or one unused recovery code.</p>
+              <label>Authenticator or recovery code<input inputMode="text" autoComplete="one-time-code" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} required /></label>
+              {error && <p className="error-text">{error}</p>}
+              <button className="primary-button full-button" disabled={busy}>{busy ? "Verifying…" : "Verify and sign in"}</button>
+              <button type="button" className="secondary-button" disabled={busy} onClick={() => { setMfaChallenge(""); setMfaCode(""); setError(""); setNotice(""); }}>Back to password sign in</button>
+            </form>
+          ) : (
+            <form onSubmit={signIn} className="login-form">
+              <label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+              <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+              {error && <p className="error-text">{error}</p>}
+              <button className="primary-button full-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+            </form>
+          )}
           <p className="login-foot">Access is managed by your workspace administrator.</p>
           <Link className="demo-entry-link" href="/demo">Explore the interactive demo <span>→</span></Link>
         </section>
