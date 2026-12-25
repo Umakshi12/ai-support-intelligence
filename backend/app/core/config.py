@@ -29,3 +29,7 @@ def validate_runtime_config() -> None:
     auto_create = os.getenv("AUTO_CREATE_SCHEMA", "true").strip().lower()
     if auto_create in {"1", "true", "yes", "on"}:
         raise RuntimeError("AUTO_CREATE_SCHEMA must be false in production; apply Alembic migrations before startup.")
+
+    database_url = (os.getenv("APP_DATABASE_URL") or os.getenv("DATABASE_URL") or "").strip().lower()
+    if not database_url.startswith(("postgresql://", "postgresql+psycopg://", "postgres://")):
+        raise RuntimeError("APP_DATABASE_URL or DATABASE_URL must point to PostgreSQL in production.")
