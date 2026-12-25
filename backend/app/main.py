@@ -4,7 +4,8 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -26,6 +27,18 @@ from app.api.routes.reviews import router as reviews_router
 
 logger = logging.getLogger("app.request")
 
+HTTP_REQUESTS = Counter(
+    "ai_support_http_requests_total",
+    "HTTP requests completed by the API.",
+    ("method", "route", "status"),
+)
+HTTP_REQUEST_DURATION = Histogram(
+    "ai_support_http_request_duration_seconds",
+    "HTTP request duration in seconds.",
+    ("method", "route"),
+    buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30),
+)
+
 
 class RequestObservabilityMiddleware(BaseHTTPMiddleware):
     """Attach a safe correlation ID and emit one structured access event per request."""
@@ -42,6 +55,10 @@ class RequestObservabilityMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
         except Exception:
+            route = request.scope.get("route")
+            route_label = getattr(route, "path", "unmatched")
+            HTTP_REQUESTS.labels(request.method, route_label, "500").inc()
+            HTTP_REQUEST_DURATION.labels(request.method, route_label).observe(time.perf_counter() - started)
             logger.exception(
                 "request_failed",
                 extra={
@@ -54,6 +71,10 @@ class RequestObservabilityMiddleware(BaseHTTPMiddleware):
             raise
 
         response.headers["X-Request-ID"] = request_id
+        route = request.scope.get("route")
+        route_label = getattr(route, "path", "unmatched")
+        HTTP_REQUESTS.labels(request.method, route_label, str(response.status_code)).inc()
+        HTTP_REQUEST_DURATION.labels(request.method, route_label).observe(time.perf_counter() - started)
         logger.info(
             "request_completed",
             extra={
@@ -108,6 +129,14 @@ def health_check():
         "service": settings.app_name,
         "version": settings.version,
     }
+
+
+@app.get("/metrics", tags=["system"], include_in_schema=False)
+def metrics_endpoint():
+    """Prometheus metrics; enable only behind a private monitoring network."""
+    if os.getenv("METRICS_ENABLED", "false").strip().lower() not in {"1", "true", "yes", "on"}:
+        return JSONResponse(status_code=404, content={"detail": "Not found"})
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/ready", tags=["system"])
