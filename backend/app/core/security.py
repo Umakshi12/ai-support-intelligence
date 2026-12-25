@@ -60,6 +60,7 @@ def create_access_token(user: UserAccount) -> str:
         "sub": user.id,
         "tenant_id": user.tenant_id,
         "role": user.role,
+        "auth_version": user.auth_version,
         "jti": secrets.token_urlsafe(32),
         "iat": now,
         "exp": now + TOKEN_TTL_SECONDS,
@@ -84,6 +85,11 @@ def decode_access_token(token: str) -> dict[str, Any]:
             raise ValueError("Expired token.")
         if not all(isinstance(payload.get(key), str) and payload[key] for key in ("sub", "tenant_id", "role", "jti")):
             raise ValueError("Invalid claims.")
+        # Older tokens without auth_version are treated as version zero.
+        auth_version = payload.get("auth_version", 0)
+        if not isinstance(auth_version, int) or isinstance(auth_version, bool) or auth_version < 0:
+            raise ValueError("Invalid authentication version.")
+        payload["auth_version"] = auth_version
         return payload
     except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=401, detail="Invalid or expired access token.") from exc
@@ -101,6 +107,8 @@ def get_current_user(
         raise HTTPException(status_code=401, detail="User account is unavailable.")
     if user.tenant_id != claims["tenant_id"] or user.role != claims["role"]:
         raise HTTPException(status_code=401, detail="Access token no longer matches the account.")
+    if user.auth_version != claims["auth_version"]:
+        raise HTTPException(status_code=401, detail="This session has been revoked. Please sign in again.")
     # Set transaction-local context before tenant-owned ORM queries run. PostgreSQL
     # RLS policies fail closed when this setting is absent or empty.
     set_tenant_context(db, user.tenant_id)
