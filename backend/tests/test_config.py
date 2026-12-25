@@ -31,9 +31,24 @@ def test_production_runtime_rejects_unsafe_defaults(
         validate_runtime_config()
 
 
+def test_production_runtime_rejects_missing_or_sqlite_database(monkeypatch):
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setenv("AUTH_SECRET_KEY", "s" * 64)
+    monkeypatch.setenv("REDIS_URL", "redis://redis:6379/0")
+    monkeypatch.setenv("AUTO_CREATE_SCHEMA", "false")
+    monkeypatch.delenv("APP_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(RuntimeError, match="PostgreSQL"):
+        validate_runtime_config()
+    monkeypatch.setenv("APP_DATABASE_URL", "sqlite:///tmp/not-for-production.db")
+    with pytest.raises(RuntimeError, match="PostgreSQL"):
+        validate_runtime_config()
+
+
 def test_production_runtime_accepts_required_security_configuration(monkeypatch):
     monkeypatch.setattr(settings, "environment", "production")
     monkeypatch.setenv("AUTH_SECRET_KEY", "s" * 64)
     monkeypatch.setenv("REDIS_URL", "redis://redis:6379/0")
     monkeypatch.setenv("AUTO_CREATE_SCHEMA", "false")
+    monkeypatch.setenv("APP_DATABASE_URL", "postgresql+psycopg://app:secret@db:5432/support")
     validate_runtime_config()
