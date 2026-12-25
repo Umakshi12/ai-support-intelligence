@@ -605,3 +605,11 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Expand the benchmark with independently authored, representative and permission-cleared support cases; add independent semantic-entailment and false-approval scoring.
 - [ ] Keep customer-facing pilot and message sending disabled until human adjudication and the remaining security/operations release controls pass.
 
+### M11A - MFA cryptographic foundation (implementation committed; CI pending)
+- [x] Add RFC 6238 TOTP secret generation and six-digit verification with bounded time-step tolerance.
+- [x] Encrypt TOTP secrets with AES-256-GCM and a dedicated external `MFA_ENCRYPTION_KEY`.
+- [x] Generate one-time recovery codes and persistable PBKDF2-SHA256 hashes; plaintext is not stored by the helper.
+- [x] Add unit tests for RFC vector, encrypted-at-rest behavior, wrong-key failure and recovery-code verification.
+- [x] Document configuration, key-loss implications and the integration checklist in [MFA_IMPLEMENTATION.md](MFA_IMPLEMENTATION.md).
+- [ ] Verify the new MFA crypto workflow and full backend/dependency CI on the exact latest commit.
+- [ ] Integrate pending enrollment, MFA challenge-only login, replay prevention, atomic single-use recovery, session revocation, rate limits, BFF/UI and PostgreSQL migration/RLS tests. MFA remains disabled until all are complete.
