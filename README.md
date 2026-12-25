@@ -11,7 +11,7 @@ A production-minded AI support operations platform for SaaS teams. It is designe
 ## Project control documents
 - [Milestone tracker](docs/MILESTONE_TRACKER.md): milestone-by-milestone done/left checklist.
 - [Release readiness checklist](docs/RELEASE_READINESS.md): verified baseline, release blockers and exit criteria.
-- [Local testing guide](docs/TESTING_GUIDE.md): run tests and exercise the APIs yourself.\n- [Container deployment guide](docs/CONTAINER_DEPLOYMENT.md): run the reviewer app, API, PostgreSQL and Redis locally with Docker Compose. The Compose configuration and both application images build successfully in [container workflow 51749347451](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51749347451).
+- [Local testing guide](docs/TESTING_GUIDE.md): run tests and exercise the APIs yourself.\n- [Container deployment guide](docs/CONTAINER_DEPLOYMENT.md): run the reviewer app, API, PostgreSQL and Redis locally with Docker Compose. The Compose configuration and both application images build successfully in [container workflow 51749347451](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51749347451). Production startup now fails fast unless a 32+ character `AUTH_SECRET_KEY`, shared `REDIS_URL`, and `AUTO_CREATE_SCHEMA=false` are configured; tests passed in [backend run 51749656344](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51749656344).
 - [Engineering master document](docs/ENGINEERING_MASTER_DOCUMENT.md): canonical technical record.
 - [Security threat model](docs/THREAT_MODEL.md): assets, trust boundaries, threat register and release-blocking gaps.
 
