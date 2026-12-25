@@ -17,6 +17,7 @@ on:
       - "frontend/**"
       - "compose.yaml"
       - "db/init/**"
+      - "db/init/**"
       - ".dockerignore"
       - ".env.docker.example"
       - ".github/workflows/container-build.yml"
