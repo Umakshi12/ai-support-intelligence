@@ -5,9 +5,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 def _runtime_database_url() -> str:
-    # Render provides the migration-owner URL only to the pre-deploy migration
-    # process. The API derives a separate restricted runtime URL from the same
-    # host/database plus a generated, non-owner role credential.
+    # Deployments may provide a restricted runtime URL explicitly. Never set
+    # the migration-owner URL in the API service environment.
     explicit = os.getenv("APP_DATABASE_URL", "").strip()
     if explicit:
         return explicit
