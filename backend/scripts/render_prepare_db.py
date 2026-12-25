@@ -31,20 +31,14 @@ def main() -> int:
     with psycopg.connect(owner_url) as connection:
         with connection.cursor() as cursor:
             if args.phase == "before":
-                cursor.execute(
-                    sql.SQL(
-                        "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {}) "
-                        "THEN EXECUTE {}; END IF; END $$"
-                    ).format(
-                        sql.Literal(role),
-                        sql.Literal(
-                            sql.SQL(
-                                "CREATE ROLE {} WITH LOGIN NOSUPERUSER NOCREATEDB "
-                                "NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD {}"
-                            ).format(sql.Identifier(role), sql.Literal(password)).as_string(connection)
-                        ),
+                cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,))
+                if cursor.fetchone() is None:
+                    cursor.execute(
+                        sql.SQL(
+                            "CREATE ROLE {} WITH LOGIN NOSUPERUSER NOCREATEDB "
+                            "NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                        ).format(sql.Identifier(role), sql.Literal(password))
                     )
-                )
                 cursor.execute(
                     sql.SQL(
                         "ALTER ROLE {} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
