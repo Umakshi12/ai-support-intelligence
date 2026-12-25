@@ -20,8 +20,8 @@ The project has reached a tested engineering MVP with a working reviewer/admin f
 - Tenant-scoped SQLAlchemy persistence, PostgreSQL RLS integration, Redis-backed authentication throttling, same-origin BFF/httpOnly sessions and exact-content server-side approval authorization.
 - PDF, DOCX and UTF-8 TXT ingestion; semantic, BM25 and hybrid retrieval; local Ollama answer generation; citation allow-listing and fail-closed safety/completeness checks.
 - 1,000-ticket synthetic corpus and sequential SQLite API exercise completed. These do not establish production concurrency or AI-resolution quality.
-- Latest backend suite: 114 passed, 2 skipped [run 51596448523](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596448523).
-- PostgreSQL RLS integration passed [run 51596426757](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426757); dependency audit passed [run 51596426816](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426816); browser BFF E2E passed 7/7 [run 51596426870](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51596426870).
+- Latest backend suite passed [run 51746095613](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095613).
+- PostgreSQL RLS/migration verification passed [run 51746095687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095687); dependency audit passed [run 51746095527](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095527); browser BFF E2E passed [run 51746095596](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095596).
 
 ### Answer-quality status
 - Exact-current-code v1.6 evaluation (25 synthetic cases × 3 repetitions per model): Llama 3.2 3B and Qwen 2.5 3B both achieved 100% answerability accuracy, 0% false answers, 0% false abstentions, 100% escalation precision/recall, 100% complete fact-group pass, 100% citation precision/recall, 100% final forbidden-content check and 100% prompt-injection check. Llama P95 latency was 9.27s with 96% exact answer consistency; Qwen P95 was 13.07s with 100% exact answer consistency.
@@ -35,7 +35,7 @@ The project has reached a tested engineering MVP with a working reviewer/admin f
 - Human approval remains mandatory; automated sending is disabled and no customer messaging integrations are connected.
 - Account-wide session revocation, authenticated password change, and session invalidation on role/status changes are implemented with Alembic migration 0008; the `/settings` frontend and same-origin BFF route expose password changes. Email-based password reset and MFA remain open.
 - Review audit events now use a per-draft SHA-256 hash chain with migration 0009 backfill and `/events/verify`; backend regression tests cover tamper detection. The chain does not prevent a privileged DB actor from rewriting it or detect tail truncation without an independent chain-head anchor. Production DB write restrictions and independent anchors remain open.
-- Production hosting, CI/CD deployment, backups/restore rehearsal, monitoring/alerting, concurrent PostgreSQL load testing, manual accessibility/UX review, and owner approval remain open.
+- Latest security and audit-chain code commit `ff018bcf9cf57598e3ffb9c4931755fc2a173ab1` passed backend, PostgreSQL RLS/migrations, browser BFF E2E and dependency audit. Production hosting, CI/CD deployment, backups/restore rehearsal, monitoring/alerting, concurrent PostgreSQL load testing, manual accessibility/UX review, and owner approval remain open.
 - OCR and pgvector/ANN are deferred until user demand and measured scale justify them.
 
 
