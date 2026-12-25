@@ -17,16 +17,27 @@ The checked-in `render.yaml` is an infrastructure blueprint. It does not create 
 
 ## Important database privilege gate
 
-The API derives its runtime connection from `MIGRATION_DATABASE_URL` plus a generated `APP_DB_USER` / `APP_DB_PASSWORD`. The pre-deploy helper creates or hardens this separate role before migrations, then grants application table/sequence privileges after migrations while denying UPDATE/DELETE/TRUNCATE on `review_audit_events`. It explicitly checks that the role is neither SUPERUSER nor BYPASSRLS. The API uses the derived runtime-role URL; Alembic uses the migration-owner URL. The optional `APP_DATABASE_URL` override is for a separately provisioned restricted URL only. Review the helper and validate grants/RLS in staging before real data.
+The API receives only `APP_DATABASE_URL`, a manually supplied restricted runtime-role URL. The Render database-owner URL is deliberately not included in the API service environment. Run `backend/scripts/render_prepare_db.py` from a trusted operator machine using `MIGRATION_DATABASE_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` held in that machine's environment: phase `before` creates/hardens the runtime role, Alembic runs with the owner URL, and phase `after` grants table/sequence privileges while denying UPDATE/DELETE/TRUNCATE on `review_audit_events`. The helper checks the role is neither SUPERUSER nor BYPASSRLS. Then derive the restricted role connection URL and enter only that value as Render's `APP_DATABASE_URL`. Never put the migration-owner URL in the API service's environment.
 
 The database runtime role must not be a superuser and must not have `BYPASSRLS`. Keep migrations separate from API startup.
 
 ## Render setup
 
+### Database owner/runtime split (required before first deploy)
+
+1. From a trusted operator machine, export `MIGRATION_DATABASE_URL` (Render's internal owner connection string), `APP_DB_USER=ai_support_runtime`, and a long random `APP_DB_PASSWORD`. Do not place the owner URL in Render's API environment or GitHub repo.
+2. From the repository's `backend/` directory run `python scripts/render_prepare_db.py --phase before`.
+3. Run `alembic upgrade head` with `DATABASE_URL` set to the owner URL (or set `MIGRATION_DATABASE_URL` and run the updated Alembic config).
+4. Run `python scripts/render_prepare_db.py --phase after` with the same operator-only environment. The helper checks the runtime role is not superuser/BYPASSRLS and removes UPDATE/DELETE/TRUNCATE on the review audit table.
+5. Build the restricted runtime URL from the same host/database with username `ai_support_runtime` and the runtime password. Store only that URL as Render's `APP_DATABASE_URL` secret.
+6. Keep the owner URL and runtime password in a secure operator secret manager. Do not paste either into chat, source control or build logs.
+
+
 1. Push the repository with `render.yaml` to the default branch.
 2. In Render, create a new Blueprint from this repository and select `render.yaml`.
 3. Review the proposed services, region, plans and charges. Do not approve until the database runtime-role plan is ready.
-4. Configure the API's manual environment values in Render:
+4. Before the first API deploy, use the trusted operator procedure below to provision the runtime role and apply migrations. Then configure the API's manual environment values in Render:
+   - `APP_DATABASE_URL`: the restricted runtime-role URL only (never the owner URL).
    - `MFA_ENCRYPTION_KEY`: dedicated base64url-encoded 32-byte random key; store a separately protected recovery copy.
    - Gmail values listed below.
    - `FRONTEND_BASE_URL`: the actual HTTPS URL Render assigns to the reviewer service.
