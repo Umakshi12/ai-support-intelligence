@@ -516,3 +516,7 @@ The answer-generation fixture is `data/answer_generation_eval.json` (dataset ver
 
 ## MFA engineering status (2026-12-25)
 A cryptographic foundation is committed: RFC 6238 TOTP generation/verification, AES-256-GCM secret encryption using a dedicated `MFA_ENCRYPTION_KEY`, and PBKDF2-SHA256 recovery-code hashing. See [MFA implementation notes](docs/MFA_IMPLEMENTATION.md). **MFA is not enabled for login yet**: challenge-token enforcement, persistence, replay prevention, atomic recovery-code consumption, rate limits and UI/E2E integration remain release blockers. Password login behavior is unchanged. Do not configure the encryption key in source control; keep it in the deployment secret manager and back it up independently.
+
+
+## Multi-factor authentication
+The application now has TOTP authenticator enrollment, MFA-gated password login, one-time recovery codes, replay protection, challenge-token consumption, session revocation and account-security UI. See docs/MFA_IMPLEMENTATION.md. Before enrollment, configure a dedicated base64url 32-byte MFA_ENCRYPTION_KEY in the deployment secret manager and apply Alembic revision 0010_user_mfa. Do not commit the key. Production enablement remains gated on same-commit CI, browser E2E and PostgreSQL migration verification.
