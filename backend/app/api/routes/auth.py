@@ -45,3 +45,15 @@ def logout(
         raise HTTPException(status_code=401, detail="Invalid access token.")
     revoke_access_token(claims, db)
     return {"status": "logged_out"}
+
+
+@router.post("/logout-all")
+def logout_all_sessions(
+    user: UserAccount = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Invalidate every previously issued access token for the current account."""
+    user.auth_version += 1
+    db.add(user)
+    db.commit()
+    return {"status": "all_sessions_revoked"}
