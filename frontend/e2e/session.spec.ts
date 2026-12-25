@@ -50,3 +50,20 @@ test("BFF proxy rejects requests without a session and blocks cross-origin mutat
   });
   expect(crossOrigin.status()).toBe(403);
 });
+
+
+test("password recovery UI returns a generic response without exposing a reset token", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email address").fill("e2e-admin@example.com");
+  await page.getByRole("button", { name: "Send reset instructions" }).click();
+  await expect(page.getByText(/If an active account matches that address/)).toBeVisible();
+  await expect(page.getByText(/development_reset_token/)).toHaveCount(0);
+});
+
+test("reset-password UI rejects an invalid one-time link", async ({ page }) => {
+  await page.goto("/reset-password?token=invalid-reset-token-value");
+  await page.getByLabel("New password").fill("new-password-long-enough-2026");
+  await page.getByLabel("Confirm new password").fill("new-password-long-enough-2026");
+  await page.getByRole("button", { name: "Reset password" }).click();
+  await expect(page.getByText(/invalid or expired/i)).toBeVisible();
+});
