@@ -39,7 +39,7 @@ The project has automated synthetic evaluation and security/operations foundatio
 - Production startup guards for strong authentication secret, shared Redis and disabled automatic schema creation.
 - PostgreSQL RLS integration tests.
 - Separate migration-owner and restricted runtime DB roles in the local Compose stack; runtime role is denied UPDATE/DELETE/TRUNCATE on review audit events.
-- Per-draft SHA-256 review audit hash chain, migration backfill and authenticated chain-verification endpoint.
+- Per-draft SHA-256 review audit hash chain, migration backfill and authenticated chain-verification endpoint. A signed external chain-head anchor utility and focused unit-test workflow have been added; utility CI and independent-storage deployment validation are pending. See [audit anchoring guide](AUDIT_ANCHORING.md).
 
 ### Testing and operations foundation
 - 1,000-ticket synthetic corpus with structural QA.
@@ -48,7 +48,7 @@ The project has automated synthetic evaluation and security/operations foundatio
 - Health and database-aware readiness endpoints, request correlation ID and structured request logs.
 - Docker Compose foundation for Next.js, FastAPI, PostgreSQL and Redis.
 - PostgreSQL logical backup and restore scripts with checksum and destructive-restore safeguards.
-- Backup/restore shell-safety CI passed in [run 51751750997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751750997).
+- Backup/restore shell-safety CI passed in [run 51751750997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751750997). The real PostgreSQL 16 backup/restore round-trip and restored-row verification passed in [run 51804781997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51804781997).
 
 ## 3. AI quality status
 
@@ -77,7 +77,7 @@ References:
 |---|---|---|
 | P0 | Email-based password recovery with expiring single-use tokens, rate limits and audit events | Backend tests, browser E2E and sandbox email test |
 | P0 | MFA enrollment, challenge, recovery codes and lost-device policy | Backend/browser tests, secure secret storage and recovery procedure |
-| P0 | Independent audit-chain anchoring and tail-truncation detection | Chain head anchored outside application DB; verification and tamper tests |
+| P0 | Independent audit-chain anchoring and tail-truncation detection | Signed export/verification utility and manifest-tamper unit tests added; CI result pending. Still require an independent signer/storage boundary, read-only DB access, scheduled exports and a PostgreSQL tail-deletion drill |
 | P0 | Production observability | External error/metrics/uptime monitoring, alert rules, dashboards and incident runbooks |
 | P0 | Concurrent PostgreSQL load and multi-worker Redis testing | Reproducible workload and documented throughput/latency/error limits |
 | P1 | Deployment automation and rollback | CI/CD to selected host, migration job, health checks and rollback procedure |
@@ -119,7 +119,7 @@ Do not upload real customer tickets until privacy, retention, access-control, co
 - [ ] Deployment and migration/rollback validated in staging.
 - [ ] Owner explicitly authorizes the limited customer pilot.
 
-## 5. Backup/restore CI: current known issue
+## 5. Backup/restore CI: verified
 
 The operator scripts and mocked safety tests passed in [run 51751750997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751750997).
 
@@ -169,7 +169,7 @@ For local test commands, see [TESTING_GUIDE.md](TESTING_GUIDE.md).
 - [Engineering master document](ENGINEERING_MASTER_DOCUMENT.md) - technical implementation history.
 - [Threat model](THREAT_MODEL.md) - assets, trust boundaries and threats.
 - [Container deployment](CONTAINER_DEPLOYMENT.md) - local Compose setup.
-- [Backup and restore](BACKUP_RESTORE.md) - operator backup/restore procedure.
+- [Backup and restore](BACKUP_RESTORE.md) - operator backup/restore procedure.\n- [Audit anchoring](AUDIT_ANCHORING.md) - signed external chain-head manifests, verification and operational release gates.
 - [Model comparison](../reports/answer-generation-model-comparison-2026-12-24.md) - v1.6 synthetic evaluation.
 - [Adjudication worksheet](../reports/ANSWER_ADJUDICATION_TEMPLATE.md) - human model-answer review.
 
