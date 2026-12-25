@@ -39,7 +39,7 @@ cat > "$tmp/bin/aws" <<'MOCK'
 printf '%s\\n' "$*" >> "$MOCK_LOG"
 [[ "$1" == "--endpoint-url" && "$2" == "$R2_ENDPOINT" ]] || exit 6
 shift 2
-if [[ "$1" == "s3api" && "$2" == "head-object" ]]; then exit 0; fi
+if [[ "$1" == "s3api" && "$2" == "head-object" ]]; then [[ "${MOCK_HEAD_FAIL:-false}" != "true" ]] || exit 9; exit 0; fi
 [[ "$1" == "s3" && "$2" == "cp" ]] || exit 6
 [[ "$3" == *.age || "$3" == *.age.sha256 || "$3" == *.manifest.txt ]] || exit 7
 exit 0
@@ -65,4 +65,13 @@ if find "$BACKUP_DIR" \( -name '*.dump' -o -name '*.dump.sha256' -o -name '*.dum
   echo "Local plaintext/encrypted staging artifacts should be removed after verified upload" >&2
   exit 1
 fi
+# A failed remote verification must preserve local recovery artifacts for investigation.
+export BACKUP_DIR="$tmp/failure-backups"
+export MOCK_HEAD_FAIL=true
+if bash "$root/scripts/backup/r2-backup.sh"; then
+  echo "Uploader should fail when remote object verification fails" >&2
+  exit 1
+fi
+test -s "$(find "$BACKUP_DIR" -name '*.dump' -print -quit)"
+test -s "$(find "$BACKUP_DIR" -name '*.dump.age' -print -quit)"
 echo "R2 backup uploader mock integration tests passed."
