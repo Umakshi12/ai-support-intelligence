@@ -12,7 +12,9 @@ export default function ResetPasswordPage() {
   const [complete, setComplete] = useState(false);
 
   useEffect(() => {
-    setToken(new URLSearchParams(window.location.search).get("token") || "");
+    const resetToken = new URLSearchParams(window.location.search).get("token") || "";
+    setToken(resetToken);
+    if (resetToken) window.history.replaceState({}, document.title, "/reset-password");
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
