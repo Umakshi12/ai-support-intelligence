@@ -16,7 +16,7 @@ This document separates completed engineering from the work that still requires 
 - Latest backend suite passed in [run 51746095613](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095613).
 - PostgreSQL RLS integration and migration verification passed [run 51746095687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095687).
 - Dependency audit passed [run 51746095527](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095527).
-- Browser BFF E2E passed in [run 51746095596](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095596).
+- Browser BFF E2E passed in [run 51746095596](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095596).\n- Application operations baseline: `/health` liveness and database-aware `/ready` readiness probes, validated request correlation IDs (`X-Request-ID`) and structured request logs. Backend [51748637366](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51748637366), PostgreSQL RLS [51748637337](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51748637337), browser BFF E2E [51748637315](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51748637315) and dependency audit [51748637328](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51748637328) passed on commit `8257cc6`. This is a foundation only; external metrics, traces, alerts and runbooks remain open.
 
 ## Release blockers
 
@@ -51,7 +51,7 @@ This document separates completed engineering from the work that still requires 
 - [ ] Choose and provision staging/production hosting, PostgreSQL, Redis, domains and TLS. No production infrastructure is currently connected.
 - [ ] Add CI/CD deployment, environment/secrets management, health checks and staging smoke tests.
 - [ ] Implement automated backups, restore drills, retention and deletion policies.
-- [ ] Add structured logs, request IDs, metrics, traces, alerting and incident runbooks.
+- [x] Add structured request logs, validated request IDs and liveness/readiness probes; backend, PostgreSQL RLS, browser E2E and dependency CI passed on commit `8257cc6`.\n- [ ] Add external metrics, distributed traces, alerting and incident runbooks.
 - [ ] Run concurrent PostgreSQL load tests with representative request mix; the existing SQLite benchmark is sequential and must not be used as a production capacity claim.
 - [ ] Complete accessibility, keyboard navigation, responsive layout and manual reviewer/admin UX review.
 - [ ] Review dependency audit findings and complete a documented threat-model review.
