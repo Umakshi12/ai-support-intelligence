@@ -160,6 +160,7 @@ export default function SettingsPage() {
             </div>}
             {recoveryCodes.length > 0 && <div className="settings-success">
               <strong>Save these recovery codes now. They will not be shown again.</strong>
+              <p>Your session was revoked after MFA activation. After saving the codes, sign in again using your authenticator.</p>
               <ul>{recoveryCodes.map((code) => <li key={code}><code>{code}</code></li>)}</ul>
               <button type="button" onClick={() => void navigator.clipboard.writeText(recoveryCodes.join(String.fromCharCode(10)))}>Copy recovery codes</button>
               <button type="button" onClick={() => setRecoveryCodes([])}>I have saved them</button>
