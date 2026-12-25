@@ -20,6 +20,8 @@ on:
       - "backend/scripts/render_prepare_db.py"
       - "backend/app/core/database.py"
       - "backend/alembic/env.py"
+      - "frontend/Dockerfile"
+      - "frontend/lib/server-session.ts"
       - "scripts/backup/**"
       - ".github/workflows/render-staging-config.yml"
 
