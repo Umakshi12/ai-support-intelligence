@@ -524,3 +524,8 @@ The application now has TOTP authenticator enrollment, MFA-gated password login,
 
 ## Password recovery
 Password recovery now uses non-enumerating requests, hashed one-time reset tokens, 20-minute expiry, session revocation and Next.js recovery pages. See docs/PASSWORD_RECOVERY.md. SMTP delivery is opt-in and remains disabled by default; no email has been sent. Configure STARTTLS SMTP settings in a secret manager and explicitly enable PASSWORD_RESET_EMAIL_ENABLED only after sender-domain setup.
+
+
+## Staging deployment preparation
+
+The selected staging stack is Render (Singapore), Gmail SMTP for password recovery only, and Cloudflare R2 for encrypted off-site PostgreSQL backups. Infrastructure files and owner steps are in [Render + Gmail + R2 staging setup](docs/RENDER_GMAIL_R2_STAGING.md), with the Render Blueprint at [render.yaml](render.yaml) and encrypted backup container under [scripts/backup](scripts/backup/). These are prepared templates only: no resources have been provisioned, no credentials are configured, password-reset email remains disabled, and no backup schedule is active. Human approval remains mandatory; customer messaging remains disabled.
