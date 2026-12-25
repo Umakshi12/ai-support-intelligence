@@ -1,0 +1,109 @@
+# Render + Gmail + Cloudflare R2 staging setup
+
+**Status:** configuration prepared; not deployed and no external services have been provisioned.  
+**Target region:** Singapore (nearest supported Render region to India).  
+**Safety:** customer messaging remains disabled; reviewer approval remains mandatory.
+
+## Architecture
+
+- `ai-support-reviewer`: Next.js reviewer/admin workspace.
+- `ai-support-api`: FastAPI API, with `/ready` health check and Alembic pre-deploy migration.
+- Render PostgreSQL 16: staging database.
+- Render Key Value: shared Redis for production-mode rate limiting.
+- Gmail SMTP: password-reset email only, explicitly disabled until the owner enables it.
+- Cloudflare R2: encrypted off-site PostgreSQL backup archives.
+
+The checked-in `render.yaml` is an infrastructure blueprint. It does not create resources until imported and explicitly approved in Render. Review all resource plans and estimated charges before approval.
+
+## Important database privilege gate
+
+The API's `DATABASE_URL` is intentionally a manual secret, separate from `MIGRATION_DATABASE_URL`. Do not paste the Render database-owner URL into the API runtime variable. Before deployment, create a least-privilege application role in the managed database, grant only the required application table/sequence privileges, enable and verify RLS policies, and place that restricted role's connection URL in the API's `DATABASE_URL` secret. The Render database-owner URL is used only by the pre-deploy migration command. Do not deploy until this role/RLS check is complete.
+
+The database runtime role must not be a superuser and must not have `BYPASSRLS`. Keep migrations separate from API startup.
+
+## Render setup
+
+1. Push the repository with `render.yaml` to the default branch.
+2. In Render, create a new Blueprint from this repository and select `render.yaml`.
+3. Review the proposed services, region, plans and charges. Do not approve until the database runtime-role plan is ready.
+4. Configure the API's manual environment values in Render:
+   - `DATABASE_URL`: restricted runtime-role URL (not the owner URL).
+   - `MFA_ENCRYPTION_KEY`: dedicated base64url-encoded 32-byte random key; store a separately protected recovery copy.
+   - Gmail values listed below.
+   - `FRONTEND_BASE_URL`: the actual HTTPS URL Render assigns to the reviewer service.
+5. Set the frontend's `BACKEND_API_URL` to the API's private Render hostname and port if the service name/private DNS differs from the blueprint's default. Do not expose PostgreSQL or Redis publicly.
+6. Verify `/health` and `/ready`, run the browser login/reviewer E2E checks, and confirm tenant isolation and approval authorization against the staging PostgreSQL instance.
+7. Create the first tenant admin using the one-time bootstrap token from Render's secret environment. Rotate/remove the bootstrap token after use. Never send it in chat or commit it.
+
+Render's Blueprint supports managed Postgres/Key Value references, generated secrets and manually entered secret variables. Review the official [Blueprint specification](https://render.com/docs/blueprint-spec) and [environment variable guidance](https://render.com/docs/configure-environment-variables).
+
+## Gmail SMTP (password recovery only)
+
+The application already supports SMTP STARTTLS for password recovery. Gmail's SMTP endpoint is `smtp.gmail.com:587` with STARTTLS.
+
+Configure these API environment variables in Render:
+- `SMTP_HOST=smtp.gmail.com`
+- `SMTP_PORT=587`
+- `SMTP_USE_TLS=true`
+- `SMTP_USERNAME`: the dedicated sending Gmail/Workspace address.
+- `SMTP_PASSWORD`: an app password, if the Google account is eligible and 2-Step Verification is enabled; otherwise use an approved Google Workspace SMTP/OAuth arrangement.
+- `EMAIL_FROM`: the sender address authorized by the account.
+- `FRONTEND_BASE_URL`: reviewer app's HTTPS URL.
+- Keep `PASSWORD_RESET_EMAIL_ENABLED=false` until sender identity, account security, and a test recipient have been verified. Then enable only for a controlled staging test.
+
+Do not use a normal Google account password. Do not send credentials through ChatGPT. Google's current [Gmail SMTP documentation](https://developers.google.com/workspace/gmail/imap/imap-smtp) lists port 587 with STARTTLS. The current code sends password-reset links only; it does not send ticket replies or customer support responses.
+
+## Cloudflare R2 encrypted backups
+
+Create a **private** R2 bucket dedicated to database backups. Create an R2 API token restricted to that bucket with Object Read & Write permissions. Do not use an account-wide token when a bucket-scoped token is available.
+
+The backup container uses PostgreSQL 16 client tools, `age` encryption and the AWS CLI's S3-compatible interface. It encrypts each PostgreSQL custom-format dump before upload. The age public recipient is safe to configure in the job; retain the matching private identity offline or in a separate recovery vault, never in the backup job.
+
+Configure the scheduled backup job with:
+- `DATABASE_URL`: a read-only/backup role URL with permission to dump the required schema/data.
+- `R2_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+- `R2_BUCKET`: the private bucket name.
+- `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`: bucket-scoped R2 credentials.
+- `AWS_DEFAULT_REGION=auto`
+- `AGE_RECIPIENT`: public age recipient string.
+
+The uploader stores encrypted `.dump.age`, checksum and manifest objects under `postgres/`. The private key is not present in the runtime. Before relying on this process, test download, checksum verification, offline decryption and restore into an isolated PostgreSQL 16 database.
+
+### Scheduling and retention
+
+Do not create a production schedule until the first manual upload and full restore drill pass. Then create a Render Cron Job using `scripts/backup/Dockerfile`, schedule daily at a low-traffic UTC time, and supply the variables above as Render secrets. Configure an R2 lifecycle rule for the `postgres/` prefix after agreeing a retention policy (for example, daily and monthly retention); confirm that lifecycle deletion cannot remove the only known-good recovery point.
+
+### Restore outline
+
+1. Download the encrypted archive and its checksum from R2.
+2. Verify the encrypted object's SHA-256 checksum.
+3. Decrypt it with the offline age identity.
+4. Verify the decrypted PostgreSQL archive with `pg_restore --list`.
+5. Restore only to a separately provisioned recovery database using the guarded `scripts/restore_postgres.sh`.
+6. Apply/verify Alembic state and run tenant-isolation, authentication, review audit-chain and application smoke tests.
+7. Record measured RPO/RTO before approving recovery.
+
+Cloudflare's [R2 S3 API guide](https://developers.cloudflare.com/r2/get-started/s3/) documents the endpoint and bucket-scoped S3 credentials. R2 access keys are secrets and must remain in Render's secret store.
+
+## Remaining owner inputs (never paste secrets here)
+
+- Confirm the Render Blueprint resource plan and approve any recurring charges.
+- Add the restricted runtime database URL and dedicated MFA encryption key in Render.
+- Verify the Gmail sender account and create an appropriate app password/OAuth setup.
+- Create the private R2 bucket and bucket-scoped API token.
+- Generate an age key pair locally; store the private identity offline.
+- Set actual Render reviewer URL and verify private API hostname.
+
+## Staging exit criteria
+
+- [ ] Render services provisioned in the approved region and plan.
+- [ ] API uses a non-superuser, non-BYPASSRLS database role; RLS tenant isolation tests pass against staging.
+- [ ] Alembic migration runs as owner before API starts.
+- [ ] Frontend BFF reaches API only over Render private networking.
+- [ ] HTTPS, cookie, CSRF/origin, CSP and trusted proxy configuration reviewed.
+- [ ] Gmail password-reset test sent only to an owner-controlled test mailbox; no customer messaging.
+- [ ] Encrypted R2 upload/download/decrypt/restore drill passes.
+- [ ] Monitoring, alerting, rollback and backup retention are configured.
+- [ ] Human approval remains required and ticket send/delivery capability remains disabled.
+
+This staging setup does not make the product production-ready or authorize real customer data, customer-facing pilots, or autonomous responses.
