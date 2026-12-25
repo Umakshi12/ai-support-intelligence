@@ -21,6 +21,7 @@ on:
       - "backend/scripts/render_prepare_db.py"
       - "backend/app/core/database.py"
       - "backend/alembic/env.py"
+      - "scripts/test_r2_backup.sh"
       - "frontend/Dockerfile"
       - "frontend/lib/server-session.ts"
       - "scripts/backup/**"
