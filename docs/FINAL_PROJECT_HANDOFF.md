@@ -187,3 +187,12 @@ TOTP MFA is now integrated into backend authentication and the Next.js reviewer 
 
 ## Password recovery update (2026-12-25)
 Password recovery is implemented with non-enumerating requests, hashed one-time 20-minute tokens, session revocation and forgot/reset UI. SMTP is opt-in, STARTTLS-only and disabled by default. No email has been sent. See docs/PASSWORD_RECOVERY.md. Alembic revision 0011_password_reset is committed; CI and staging checks remain pending.
+
+
+## Staging provider selection and preparation update (2026-12-25)
+
+The owner selected Render, Gmail and Cloudflare R2. The repository now contains [the Render Blueprint](../render.yaml), [provider setup and security guide](RENDER_GMAIL_R2_STAGING.md), and an age-encrypted R2 backup uploader/container under `scripts/backup/`. This is configuration preparation only: nothing has been provisioned, no secrets have been entered, Gmail delivery is disabled, and no scheduled backup is active.
+
+**Critical deployment gate:** the Render Blueprint intentionally separates the migration-owner connection from the API runtime `DATABASE_URL`. The latter must be populated with a least-privilege, non-superuser, non-BYPASSRLS role before deployment. Never point the API at the Render database-owner connection. Complete staging PostgreSQL RLS verification before any real customer data is used.
+
+Next owner actions are documented in [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md). Do not schedule R2 backups until a manual encrypted upload, download, offline decryption and isolated restore drill passes. Gmail is for password-reset links only; ticket-response delivery and autonomous sending remain disabled. Review Render resource plans and charges before approving a Blueprint.
