@@ -657,3 +657,11 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Confirm the Blueprint YAML, role helper syntax, backup shell scripts and backup image build in [Render configuration workflow](https://github.com/Umakshi12/ai-support-intelligence/actions/workflows/render-staging-config.yml).
 - [ ] Import/provision Render resources after owner reviews pricing and authorizes the plan; configure secrets in Render only.
 - [ ] Run live PostgreSQL role/migration checks, deploy both services, verify health and reviewer flows, configure Gmail app-password credentials (email remains disabled until deliberately enabled), and perform an encrypted R2 upload plus isolated restore drill.
+
+
+## Encrypted R2 backup hardening (2026-12-25)
+
+- [x] Add a mocked uploader integration test that verifies only `.age` archive/checksum/manifest objects are uploaded, remote archive/checksum existence is checked, and local plaintext staging artifacts are removed after success.
+- [x] Harden `scripts/backup/r2-backup.sh` to check remote object existence with S3 `head-object` before deleting local plaintext dump/checksum/manifest files.
+- [x] Run the R2 uploader test from the Render configuration workflow and include it in push and pull-request path filters.
+- [ ] Verify a real R2 upload/download using bucket-scoped credentials, offline age decryption and isolated PostgreSQL 16 restore. Mocked CI is not a provider integration test.
