@@ -1,0 +1,45 @@
+name: Container build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "compose.yaml"
+      - ".dockerignore"
+      - ".env.docker.example"
+      - ".github/workflows/container-build.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "compose.yaml"
+      - ".dockerignore"
+      - ".env.docker.example"
+      - ".github/workflows/container-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        env:
+          POSTGRES_DB: ai_support
+          POSTGRES_USER: ai_support_app
+          POSTGRES_PASSWORD: local-ci-only-url-safe-password
+          AUTH_SECRET_KEY: local-ci-only-secret-key-at-least-64-characters-long-for-build
+          AUTH_BOOTSTRAP_TOKEN: local-ci-only-bootstrap-token-value
+        run: docker compose config --quiet
+      - name: Build API and frontend images
+        env:
+          POSTGRES_DB: ai_support
+          POSTGRES_USER: ai_support_app
+          POSTGRES_PASSWORD: local-ci-only-url-safe-password
+          AUTH_SECRET_KEY: local-ci-only-secret-key-at-least-64-characters-long-for-build
+          AUTH_BOOTSTRAP_TOKEN: local-ci-only-bootstrap-token-value
+        run: docker compose build
