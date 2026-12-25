@@ -19,7 +19,7 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
 | Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
-| Append-only review event history | [~] | Application append-only API pattern; not tamper-proof against DB administrators |
+| Review audit history | [~] | Per-draft SHA-256 hash chain, migration backfill and `/events/verify` tamper detection implemented; latest CI pending. Not immutable against a privileged DB actor able to rewrite the full chain. |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
 | Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP, same-origin BFF/httpOnly-cookie sessions and responsive account-security/password-change page implemented; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237380); deployment hardening remains |
 | Production database migrations and RLS | [x] | Fresh Alembic upgrade/check/downgrade and RLS for support tickets/events passed in runs 51556876815 and 51556876701; production DB role/grant review and backup-based upgrade rehearsal remain |
