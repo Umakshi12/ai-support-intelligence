@@ -65,7 +65,7 @@ def test_recovery_code_is_consumed_once_and_disabling_revokes_sessions(client, m
 
     access = first.json()["access_token"]
     disable = client.post("/api/v1/auth/mfa/disable", headers={"Authorization": "Bearer " + access}, json={
-        "current_password": password, "code": _code(secret),
+        "current_password": password, "code": confirmed.json()["recovery_codes"][1],
     })
     assert disable.status_code == 200, disable.text
     assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer " + access}).status_code == 401
