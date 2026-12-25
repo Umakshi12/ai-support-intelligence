@@ -14,19 +14,19 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Ticket API and synthetic data foundation | [x] | Durable SQLAlchemy persistence, tenant-scoped create/list/read, validated status transitions and append-only event history; 77 backend tests passed (1 skipped) in run 51556876815; PostgreSQL RLS passed in run 51556876701 |
 | Document ingestion and knowledge lifecycle | [x] | PDF, DOCX, TXT; SQLAlchemy persistence |
 | Retrieval and benchmark | [x] | Semantic, BM25, hybrid; synthetic 20-query benchmark |
-| Grounded AI draft generation | [~] | Latest v1.5 synthetic runs: both models 100% answerability, 0% false answers/abstentions, 100% complete fact-group pass. Llama citations 100%/100%, P95 7.38s; Qwen 96%/96%, P95 12.74s. Human adjudication and semantic-entailment evaluation remain open; exact-current-commit reruns pending. |
+| Grounded AI draft generation | [~] | Latest exact-current-code v1.6 synthetic runs (25 cases × 3 repetitions/model): both models 100% answerability, zero false answers/abstentions, 100% complete fact-group pass and 100% citation precision/recall. Final forbidden-content and prompt-injection checks also 100%. Llama P95 9.27s; Qwen 13.07s. Automated benchmark passed; semantic entailment, human claim-to-citation adjudication and representative cases remain release blockers. |
 | Authentication and tenant isolation | [~] | Tenant-scoped bearer auth, individual/all-session logout, password change, and session invalidation on role/status changes implemented; email password reset/MFA and production session hardening remain. Latest backend, PostgreSQL RLS, frontend build, browser BFF and dependency audit checks passed on [commit 2e7fde6](https://github.com/Umakshi12/ai-support-intelligence/commit/2e7fde6b6a0dcdaf780f1cdac16432f67414f11d). |
 | Tenant user administration | [x] | One-time invitation, role changes, account status |
 | Persistent drafts and evidence snapshots | [x] | CI-verified in run 51026248269 |
 | Human edit/approve/reject workflow | [x] | CI-verified in run 51026248269 |
-| Review audit history | [~] | Per-draft SHA-256 hash chain, migration backfill and `/events/verify` tamper detection implemented; backend, PostgreSQL migration/RLS, browser BFF E2E and dependency audit all passed on [commit `ff018bc`](https://github.com/Umakshi12/ai-support-intelligence/commit/ff018bcf9cf57598e3ffb9c4931755fc2a173ab1). Tail truncation and privileged DB rewrites require independent anchors/DB controls. |
+| Review audit history | [~] | Per-draft SHA-256 hash chain, migration backfill and `/events/verify` tamper detection implemented and CI-verified in the latest backend and PostgreSQL migration/RLS runs [51746095613](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095613) and [51746095687](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095687). Tail truncation and privileged DB rewrites require independent anchors/DB controls. |
 | Exact-content approval / send authorization | [x] | Central gate and API CI-verified in run 51027418125; delivery remains disabled |
 | Frontend reviewer/admin workspace | [~] | Reviewer/admin MVP, same-origin BFF/httpOnly-cookie sessions and responsive account-security/password-change page implemented; browser BFF suite passed on code commit `260baa615ee665084ecbda804c55f16ad8222753` (run 51404237380); deployment hardening remains |
 | Production database migrations and RLS | [x] | Fresh Alembic upgrade/check/downgrade and RLS for support tickets/events passed in runs 51556876815 and 51556876701; production DB role/grant review and backup-based upgrade rehearsal remain |
 | Messaging integrations | [ ] | No customer messages are sent |
 | Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
-| Dependency vulnerability audit | [x] | Latest dependency audit passed in run 51589463272; findings still require manual review |
+| Dependency vulnerability audit | [x] | Latest dependency audit passed in [run 51746095527](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095527); findings still require manual review |
 
 ## Milestone-by-milestone checklist
 
