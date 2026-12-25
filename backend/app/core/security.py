@@ -102,6 +102,8 @@ def get_current_user(
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Bearer access token required.")
     claims = decode_access_token(credentials.credentials)
+    if claims.get("purpose") is not None:
+        raise HTTPException(status_code=401, detail="A full access token is required.")
     user = db.get(UserAccount, claims["sub"])
     if user is None or not user.is_active:
         raise HTTPException(status_code=401, detail="User account is unavailable.")
@@ -147,7 +149,7 @@ def create_mfa_challenge_token(user: UserAccount) -> str:
     now = int(time.time())
     header = _b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
     payload = _b64encode(json.dumps({
-        "sub": user.id, "tenant_id": user.tenant_id, "purpose": "mfa_challenge",
+        "sub": user.id, "tenant_id": user.tenant_id, "role": user.role, "purpose": "mfa_challenge",
         "auth_version": user.auth_version, "jti": secrets.token_urlsafe(24),
         "iat": now, "exp": now + 300,
     }, separators=(",", ":")).encode())
@@ -158,6 +160,6 @@ def create_mfa_challenge_token(user: UserAccount) -> str:
 
 def decode_mfa_challenge_token(token: str) -> dict[str, Any]:
     claims = decode_access_token(token)
-    if claims.get("purpose") != "mfa_challenge" or "role" in claims:
+    if claims.get("purpose") != "mfa_challenge":
         raise HTTPException(status_code=401, detail="Invalid MFA challenge.")
     return claims
