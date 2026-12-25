@@ -2,7 +2,7 @@ from sqlalchemy import select
 
 from app.core.database import SessionLocal
 from app.models.identity import UserAccount
-from app.models.review import AnswerDraftRecord
+from app.models.review import AnswerDraftRecord, ReviewAuditEvent
 from app.services import answer_generation, retrieval
 
 
@@ -98,6 +98,11 @@ def test_draft_persists_evidence_and_review_audit_events(auth_context, monkeypat
     events = client.get(f"/api/v1/reviews/drafts/{draft_id}/events", headers=headers)
     assert events.status_code == 200
     assert [item["event_type"] for item in events.json()["items"]] == ["created"]
+    assert events.json()["items"][0]["event_hash"]
+    integrity = client.get(f"/api/v1/reviews/drafts/{draft_id}/events/verify", headers=headers)
+    assert integrity.status_code == 200
+    assert integrity.json()["valid"] is True
+    assert integrity.json()["event_count"] == 1
 
 
 def test_reviewer_can_edit_then_approve_exact_final_text(auth_context, monkeypatch):
@@ -131,6 +136,8 @@ def test_reviewer_can_edit_then_approve_exact_final_text(auth_context, monkeypat
     assert [item["event_type"] for item in events] == ["created", "edited", "approved"]
     assert events[-1]["content_snapshot"] == final_text
     assert events[-1]["new_content_sha256"] == body["approved_content_sha256"]
+    integrity = client.get(f"/api/v1/reviews/drafts/{draft_id}/events/verify", headers=headers)
+    assert integrity.status_code == 200 and integrity.json()["valid"] is True
 
     locked = client.patch(
         f"/api/v1/reviews/drafts/{draft_id}",
@@ -380,3 +387,28 @@ def test_send_authorization_requires_approving_reviewer_to_remain_active(auth_co
         json={"content": draft["answer"]},
     )
     assert denied.status_code == 409
+
+
+def test_review_audit_chain_detects_event_content_tampering(auth_context, monkeypatch):
+    client = auth_context["client"]
+    headers = auth_context["headers"]
+    draft = setup_supported_draft(auth_context, monkeypatch)
+    draft_id = draft["draft_id"]
+
+    with SessionLocal() as db:
+        event = db.scalar(
+            select(ReviewAuditEvent)
+            .where(ReviewAuditEvent.draft_id == draft_id)
+            .order_by(ReviewAuditEvent.created_at.asc())
+        )
+        assert event is not None and event.event_hash
+        event.content_snapshot = "tampered audit content"
+        db.commit()
+
+    integrity = client.get(
+        f"/api/v1/reviews/drafts/{draft_id}/events/verify",
+        headers=headers,
+    )
+    assert integrity.status_code == 200
+    assert integrity.json()["valid"] is False
+    assert integrity.json()["reason"] == "event_hash_mismatch"
