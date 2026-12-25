@@ -33,6 +33,20 @@ def _token_response(user: UserAccount) -> TokenResponse:
     return TokenResponse(access_token=create_access_token(user), expires_in=TOKEN_TTL_SECONDS, user=_user_response(user))
 
 
+def _decrypt_mfa_secret(encrypted: str) -> str:
+    try:
+        return decrypt_totp_secret(encrypted)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="MFA encryption configuration is unavailable.") from exc
+
+
+def _encrypt_mfa_secret(secret: str) -> str:
+    try:
+        return encrypt_totp_secret(secret)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="MFA encryption configuration is unavailable.") from exc
+
+
 def _check_totp_and_counter(secret: str, code: str, last_counter: int):
     now = int(datetime.now(timezone.utc).timestamp())
     current = now // 30
@@ -46,7 +60,7 @@ def _check_totp_and_counter(secret: str, code: str, last_counter: int):
 
 def _consume_second_factor(user: UserAccount, code: str):
     if user.mfa_secret_encrypted:
-        secret = decrypt_totp_secret(user.mfa_secret_encrypted)
+        secret = _decrypt_mfa_secret(user.mfa_secret_encrypted)
         counter = _check_totp_and_counter(secret, code, user.mfa_last_totp_counter)
         if counter is not None:
             user.mfa_last_totp_counter = counter
@@ -115,7 +129,7 @@ def begin_mfa_enrollment(user: UserAccount = Depends(get_current_user), db: Sess
     if user.mfa_enabled:
         raise HTTPException(status_code=409, detail="MFA is already enabled.")
     secret = generate_totp_secret()
-    user.mfa_pending_secret_encrypted = encrypt_totp_secret(secret)
+    user.mfa_pending_secret_encrypted = _encrypt_mfa_secret(secret)
     user.mfa_pending_expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
     db.add(user); db.commit()
     label = quote(user.email, safe="")
@@ -135,7 +149,7 @@ def confirm_mfa_enrollment(request: MfaConfirmRequest, user: UserAccount = Depen
         user.mfa_pending_secret_encrypted = None; user.mfa_pending_expires_at = None
         db.add(user); db.commit()
         raise HTTPException(status_code=410, detail="MFA enrollment expired. Start again.")
-    secret = decrypt_totp_secret(user.mfa_pending_secret_encrypted)
+    secret = _decrypt_mfa_secret(user.mfa_pending_secret_encrypted)
     counter = _check_totp_and_counter(secret, request.code, -1)
     if counter is None:
         raise HTTPException(status_code=400, detail="Authenticator code is invalid.")
