@@ -13,6 +13,7 @@ from app.models.review import AnswerDraftRecord, ReviewAuditEvent
 from app.schemas.answer import AnswerDraftRequest, AnswerDraftResponse
 from app.schemas.knowledge import KnowledgePreviewResponse
 from app.services.answer_generation import create_answer_draft
+from app.services.audit_chain import append_review_audit_event
 from app.services.knowledge_ingestion import ingest_upload
 from app.services.knowledge_repository import create_source, get_source, list_sources, soft_delete_source
 from app.services.retrieval import index_knowledge, search_knowledge
@@ -117,7 +118,7 @@ def draft_knowledge_answer(
         created_at=now,
         updated_at=now,
     ))
-    db.add(ReviewAuditEvent(
+    append_review_audit_event(db, ReviewAuditEvent(
         id=str(uuid.uuid4()),
         tenant_id=user.tenant_id,
         draft_id=draft_id,
