@@ -10,12 +10,12 @@ This repository includes a Docker Compose stack for a production-shaped local en
 ## Configure and start
 
 1. Copy the example environment file: `cp .env.docker.example .env`.
-2. Replace every placeholder. Use a unique, URL-safe PostgreSQL password, a random `AUTH_SECRET_KEY` of at least 32 characters (64+ recommended), and a high-entropy bootstrap token.
+2. Replace every placeholder. Use separate unique, URL-safe passwords for the PostgreSQL migration owner and the application runtime role, a random `AUTH_SECRET_KEY` of at least 32 characters (64+ recommended), and a high-entropy bootstrap token. The first database initialization creates the restricted runtime role from `APP_DB_USER` / `APP_DB_PASSWORD`.
 3. Start the stack: `docker compose up --build -d`.
 4. Check service health: `docker compose ps`.
 5. Open the reviewer workspace at `http://localhost:3000`.
 
-The API runs Alembic migrations before starting. PostgreSQL and Redis are internal-only services; the API is also internal-only in this local Compose topology. Only the web service publishes a host port.
+A one-shot `migrate` service runs Alembic using the database owner credentials, then removes UPDATE/DELETE/TRUNCATE privileges from the runtime role on `review_audit_events`. The API starts only after migration succeeds and connects using the separate non-superuser runtime role. PostgreSQL and Redis are internal-only services; the API is also internal-only in this local Compose topology. Only the web service publishes a host port. The initialization script runs only for a fresh PostgreSQL data volume; if you already have an older local volume, back it up and recreate it for this demo stack or provision the runtime role and grants manually before starting.
 
 ## Bootstrap the first tenant administrator
 
@@ -31,11 +31,11 @@ Replace the example values before running the command. Do not paste secrets into
 
 - `/health` is a process liveness probe.
 - `/ready` checks database connectivity and returns HTTP 503 when the database is unavailable.
-- API startup applies versioned Alembic migrations; `AUTO_CREATE_SCHEMA` is disabled.
+- The dedicated migration job applies versioned Alembic migrations; the API process does not have schema-owner credentials and `AUTO_CREATE_SCHEMA` is disabled.\n- The runtime DB role has ordinary application DML privileges but is explicitly denied UPDATE, DELETE and TRUNCATE on `review_audit_events`.
 - Redis is required in production mode for shared authentication throttling. Redis throttling fails closed when unavailable.
 - Request correlation is returned in `X-Request-ID`; request logs include method, path, status and duration, not request bodies.
 - PostgreSQL and Redis data persist in named Docker volumes.
 
 ## Important production gaps
 
-Before exposing this stack to the public internet, add a managed TLS reverse proxy, strict host/origin and cookie/CSRF/CSP configuration, trusted proxy CIDRs, non-root/secret management review, database runtime grants, backups and restore drills, external monitoring/alerting, network policies, image scanning and a documented upgrade/rollback process. Do not expose PostgreSQL, Redis or the API directly. Do not enable customer messaging or automated sending. Human approval remains mandatory.
+Before exposing this stack to the public internet, add a managed TLS reverse proxy, strict host/origin and cookie/CSRF/CSP configuration, trusted proxy CIDRs, non-root/secret management review, managed runtime-role provisioning outside the local Compose example, backups and restore drills, external monitoring/alerting, network policies, image scanning and a documented upgrade/rollback process. Do not expose PostgreSQL, Redis or the API directly. Do not enable customer messaging or automated sending. Human approval remains mandatory.
