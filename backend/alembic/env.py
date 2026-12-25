@@ -17,7 +17,11 @@ if config.config_file_name is not None:
 # Environment configuration wins over the development fallback in alembic.ini.
 database_url = os.getenv("MIGRATION_DATABASE_URL") or os.getenv("DATABASE_URL")
 if database_url:
-    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
+    from sqlalchemy.engine import make_url
+    parsed_url = make_url(database_url)
+    if parsed_url.drivername == "postgresql":
+        parsed_url = parsed_url.set(drivername="postgresql+psycopg")
+    config.set_main_option("sqlalchemy.url", parsed_url.render_as_string(hide_password=False).replace("%", "%%"))
 
 target_metadata = Base.metadata
 
