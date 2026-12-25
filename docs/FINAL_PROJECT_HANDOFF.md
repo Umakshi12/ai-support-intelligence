@@ -125,7 +125,7 @@ The operator scripts and mocked safety tests passed in [run 51751750997](https:/
 
 A real PostgreSQL round-trip was added in [run 51751866313](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51751866313). Backup succeeded, but restore failed because the CI runner's PostgreSQL client was newer than the PostgreSQL 16 service and emitted a configuration command unsupported by that server (transaction_timeout). This is a client/server major-version mismatch in the test setup, not evidence of corrupt backup data.
 
-The workflow was changed to run the PostgreSQL client inside a PostgreSQL 16 job container so client and server major versions match. **That correction still requires a fresh successful CI run.** Do not mark the real restore drill complete until the round-trip and restored-row verification both pass.
+The workflow was changed to run the PostgreSQL client inside a PostgreSQL 16 job container and connect to the service by its hostname (not localhost). **The corrected workflow is queued in [run 51804781997](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51804781997) and still requires a successful result.** Do not mark the real restore drill complete until the round-trip and restored-row verification both pass.
 
 Even a passing CI round-trip only validates the script against a disposable database. Production still needs encrypted off-host storage, scheduling, retention and an isolated restore drill against the actual deployment version.
 
