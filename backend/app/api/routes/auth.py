@@ -12,7 +12,7 @@ from app.core.security import (
     decode_access_token, decode_mfa_challenge_token, get_current_user, hash_password,
     revoke_access_token, verify_password,
 )
-from app.models.identity import UserAccount
+from app.models.identity import RevokedAccessToken, UserAccount
 from app.schemas.auth import (
     BootstrapRequest, LoginRequest, PasswordChangeRequest, TokenResponse, UserResponse,
     MfaChallengeResponse, MfaCodeRequest, MfaConfirmRequest, MfaDisableRequest,
@@ -97,9 +97,16 @@ def verify_mfa_challenge(request: MfaCodeRequest, db: Session = Depends(get_db))
         raise HTTPException(status_code=401, detail="MFA challenge is no longer valid.")
     if user.tenant_id != claims["tenant_id"] or user.role != claims["role"] or user.auth_version != claims["auth_version"]:
         raise HTTPException(status_code=401, detail="MFA challenge is no longer valid.")
+    if db.get(RevokedAccessToken, claims["jti"]) is not None:
+        raise HTTPException(status_code=401, detail="MFA challenge has already been used.")
     if not _consume_second_factor(user, request.code):
         raise HTTPException(status_code=401, detail="Invalid or already-used authentication code.")
-    db.add(user); db.commit(); db.refresh(user)
+    db.add(user)
+    db.add(RevokedAccessToken(
+        token_id=claims["jti"], user_id=user.id,
+        expires_at=datetime.fromtimestamp(claims["exp"], tz=timezone.utc),
+    ))
+    db.commit(); db.refresh(user)
     return _token_response(user)
 
 
