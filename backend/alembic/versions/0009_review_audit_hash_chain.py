@@ -38,6 +38,13 @@ def upgrade() -> None:
     if "ix_review_audit_events_event_hash" not in indexes:
         op.create_index("ix_review_audit_events_event_hash", "review_audit_events", ["event_hash"])
 
+    # Revision 0002 forces RLS on this table. Migration-time backfill must
+    # see every tenant, so temporarily disable RLS inside this transaction
+    # and restore ENABLE + FORCE before the migration commits.
+    is_postgresql = bind.dialect.name == "postgresql"
+    if is_postgresql:
+        op.execute("ALTER TABLE review_audit_events DISABLE ROW LEVEL SECURITY")
+
     table = sa.Table("review_audit_events", sa.MetaData(), autoload_with=bind)
     rows = bind.execute(
         sa.select(table).order_by(table.c.draft_id, table.c.created_at, table.c.id)
@@ -69,6 +76,10 @@ def upgrade() -> None:
             )
         )
         previous_by_draft[row["draft_id"]] = digest
+
+    if is_postgresql:
+        op.execute("ALTER TABLE review_audit_events ENABLE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE review_audit_events FORCE ROW LEVEL SECURITY")
 
 
 def downgrade() -> None:
