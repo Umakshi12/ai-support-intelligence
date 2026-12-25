@@ -27,7 +27,6 @@ This is the canonical checklist for what is implemented, what has passed automat
 | Local container stack | [~] | Dockerfiles and Compose topology for Next.js, FastAPI, PostgreSQL and Redis added with migration-on-start, health checks and internal-only API/database/cache; Compose config and both images passed [container build run 51749347451](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51749347451). Public production hosting remains not provisioned |
 | Production deployment/operations | [~] | External metrics/traces/alerts, hosting, CI/CD, backups/restore and runbooks remain |
 | Messaging integrations | [ ] | No customer messages are sent |
-| Production deployment/observability | [ ] | Not implemented |
 | Threat model | [~] | M9A baseline documented; review and technical controls remain |
 | Dependency vulnerability audit | [x] | Latest dependency audit passed in [run 51746095527](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51746095527); findings still require manual review |
 
