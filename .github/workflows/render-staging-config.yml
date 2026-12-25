@@ -14,6 +14,7 @@ on:
   pull_request:
     paths:
       - "render.yaml"
+      - "render-services.yaml"
       - "backend/scripts/render_prepare_db.py"
       - "backend/app/core/database.py"
       - "backend/alembic/env.py"
@@ -40,3 +41,4 @@ jobs:
         run: |
           bash -n scripts/backup/r2-backup.sh scripts/backup_postgres.sh
           docker build -f scripts/backup/Dockerfile -t ai-support-r2-backup:ci .
+          docker run --rm --entrypoint bash ai-support-r2-backup:ci -lc 'test -f /workspace/scripts/backup_postgres.sh && bash -n /workspace/scripts/backup/r2-backup.sh'
