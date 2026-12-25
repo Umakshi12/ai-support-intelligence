@@ -1,32 +1,44 @@
-# Multi-factor authentication engineering notes
+# Multi-factor authentication implementation
 
-## Delivered in this phase
+## Implemented in code
 
-- RFC 6238 TOTP secret generation and verification (30-second period, six digits, ±1 time-step tolerance).
-- AES-256-GCM encryption of TOTP secrets at rest using a dedicated MFA_ENCRYPTION_KEY. It must be a base64url-encoded 32-byte random key stored in a deployment secret manager, separately from AUTH_SECRET_KEY.
-- One-time recovery-code generation and PBKDF2-SHA256 hashing (310,000 iterations); plaintext codes are intended to be shown once at enrollment and never persisted.
-- Unit tests for encryption/decryption, wrong-key failure, TOTP verification and recovery-code hashing.
-
-## Critical integration work still required
-
-This is a cryptographic foundation, not an enabled MFA feature. Login remains password-only until the following are implemented and tested together:
-
-1. Pending enrollment state with expiry, confirmation before activation, and safe rotation.
-2. Database fields/table for encrypted TOTP secret, enabled state, recovery-code hashes, consumed-at state, and replay prevention (last accepted TOTP time-step).
-3. A short-lived, purpose-bound MFA challenge token that cannot access application APIs; login must not return a normal access token before TOTP or a single-use recovery code succeeds.
-4. Atomic consume-once recovery-code handling, account/session revocation on MFA changes, and authenticated disable/recovery flows.
-5. Redis-backed rate limits for enrollment, challenge, verification and recovery endpoints.
-6. Same-origin BFF and login/settings UI flows, plus browser E2E coverage.
-7. PostgreSQL migration/RLS validation and a complete rollback/recovery drill.
+- RFC 6238 TOTP enrollment and verification (six digits, 30-second period, ±1 time-step tolerance).
+- AES-256-GCM encryption of pending and active TOTP secrets using a dedicated MFA_ENCRYPTION_KEY.
+- Ten one-time recovery codes per enrollment; PBKDF2-SHA256 hashes are persisted, plaintext is returned only at confirmation.
+- Five-minute purpose-bound MFA challenge tokens. They cannot be used as normal API bearer sessions.
+- Password login for MFA-enabled users returns a challenge only; no application access token is issued until the second factor succeeds.
+- TOTP time-step replay prevention and single-use challenge-token consumption, committed with recovery-code consumption.
+- PostgreSQL row locking around challenge verification to serialize recovery-code consumption.
+- Authenticated enrollment, confirmation, disable, session revocation, Redis-backed IP throttling for verification and enrollment confirmation.
+- Next.js same-origin login BFF, MFA verification BFF, enrollment/disable BFF, and account-security UI.
+- Backend integration tests cover enrollment, challenge-only login, blocked challenge-token API access, TOTP replay, one-time recovery codes and session revocation.
 
 ## Configuration
 
-Generate a dedicated key with:
+Generate a dedicated key:
 
     python -c "import base64,secrets; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
 
-Set it as MFA_ENCRYPTION_KEY in the secret manager. Do not commit it, put it in .env.example, log it, or send it in chat. Back up the key separately from database backups; losing it makes enrolled TOTP secrets unrecoverable.
+Set it as MFA_ENCRYPTION_KEY in the deployment secret manager before a user starts enrollment. It must decode to exactly 32 random bytes. Keep it separate from AUTH_SECRET_KEY, do not commit it or add it to .env.example, and back it up independently from database backups. Losing the key makes existing enrolled TOTP secrets unrecoverable.
+
+## Migration
+
+Apply Alembic revision 0010_user_mfa before deploying the new application code:
+
+    cd backend
+    alembic upgrade head
+
+The migration adds MFA state to user_accounts. Review the generated SQL against the target PostgreSQL version and run the migration in staging first. Rollback removes MFA state and therefore must not be used after enrollment without an approved recovery plan.
+
+## Important operational limitations
+
+- The UI displays the TOTP setup key once during enrollment and displays recovery codes once after confirmation. Users must save recovery codes securely.
+- Rate limits currently key on client IP through the shared rate-limit middleware. A separate per-account risk/attempt policy, alerting, and suspicious-login telemetry are still needed.
+- MFA secret key rotation is not yet implemented. Plan a re-encryption migration before rotating the key.
+- Browser E2E coverage for the full MFA journey and a live PostgreSQL migration/RLS drill remain release gates.
+- Email-based password recovery is not implemented; this work does not send email.
+- The encryption key must be configured before enrollment; existing accounts are not forced into MFA automatically.
 
 ## Safety status
 
-MFA is not advertised as active, and no existing account is required to enroll. Do not claim the product has MFA until login challenge enforcement and recovery-code consumption are complete and verified. Password login is unchanged in this foundation commit.
+MFA enrollment and enforcement are implemented in the backend and reviewer workspace. Do not enable this in a production environment until the current backend, frontend build, browser tests, migration and PostgreSQL checks pass on the same commit, and the deployment secret is provisioned. Customer-facing response sending remains disabled; human approval remains mandatory.
