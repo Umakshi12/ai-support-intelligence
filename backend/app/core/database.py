@@ -4,12 +4,23 @@ from collections.abc import Generator
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
+def _normalize_postgres_url(value: str) -> str:
+    from sqlalchemy.engine import make_url
+
+    if value.startswith("postgres://"):
+        value = "postgresql://" + value[len("postgres://"):]
+    parsed = make_url(value)
+    if parsed.drivername == "postgresql":
+        parsed = parsed.set(drivername="postgresql+psycopg")
+    return parsed.render_as_string(hide_password=False)
+
+
 def _runtime_database_url() -> str:
     # Deployments may provide a restricted runtime URL explicitly. Never set
     # the migration-owner URL in the API service environment.
     explicit = os.getenv("APP_DATABASE_URL", "").strip()
     if explicit:
-        return explicit
+        return _normalize_postgres_url(explicit)
     migration_url = os.getenv("MIGRATION_DATABASE_URL", "").strip()
     runtime_user = os.getenv("APP_DB_USER", "").strip()
     runtime_password = os.getenv("APP_DB_PASSWORD", "")
@@ -20,7 +31,8 @@ def _runtime_database_url() -> str:
             username=runtime_user,
             password=runtime_password,
         ).render_as_string(hide_password=False)
-    return os.getenv("DATABASE_URL", "sqlite:///./knowledge.db")
+    configured = os.getenv("DATABASE_URL", "sqlite:///./knowledge.db")
+    return _normalize_postgres_url(configured) if configured.startswith(("postgres://", "postgresql://")) else configured
 
 
 DATABASE_URL = _runtime_database_url()
