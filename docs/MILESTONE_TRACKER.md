@@ -613,3 +613,15 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [x] Document configuration, key-loss implications and the integration checklist in [MFA_IMPLEMENTATION.md](MFA_IMPLEMENTATION.md).
 - [ ] Verify the new MFA crypto workflow and full backend/dependency CI on the exact latest commit.
 - [ ] Integrate pending enrollment, MFA challenge-only login, replay prevention, atomic single-use recovery, session revocation, rate limits, BFF/UI and PostgreSQL migration/RLS tests. MFA remains disabled until all are complete.
+
+
+### M11B - End-to-end MFA implementation (code committed; CI verification pending)
+- [x] Persist pending/active encrypted TOTP secret, enabled state, replay counter and recovery hashes; add Alembic revision 0010_user_mfa.
+- [x] Gate password login with a five-minute purpose-bound MFA challenge; challenge cannot authorize normal API calls and is consumed once.
+- [x] Add TOTP replay prevention and transactional one-time recovery-code consumption.
+- [x] Add enrollment confirmation, MFA disable, auth-version session revocation and verification throttling.
+- [x] Integrate same-origin Next.js login challenge, verification BFF, account-security enrollment and disable UI.
+- [x] Add backend integration tests for enrollment, login challenge, replay protection, recovery-code consumption and session revocation.
+- [ ] Confirm backend tests, frontend build, browser E2E, dependency audit, container build and PostgreSQL/RLS workflow all pass on the same commit.
+- [ ] Add full MFA browser E2E and run migration/rollback/recovery drill against staging PostgreSQL.
+- [ ] Provision and independently back up MFA_ENCRYPTION_KEY in deployment secret manager before production enrollment.
