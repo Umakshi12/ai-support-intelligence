@@ -39,7 +39,7 @@ The project has automated synthetic evaluation and security/operations foundatio
 - Production startup guards for strong authentication secret, shared Redis and disabled automatic schema creation.
 - PostgreSQL RLS integration tests.
 - Separate migration-owner and restricted runtime DB roles in the local Compose stack; runtime role is denied UPDATE/DELETE/TRUNCATE on review audit events.
-- Per-draft SHA-256 review audit hash chain, migration backfill and authenticated chain-verification endpoint. A signed external chain-head anchor utility and focused unit-test workflow have been added; utility CI and independent-storage deployment validation are pending. See [audit anchoring guide](AUDIT_ANCHORING.md).
+- Per-draft SHA-256 review audit hash chain, migration backfill and authenticated chain-verification endpoint. A signed external chain-head anchor utility and focused unit-test workflow have been added; focused utility unit-test CI passed in [run 51810683623](https://github.com/Umakshi12/ai-support-intelligence/actions/runs/51810683623); independent-storage deployment validation is pending. See [audit anchoring guide](AUDIT_ANCHORING.md).
 
 ### Testing and operations foundation
 - 1,000-ticket synthetic corpus with structural QA.
