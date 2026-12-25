@@ -1,0 +1,31 @@
+.settings-shell{min-height:100vh;display:flex;background:#f7f9f8;color:#182326}
+.settings-sidebar{width:246px;flex-shrink:0;min-height:100vh;background:#172326;color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:9px}
+.settings-brand{display:flex;align-items:center;gap:11px;padding:3px 7px 34px;color:#fff;text-decoration:none}
+.settings-brand b{display:block;font:700 13px Manrope,sans-serif}
+.settings-brand small{display:block;color:#809496;font-size:8px;letter-spacing:1.4px;margin-top:4px}
+.settings-mark{width:35px;height:35px;border-radius:11px;background:#00b9d6;color:#10282c;display:grid;place-items:center;font:800 13px Manrope,sans-serif}
+.settings-nav{padding:12px;border-radius:8px;color:#c8d5d6;text-decoration:none;font-size:12px}
+.settings-nav:hover,.settings-nav.active{background:#263a3d;color:#fff}
+.settings-sidebar-foot{margin-top:auto;border-top:1px solid #ffffff18;padding:17px 7px 0;color:#91a3a4;font-size:10px;overflow-wrap:anywhere}
+.settings-main{min-width:0;flex:1}
+.settings-header{min-height:100px;padding:22px 34px;border-bottom:1px solid #e8eded;display:flex;align-items:center;justify-content:space-between}
+.settings-header p,.settings-kicker{font-size:10px;letter-spacing:1.7px;font-weight:700;color:#008ca6;margin:0 0 9px}
+.settings-header h1{font:700 25px Manrope,sans-serif;letter-spacing:-.8px;margin:0}
+.settings-back{color:#415153;text-decoration:none;font-size:11px;border:1px solid #dce5e5;background:#fff;border-radius:8px;padding:10px 13px}
+.settings-content{padding:34px;max-width:850px}
+.settings-card{background:#fff;border:1px solid #e8eded;border-radius:13px;padding:28px;max-width:590px}
+.settings-card h2{font:700 19px Manrope,sans-serif;margin:0 0 10px;letter-spacing:-.5px}
+.settings-copy{font-size:12px;color:#748284;line-height:1.7;margin:0 0 25px;max-width:470px}
+.settings-form{display:grid;gap:16px}
+.settings-form label{display:grid;gap:8px;color:#3b4a4c;font-size:11px;font-weight:700}
+.settings-form input{height:45px;border:1px solid #dce4e4;border-radius:8px;padding:0 12px;background:#fbfcfc;color:#182326;outline:none}
+.settings-form input:focus{border-color:#00b9d6;box-shadow:0 0 0 3px #00b9d61a}
+.settings-form button{justify-self:start;border:0;border-radius:8px;padding:12px 18px;background:#00b9d6;color:#10282c;font-size:11px;font-weight:700}
+.settings-form button:hover{background:#20c8df}
+.settings-alert{background:#fff4f2;border:1px solid #f1d1cc;border-radius:8px;padding:12px;color:#a34439;font-size:11px;line-height:1.6}
+.settings-alert a,.settings-success a{color:#007f94;font-weight:700}
+.settings-success{border:1px solid #cce8dc;background:#f1faf5;border-radius:9px;padding:16px;color:#245a43;font-size:12px;line-height:1.7}
+.settings-success p{margin:7px 0 12px}
+.settings-muted,.settings-footnote{font-size:11px;color:#829091;line-height:1.7}
+.settings-footnote{max-width:590px;margin:17px 0}
+@media(max-width:760px){.settings-sidebar{width:68px;padding:18px 8px}.settings-brand{justify-content:center;padding:4px 0 26px}.settings-brand>span:last-child,.settings-nav{font-size:0}.settings-nav{padding:12px 5px;text-align:center}.settings-nav:before{content:"•";font-size:16px}.settings-sidebar-foot{display:none}.settings-header{padding:18px 20px}.settings-content{padding:20px}.settings-card{padding:20px}.settings-header h1{font-size:21px}.settings-back{font-size:0}.settings-back:after{content:"←";font-size:14px}}
