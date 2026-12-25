@@ -6,7 +6,7 @@ must restrict database writes and preserve independent backups/anchors.
 """
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -64,6 +64,15 @@ def append_review_audit_event(db: Session, event: ReviewAuditEvent) -> None:
     event.previous_event_hash = latest.event_hash if latest else None
     if event.created_at is None:
         event.created_at = datetime.now(timezone.utc)
+    if latest is not None:
+        latest_time = latest.created_at
+        if latest_time.tzinfo is None:
+            latest_time = latest_time.replace(tzinfo=timezone.utc)
+        event_time = event.created_at
+        if event_time.tzinfo is None:
+            event_time = event_time.replace(tzinfo=timezone.utc)
+        if event_time <= latest_time:
+            event.created_at = latest_time + timedelta(microseconds=1)
     event.event_hash = calculate_event_hash(event)
     db.add(event)
 
