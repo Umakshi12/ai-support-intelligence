@@ -8,6 +8,7 @@ set -eu
 psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
   --set=ON_ERROR_STOP=1 \
   --set=app_db_user="$APP_DB_USER" \
+  --set=db_name="$POSTGRES_DB" \
   --set=app_db_password="$APP_DB_PASSWORD" \
   --set=migration_user="$POSTGRES_USER" <<'SQL'
 CREATE ROLE :"app_db_user"
