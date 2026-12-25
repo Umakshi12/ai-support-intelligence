@@ -252,6 +252,7 @@ export default function Home() {
             </form>
           )}
           <p className="login-foot">Access is managed by your workspace administrator.</p>
+          <p className="login-foot"><Link href="/forgot-password">Forgot your password?</Link></p>
           <Link className="demo-entry-link" href="/demo">Explore the interactive demo <span>→</span></Link>
         </section>
         <aside className="login-aside"><div className="orb orb-one" /><div className="orb orb-two" /><div className="aside-content"><span className="aside-kicker">HUMAN IN THE LOOP</span><h2>Evidence first.<br />Every decision traceable.</h2><p>One workspace for grounded answers, reviewer judgement and accountable outcomes.</p><div className="aside-rule" /><span className="aside-caption">AI-assisted · Human-approved · Audit-ready</span></div></aside>
