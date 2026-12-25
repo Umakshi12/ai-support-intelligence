@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import TOKEN_TTL_SECONDS, bearer_scheme, create_access_token, decode_access_token, get_current_user, hash_password, revoke_access_token, verify_password
 from app.models.identity import UserAccount
-from app.schemas.auth import BootstrapRequest, LoginRequest, TokenResponse, UserResponse
+from app.schemas.auth import BootstrapRequest, LoginRequest, PasswordChangeRequest, TokenResponse, UserResponse
 router = APIRouter(prefix="/api/v1/auth", tags=["authentication"])
 def _user_response(user: UserAccount) -> UserResponse:
     return UserResponse(id=user.id, tenant_id=user.tenant_id, email=user.email, role=user.role, is_active=user.is_active)
@@ -57,3 +57,21 @@ def logout_all_sessions(
     db.add(user)
     db.commit()
     return {"status": "all_sessions_revoked"}
+
+
+@router.post("/change-password")
+def change_password(
+    payload: PasswordChangeRequest,
+    user: UserAccount = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Change the current user's password and revoke every existing session."""
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
+    if verify_password(payload.new_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="New password must differ from the current password.")
+    user.password_hash = hash_password(payload.new_password)
+    user.auth_version += 1
+    db.add(user)
+    db.commit()
+    return {"status": "password_changed", "sessions_revoked": True}
