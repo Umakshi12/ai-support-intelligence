@@ -16,6 +16,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "compose.yaml"
+      - "db/init/**"
       - ".dockerignore"
       - ".env.docker.example"
       - ".github/workflows/container-build.yml"
@@ -48,3 +49,16 @@ jobs:
           AUTH_SECRET_KEY: local-ci-only-secret-key-at-least-64-characters-long-for-build
           AUTH_BOOTSTRAP_TOKEN: local-ci-only-bootstrap-token-value
         run: docker compose build
+      - name: Boot stack and verify least-privilege runtime role
+        env:
+          POSTGRES_DB: ai_support
+          POSTGRES_USER: ai_support_migrator
+          POSTGRES_PASSWORD: local-ci-only-url-safe-migration-password
+          APP_DB_USER: ai_support_runtime
+          APP_DB_PASSWORD: local-ci-only-url-safe-runtime-password
+          AUTH_SECRET_KEY: local-ci-only-secret-key-at-least-64-characters-long-for-build
+          AUTH_BOOTSTRAP_TOKEN: local-ci-only-bootstrap-token-value
+        run: |
+          docker compose up -d --wait
+          docker compose exec -T api python scripts/verify_runtime_role.py
+          docker compose down --volumes --remove-orphans
