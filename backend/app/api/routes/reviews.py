@@ -143,7 +143,7 @@ def approve_review_draft(
     db: Session = Depends(get_db),
     reviewer: UserAccount = Depends(require_reviewer),
 ):
-    draft = _draft_or_404(db, reviewer.tenant_id, draft_id)
+    draft = _draft_or_404(db, reviewer.tenant_id, draft_id, lock=True)
     if draft.review_status != "pending_review":
         raise HTTPException(status_code=409, detail="Only pending drafts can be approved.")
     if draft.evidence_status != "supported" or draft.escalation_required or not draft.citations:
@@ -177,7 +177,7 @@ def reject_review_draft(
     db: Session = Depends(get_db),
     reviewer: UserAccount = Depends(require_reviewer),
 ):
-    draft = _draft_or_404(db, reviewer.tenant_id, draft_id)
+    draft = _draft_or_404(db, reviewer.tenant_id, draft_id, lock=True)
     if draft.review_status != "pending_review":
         raise HTTPException(status_code=409, detail="Only pending drafts can be rejected.")
     now = datetime.now(timezone.utc)
