@@ -27,3 +27,49 @@ jobs:
         run: bash -n scripts/backup_postgres.sh scripts/restore_postgres.sh scripts/test_backup_restore_scripts.sh
       - name: Exercise backup and restore safeguards with mocked PostgreSQL tools
         run: bash scripts/test_backup_restore_scripts.sh
+
+  postgres-roundtrip:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Create source and isolated restore databases
+        env:
+          PGPASSWORD: ci-only-password
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE source_db"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE restore_db"
+          psql -h localhost -U postgres -d source_db -v ON_ERROR_STOP=1 -c "CREATE TABLE recovery_probe (id integer PRIMARY KEY, value text NOT NULL); INSERT INTO recovery_probe VALUES (1, 'backup-roundtrip-ok'), (2, 'second-row')"
+      - name: Back up source and restore into isolated target
+        env:
+          PGPASSWORD: ci-only-password
+          DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/source_db
+          RESTORE_TARGET_DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/restore_db
+          BACKUP_DIR: ${{ runner.temp }}/postgres-backups
+          RESTORE_CONFIRM: I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE
+        run: |
+          bash scripts/backup_postgres.sh
+          backup_file="$(find "$BACKUP_DIR" -name '*.dump' -print -quit)"
+          test -n "$backup_file"
+          BACKUP_FILE="$backup_file" bash scripts/restore_postgres.sh
+      - name: Verify restored application data
+        env:
+          PGPASSWORD: ci-only-password
+        run: |
+          count="$(psql -h localhost -U postgres -d restore_db -Atqc "SELECT count(*) FROM recovery_probe WHERE value IN ('backup-roundtrip-ok', 'second-row')")"
+          test "$count" = "2"
