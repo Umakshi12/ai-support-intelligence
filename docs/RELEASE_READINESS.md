@@ -96,3 +96,14 @@ A customer-facing pilot may be considered only when all of the following are tru
 - [ ] Redis throttling, account recovery/disable controls, session invalidation and frontend BFF/E2E.
 - [ ] PostgreSQL migration/RLS tests and key backup/restore drill.
 - **Release status:** MFA is not active. Do not market or enforce it until every item above passes.
+
+
+## MFA release gate (updated 2026-12-25)
+- [x] Backend TOTP enrollment, challenge-only login, replay prevention, single-use recovery codes and session revocation implemented.
+- [x] Next.js BFF and account-security UI integration implemented.
+- [x] Alembic revision 0010_user_mfa and backend integration tests committed.
+- [ ] Same-commit backend, frontend, browser E2E, security audit, container and PostgreSQL/RLS workflows pass.
+- [ ] Add complete browser E2E for enrollment, MFA login, recovery code, disable and session expiry.
+- [ ] Apply migration in staging, verify RLS behavior and rehearse rollback/recovery.
+- [ ] Provision MFA_ENCRYPTION_KEY in secret manager and independently back it up.
+- **Release status:** implementation committed, verification and staging gates remain open. Do not declare production-ready yet.
