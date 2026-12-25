@@ -5,6 +5,7 @@ services:
     name: ai-support-staging-redis
     plan: starter
     region: singapore
+    ipAllowList: [] # Internal Render private-network access only
     maxmemoryPolicy: noeviction
 
 databases:
