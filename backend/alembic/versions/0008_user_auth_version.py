@@ -13,11 +13,19 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "user_accounts",
-        sa.Column("auth_version", sa.Integer(), nullable=False, server_default=sa.text("0")),
-    )
+    # The initial migration uses current ORM metadata for its frozen table list.
+    # On a fresh database this column may therefore already exist.
+    inspector = sa.inspect(op.get_bind())
+    columns = {column["name"] for column in inspector.get_columns("user_accounts")}
+    if "auth_version" not in columns:
+        op.add_column(
+            "user_accounts",
+            sa.Column("auth_version", sa.Integer(), nullable=False, server_default=sa.text("0")),
+        )
 
 
 def downgrade() -> None:
-    op.drop_column("user_accounts", "auth_version")
+    inspector = sa.inspect(op.get_bind())
+    columns = {column["name"] for column in inspector.get_columns("user_accounts")}
+    if "auth_version" in columns:
+        op.drop_column("user_accounts", "auth_version")
