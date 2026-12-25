@@ -31,7 +31,8 @@ Replace the example values before running the command. Do not paste secrets into
 
 - `/health` is a process liveness probe.
 - `/ready` checks database connectivity and returns HTTP 503 when the database is unavailable.
-- The dedicated migration job applies versioned Alembic migrations; the API process does not have schema-owner credentials and `AUTO_CREATE_SCHEMA` is disabled.\n- The runtime DB role has ordinary application DML privileges but is explicitly denied UPDATE, DELETE and TRUNCATE on `review_audit_events`.
+- The dedicated migration job applies versioned Alembic migrations; the API process does not have schema-owner credentials and `AUTO_CREATE_SCHEMA` is disabled.
+- The runtime DB role has ordinary application DML privileges but is explicitly denied UPDATE, DELETE and TRUNCATE on `review_audit_events`.
 - Redis is required in production mode for shared authentication throttling. Redis throttling fails closed when unavailable.
 - Request correlation is returned in `X-Request-ID`; request logs include method, path, status and duration, not request bodies.
 - PostgreSQL and Redis data persist in named Docker volumes.
