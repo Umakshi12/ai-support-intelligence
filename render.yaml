@@ -67,8 +67,11 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: BACKEND_API_URL
-        value: http://ai-support-api:8000
+      - key: BACKEND_API_HOSTPORT
+        fromService:
+          name: ai-support-api
+          type: web
+          property: hostport
 
   - type: keyvalue
     name: ai-support-staging-redis
