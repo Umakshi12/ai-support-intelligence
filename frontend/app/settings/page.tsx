@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import "./settings.css";
 
-type User = { email: string; role: string; tenant_id: string };
+type User = { email: string; role: string; tenant_id: string; mfa_enabled: boolean };
 
 export default function SettingsPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -15,6 +15,12 @@ export default function SettingsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [complete, setComplete] = useState(false);
+  const [mfaSecret, setMfaSecret] = useState("");
+  const [otpauthUri, setOtpauthUri] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const [disablePassword, setDisablePassword] = useState("");
+  const [disableCode, setDisableCode] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -61,6 +67,48 @@ export default function SettingsPage() {
     }
   }
 
+
+  async function beginMfa() {
+    setError(""); setBusy(true);
+    try {
+      const response = await fetch("/api/backend/api/v1/auth/mfa/enroll", { method: "POST", credentials: "same-origin", cache: "no-store" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Could not start MFA enrollment.");
+      setMfaSecret(body.secret); setOtpauthUri(body.otpauth_uri); setMfaCode("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start MFA enrollment."); }
+    finally { setBusy(false); }
+  }
+
+  async function confirmMfa(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setBusy(true);
+    try {
+      const response = await fetch("/api/backend/api/v1/auth/mfa/enroll/confirm", {
+        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: mfaCode }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Could not confirm MFA.");
+      setRecoveryCodes(body.recovery_codes || []); setMfaSecret(""); setOtpauthUri(""); setMfaCode("");
+      setUser((current) => current ? { ...current, mfa_enabled: true } : current);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not confirm MFA."); }
+    finally { setBusy(false); }
+  }
+
+  async function disableMfa(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setBusy(true);
+    try {
+      const response = await fetch("/api/backend/api/v1/auth/mfa/disable", {
+        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current_password: disablePassword, code: disableCode }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || "Could not disable MFA.");
+      setUser((current) => current ? { ...current, mfa_enabled: false } : current);
+      setDisablePassword(""); setDisableCode(""); setComplete(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not disable MFA."); }
+    finally { setBusy(false); }
+  }
+
   return (
     <main className="settings-shell">
       <aside className="settings-sidebar">
@@ -94,7 +142,36 @@ export default function SettingsPage() {
               </form>
             ) : null}
           </section>
-          <p className="settings-footnote">Email-based password recovery and multi-factor authentication are not configured yet. Contact your workspace administrator if you cannot sign in.</p>
+
+          <section className="settings-card">
+            <p className="settings-kicker">MULTI-FACTOR AUTHENTICATION</p>
+            <h2>Authenticator app</h2>
+            <p className="settings-copy">Add a time-based one-time password authenticator. Recovery codes are displayed once after enrollment; save them securely.</p>
+            {user?.mfa_enabled ? <p className="settings-success"><strong>MFA is enabled for this account.</strong></p> : null}
+            {!user?.mfa_enabled && !mfaSecret && <button type="button" onClick={() => void beginMfa()} disabled={busy}>Set up authenticator</button>}
+            {mfaSecret && <div className="settings-form">
+              <p>Enter this setup key in your authenticator app:</p>
+              <code>{mfaSecret}</code>
+              <p><a href={otpauthUri}>Open authenticator link</a></p>
+              <form onSubmit={confirmMfa}>
+                <label>Six-digit authenticator code<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(event) => setMfaCode(event.target.value)} required /></label>
+                <button type="submit" disabled={busy}>{busy ? "Verifying…" : "Confirm and enable MFA"}</button>
+              </form>
+            </div>}
+            {recoveryCodes.length > 0 && <div className="settings-success">
+              <strong>Save these recovery codes now. They will not be shown again.</strong>
+              <ul>{recoveryCodes.map((code) => <li key={code}><code>{code}</code></li>)}</ul>
+              <button type="button" onClick={() => void navigator.clipboard.writeText(recoveryCodes.join(String.fromCharCode(10)))}>Copy recovery codes</button>
+              <button type="button" onClick={() => setRecoveryCodes([])}>I have saved them</button>
+            </div>}
+            {user?.mfa_enabled && <form className="settings-form" onSubmit={disableMfa}>
+              <p>To disable MFA, verify your password and an authenticator or unused recovery code. This revokes existing sessions.</p>
+              <label>Current password<input type="password" autoComplete="current-password" value={disablePassword} onChange={(event) => setDisablePassword(event.target.value)} required /></label>
+              <label>Authenticator or recovery code<input value={disableCode} onChange={(event) => setDisableCode(event.target.value)} required /></label>
+              <button type="submit" disabled={busy}>Disable MFA</button>
+            </form>}
+          </section>
+          <p className="settings-footnote">Email-based password recovery is not configured yet. Contact your workspace administrator if you cannot sign in.</p>
         </div>
       </section>
     </main>
