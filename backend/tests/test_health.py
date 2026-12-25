@@ -45,8 +45,10 @@ def test_invalid_request_id_is_replaced_with_generated_uuid(client):
 def test_readiness_endpoint_fails_closed_when_database_is_unavailable(client, monkeypatch):
     from app.main import engine
 
+    from sqlalchemy.exc import OperationalError
+
     def unavailable_connection():
-        raise RuntimeError("database unavailable")
+        raise OperationalError("SELECT 1", {}, Exception("database unavailable"))
 
     monkeypatch.setattr(engine, "connect", unavailable_connection)
     response = client.get("/ready")
