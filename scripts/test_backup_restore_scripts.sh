@@ -46,6 +46,6 @@ if BACKUP_FILE="$backup_file" RESTORE_CONFIRM=I_UNDERSTAND_THIS_OVERWRITES_THE_T
   echo "restore should require a checksum" >&2; exit 1
 fi
 sha256sum "$backup_file" | awk '{print $1}' > "$backup_file.sha256"
-BACKUP_FILE="$backup_file" RESTORE_CONFIRM=I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE "$root/scripts/restore_postgres.sh"
+BACKUP_FILE="$backup_file" RESTORE_CONFIRM=I_UNDERSTAND_THIS_OVERWRITES_THE_TARGET_DATABASE bash "$root/scripts/restore_postgres.sh"
 grep -q -- '--clean' "$RESTORE_CALLS"
 echo "Backup/restore script safety tests passed."
