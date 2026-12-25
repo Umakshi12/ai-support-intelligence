@@ -196,3 +196,10 @@ The owner selected Render, Gmail and Cloudflare R2. The repository now contains 
 **Critical deployment gate:** the Render Blueprint intentionally separates the migration-owner connection from the API runtime `DATABASE_URL`. The latter must be populated with a least-privilege, non-superuser, non-BYPASSRLS role before deployment. Never point the API at the Render database-owner connection. Complete staging PostgreSQL RLS verification before any real customer data is used.
 
 Next owner actions are documented in [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md). Do not schedule R2 backups until a manual encrypted upload, download, offline decryption and isolated restore drill passes. Gmail is for password-reset links only; ticket-response delivery and autonomous sending remain disabled. Review Render resource plans and charges before approving a Blueprint.
+
+
+## 8. Render staging configuration review (2026-12-25)
+
+The Render setup is prepared but **not deployed**. A pre-provisioning review fixed two issues: the Redis Key Value resource now explicitly sets `ipAllowList: []` for private-network-only access, and the frontend image no longer sets a build-time `BACKEND_API_URL=http://api:8000` that would override the Render private service host/port supplied as `BACKEND_API_HOSTPORT`. Render's current Blueprint specification documents both the Key Value access-list requirement and `hostport` service references. See [Render + Gmail + R2 setup](RENDER_GMAIL_R2_STAGING.md).
+
+Still required: owner approval of Render plans/charges; provisioning PostgreSQL/Redis; operator-run restricted DB role setup and Alembic migrations; app deployment and live reviewer smoke tests; secret entry in Render; and a real encrypted R2 upload plus isolated restore drill. Gmail password-reset delivery remains disabled until credentials are configured and a controlled test is authorized. Human approval remains mandatory; no customer messaging is enabled.
