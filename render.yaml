@@ -10,7 +10,6 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /ready
-    preDeployCommand: 'python scripts/render_prepare_db.py --phase before && alembic upgrade head && python scripts/render_prepare_db.py --phase after'
     envVars:
       - key: APP_ENV
         value: production
@@ -22,14 +21,8 @@ services:
         generateValue: true
       - key: AUTH_BOOTSTRAP_TOKEN
         generateValue: true
-      - key: APP_DB_USER
-        value: ai_support_runtime
-      - key: APP_DB_PASSWORD
-        generateValue: true
-      - key: MIGRATION_DATABASE_URL
-        fromDatabase:
-          name: ai-support-staging-db
-          property: connectionString
+      - key: APP_DATABASE_URL
+        sync: false
       - key: REDIS_URL
         fromService:
           name: ai-support-staging-redis
