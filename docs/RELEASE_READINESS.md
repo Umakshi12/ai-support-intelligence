@@ -117,3 +117,18 @@ A customer-facing pilot may be considered only when all of the following are tru
 - [ ] Configure sender domain (SPF/DKIM/DMARC), SMTP secret and FRONTEND_BASE_URL in deployment secret manager after approval.
 - [ ] Staging email delivery and reset-flow exercise.
 - **Release status:** code implemented; CI and staging/email delivery remain open. No outbound email has been sent.
+
+
+## Staging provider selection (2026-12-25)
+
+- [x] Owner selected Render hosting, Gmail SMTP and Cloudflare R2 backup storage.
+- [x] Add Render Blueprint for API, reviewer frontend, managed PostgreSQL 16 and Redis; migration command uses a separate migration URL and runtime URL remains a manual restricted-role secret.
+- [x] Document Gmail STARTTLS configuration for password recovery only; email remains disabled by default.
+- [x] Add age-encrypted PostgreSQL backup uploader and isolated backup container for R2; credentials are runtime-only.
+- [ ] Validate Render Blueprint in the Render dashboard and review recurring charges before provisioning.
+- [ ] Create restricted PostgreSQL runtime and backup roles; verify neither can bypass RLS and do not use the migration-owner URL for API traffic.
+- [ ] Add secrets in Render's environment manager, not GitHub or chat.
+- [ ] Complete manual R2 upload/download/decrypt/restore drill before enabling any scheduled backup.
+- [ ] Verify Gmail sender and send only a controlled password-reset test to an owner-controlled mailbox; keep ticket-response sending disabled.
+
+See [RENDER_GMAIL_R2_STAGING.md](RENDER_GMAIL_R2_STAGING.md). Provider selection and checked-in templates do not mean staging is deployed or production-ready.
