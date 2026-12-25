@@ -85,6 +85,8 @@ def resolve_client_ip(peer: str, forwarded_for: str | None, trusted_proxy_cidrs:
 class SensitiveRouteRateLimitMiddleware(BaseHTTPMiddleware):
     LIMITS = {
         "/api/v1/auth/login": (10, 60),
+        "/api/v1/auth/mfa/verify": (8, 60),
+        "/api/v1/auth/mfa/enroll/confirm": (8, 60),
         "/api/v1/auth/bootstrap": (5, 60),
         "/api/v1/users/invitations/accept": (10, 60),
         "/api/v1/users/invitations": (10, 60),
