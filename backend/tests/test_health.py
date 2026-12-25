@@ -39,3 +39,17 @@ def test_invalid_request_id_is_replaced_with_generated_uuid(client):
     generated = response.headers["x-request-id"]
     assert str(uuid.UUID(generated)) == generated
     assert generated != "not-a-uuid"
+
+
+
+def test_readiness_endpoint_fails_closed_when_database_is_unavailable(client, monkeypatch):
+    from app.main import engine
+
+    def unavailable_connection():
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(engine, "connect", unavailable_connection)
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert "database unavailable" not in response.text
