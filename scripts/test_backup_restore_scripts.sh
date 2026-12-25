@@ -21,7 +21,7 @@ printf '%s\n' "$*" >> "$RESTORE_CALLS"
 MOCK
 cat > "$tmp/bin/sha256sum" <<'MOCK'
 #!/usr/bin/env bash
-command sha256sum "$@"
+exec /usr/bin/sha256sum "$@"
 MOCK
 chmod +x "$tmp/bin/"*
 
