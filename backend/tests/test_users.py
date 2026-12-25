@@ -120,3 +120,70 @@ def test_agent_cannot_create_invitation(auth_context):
         json={"email": "other@example.com", "role": "agent"},
     )
     assert denied.status_code == 403
+
+
+def test_role_and_status_changes_revoke_existing_member_sessions(auth_context):
+    client = auth_context["client"]
+    admin_headers = auth_context["headers"]
+    email = f"session-revoke-{auth_context['tenant_id']}@example.com"
+    invitation = client.post(
+        "/api/v1/users/invitations",
+        headers=admin_headers,
+        json={"email": email, "role": "agent"},
+    )
+    assert invitation.status_code == 201
+    accepted = client.post(
+        "/api/v1/users/invitations/accept",
+        json={
+            "invitation_token": invitation.json()["invitation_token"],
+            "password": "member-password-long",
+        },
+    )
+    assert accepted.status_code == 201
+    member_id = accepted.json()["id"]
+
+    first_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "member-password-long"},
+    )
+    first_headers = {"Authorization": "Bearer " + first_login.json()["access_token"]}
+    assert client.get("/api/v1/auth/me", headers=first_headers).status_code == 200
+
+    role_change = client.patch(
+        f"/api/v1/users/{member_id}/role",
+        headers=admin_headers,
+        json={"role": "reviewer"},
+    )
+    assert role_change.status_code == 200
+    assert client.get("/api/v1/auth/me", headers=first_headers).status_code == 401
+
+    second_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "member-password-long"},
+    )
+    second_headers = {"Authorization": "Bearer " + second_login.json()["access_token"]}
+    assert client.get("/api/v1/auth/me", headers=second_headers).status_code == 200
+
+    deactivated = client.patch(
+        f"/api/v1/users/{member_id}/status",
+        headers=admin_headers,
+        json={"is_active": False},
+    )
+    assert deactivated.status_code == 200
+    assert client.get("/api/v1/auth/me", headers=second_headers).status_code == 401
+
+    reactivated = client.patch(
+        f"/api/v1/users/{member_id}/status",
+        headers=admin_headers,
+        json={"is_active": True},
+    )
+    assert reactivated.status_code == 200
+    # Old sessions must stay revoked after reactivation, not become usable again.
+    assert client.get("/api/v1/auth/me", headers=second_headers).status_code == 401
+
+    fresh_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "member-password-long"},
+    )
+    fresh_headers = {"Authorization": "Bearer " + fresh_login.json()["access_token"]}
+    assert client.get("/api/v1/auth/me", headers=fresh_headers).status_code == 200
