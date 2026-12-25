@@ -25,7 +25,8 @@ latest="${dumps[-1]}"
 encrypted="$latest.age"
 age --encrypt --recipient "$AGE_RECIPIENT" --output "$encrypted" "$latest"
 test -s "$encrypted"
-sha256sum "$encrypted" > "$encrypted.sha256"
+digest="$(sha256sum "$encrypted" | awk '{print $1}')"
+printf '%s  %s\n' "$digest" "$(basename "$encrypted")" > "$encrypted.sha256"
 manifest="${latest%.dump}.manifest.txt"
 
 aws --endpoint-url "$R2_ENDPOINT" s3 cp "$encrypted" "s3://$R2_BUCKET/postgres/$(basename "$encrypted")" --only-show-errors
