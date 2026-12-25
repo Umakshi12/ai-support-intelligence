@@ -38,5 +38,5 @@ aws --endpoint-url "$R2_ENDPOINT" s3 cp "$manifest" "s3://$R2_BUCKET/postgres/$(
 aws --endpoint-url "$R2_ENDPOINT" s3api head-object --bucket "$R2_BUCKET" --key "postgres/$(basename "$encrypted")" >/dev/null
 aws --endpoint-url "$R2_ENDPOINT" s3api head-object --bucket "$R2_BUCKET" --key "postgres/$(basename "$encrypted").sha256" >/dev/null
 
-rm -f "$latest" "$latest.sha256" "$manifest"
+rm -f "$latest" "$latest.sha256" "$manifest" "$encrypted" "$encrypted.sha256"
 echo "Encrypted backup uploaded and verified: s3://$R2_BUCKET/postgres/$(basename "$encrypted")"
