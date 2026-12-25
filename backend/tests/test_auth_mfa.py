@@ -81,3 +81,51 @@ def test_mfa_enrollment_requires_valid_code_and_expires(client, monkeypatch):
     assert started.status_code == 200
     invalid = client.post("/api/v1/auth/mfa/enroll/confirm", headers=headers, json={"code": "000000"})
     assert invalid.status_code == 400
+
+import uuid
+
+def test_password_reset_is_non_enumerating_one_time_and_revokes_sessions(client, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("PASSWORD_RESET_EXPOSE_TOKEN", "true")
+    monkeypatch.setenv("PASSWORD_RESET_EMAIL_ENABLED", "false")
+    email, password, headers = _account(client)
+
+    known = client.post("/api/v1/auth/password/forgot", json={"email": email})
+    unknown = client.post("/api/v1/auth/password/forgot", json={"email": "missing-" + uuid.uuid4().hex + "@example.com"})
+    assert known.status_code == unknown.status_code == 202
+    assert known.json()["message"] == unknown.json()["message"]
+    token = known.json()["development_reset_token"]
+    assert len(token) >= 40
+
+    reset = client.post("/api/v1/auth/password/reset", json={
+        "token": token, "new_password": "new-password-long-enough-2026",
+    })
+    assert reset.status_code == 200, reset.text
+    assert reset.json()["sessions_revoked"] is True
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
+
+    reused = client.post("/api/v1/auth/password/reset", json={
+        "token": token, "new_password": "another-password-long-enough-2026",
+    })
+    assert reused.status_code == 400
+    old_login = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    new_login = client.post("/api/v1/auth/login", json={"email": email, "password": "new-password-long-enough-2026"})
+    assert old_login.status_code == 401
+    assert new_login.status_code == 200
+
+
+def test_password_reset_request_does_not_expose_token_by_default(client, monkeypatch):
+    monkeypatch.setenv("PASSWORD_RESET_EXPOSE_TOKEN", "false")
+    monkeypatch.setenv("PASSWORD_RESET_EMAIL_ENABLED", "false")
+    email, _, _ = _account(client)
+    response = client.post("/api/v1/auth/password/forgot", json={"email": email})
+    assert response.status_code == 202
+    assert "development_reset_token" not in response.json()
+
+
+def test_password_reset_rejects_unknown_token(client):
+    response = client.post("/api/v1/auth/password/reset", json={
+        "token": "this-is-not-a-valid-reset-token",
+        "new_password": "new-password-long-enough-2026",
+    })
+    assert response.status_code == 400
