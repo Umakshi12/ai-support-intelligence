@@ -103,3 +103,47 @@ def test_logout_all_revokes_every_session_and_allows_fresh_login(auth_client):
     assert fresh.status_code == 200
     fresh_headers = {"Authorization": "Bearer " + fresh.json()["access_token"]}
     assert auth_client.get("/api/v1/auth/me", headers=fresh_headers).status_code == 200
+
+
+def test_password_change_requires_current_password_and_revokes_all_sessions(auth_client):
+    created = auth_client.post("/api/v1/auth/bootstrap", json={
+        "bootstrap_token": "test-bootstrap-secret-value",
+        "tenant_id": "tenant-password-change",
+        "email": "password-change@example.com",
+        "password": "current-password-long",
+        "role": "reviewer",
+    })
+    assert created.status_code == 201
+
+    first = auth_client.post("/api/v1/auth/login", json={
+        "email": "password-change@example.com", "password": "current-password-long"
+    })
+    second = auth_client.post("/api/v1/auth/login", json={
+        "email": "password-change@example.com", "password": "current-password-long"
+    })
+    first_headers = {"Authorization": "Bearer " + first.json()["access_token"]}
+    second_headers = {"Authorization": "Bearer " + second.json()["access_token"]}
+
+    wrong = auth_client.post("/api/v1/auth/change-password", headers=first_headers, json={
+        "current_password": "incorrect-current-password",
+        "new_password": "replacement-password-long",
+    })
+    assert wrong.status_code == 400
+
+    changed = auth_client.post("/api/v1/auth/change-password", headers=first_headers, json={
+        "current_password": "current-password-long",
+        "new_password": "replacement-password-long",
+    })
+    assert changed.status_code == 200
+    assert changed.json()["sessions_revoked"] is True
+    assert auth_client.get("/api/v1/auth/me", headers=first_headers).status_code == 401
+    assert auth_client.get("/api/v1/auth/me", headers=second_headers).status_code == 401
+
+    old_password = auth_client.post("/api/v1/auth/login", json={
+        "email": "password-change@example.com", "password": "current-password-long"
+    })
+    assert old_password.status_code == 401
+    fresh = auth_client.post("/api/v1/auth/login", json={
+        "email": "password-change@example.com", "password": "replacement-password-long"
+    })
+    assert fresh.status_code == 200
