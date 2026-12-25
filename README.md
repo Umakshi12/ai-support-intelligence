@@ -534,3 +534,8 @@ The selected staging stack is Render (Singapore), Gmail SMTP for password recove
 ### Render staging configuration review (2026-12-25)
 
 A deployment review caught and corrected two Blueprint/runtime wiring issues before provisioning: the Redis Key Value service now has `ipAllowList: []` (private-network-only, as required by Render), and the frontend image no longer bakes in `BACKEND_API_URL=http://api:8000`, which previously would have overridden the Render private `BACKEND_API_HOSTPORT` at runtime. Render's Blueprint specification confirms the required Key Value access-list field and the supported `hostport` service reference. See [Render staging setup](docs/RENDER_GMAIL_R2_STAGING.md). These are configuration fixes, not a deployed staging environment; provider provisioning and real backup/restore remain pending.
+
+
+### Encrypted R2 backup hardening (2026-12-25)
+
+The Cloudflare R2 uploader now checks that the encrypted archive and SHA-256 sidecar exist remotely before removing plaintext dump artifacts from the ephemeral job workspace. A mocked uploader integration test verifies encrypted-only uploads and cleanup behavior; it runs in the Render configuration CI workflow. This does not replace a real R2 upload, offline decryption or isolated restore drill. See [backup and restore](docs/BACKUP_RESTORE.md) and [Render/Gmail/R2 setup](docs/RENDER_GMAIL_R2_STAGING.md).
