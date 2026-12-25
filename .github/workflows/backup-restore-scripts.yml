@@ -1,0 +1,29 @@
+name: Backup and restore script safety
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/backup_postgres.sh"
+      - "scripts/restore_postgres.sh"
+      - "scripts/test_backup_restore_scripts.sh"
+      - ".github/workflows/backup-restore-scripts.yml"
+  pull_request:
+    paths:
+      - "scripts/backup_postgres.sh"
+      - "scripts/restore_postgres.sh"
+      - "scripts/test_backup_restore_scripts.sh"
+      - ".github/workflows/backup-restore-scripts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shell-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: bash -n scripts/backup_postgres.sh scripts/restore_postgres.sh scripts/test_backup_restore_scripts.sh
+      - name: Exercise backup and restore safeguards with mocked PostgreSQL tools
+        run: bash scripts/test_backup_restore_scripts.sh
