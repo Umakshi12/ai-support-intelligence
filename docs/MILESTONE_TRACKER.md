@@ -625,3 +625,13 @@ M10G test-debugging update: the latest run passed 3 of 4 browser cases. The rema
 - [ ] Confirm backend tests, frontend build, browser E2E, dependency audit, container build and PostgreSQL/RLS workflow all pass on the same commit.
 - [ ] Add full MFA browser E2E and run migration/rollback/recovery drill against staging PostgreSQL.
 - [ ] Provision and independently back up MFA_ENCRYPTION_KEY in deployment secret manager before production enrollment.
+
+
+### M11C - Password recovery lifecycle (code committed; CI verification pending)
+- [x] Add SHA-256-hashed, random, 20-minute reset tokens with one-time consumption and previous-token invalidation.
+- [x] Return non-enumerating responses for unknown/inactive accounts.
+- [x] Revoke all sessions after reset and preserve MFA enforcement.
+- [x] Add SMTP delivery adapter with mandatory STARTTLS, disabled by default, plus same-origin BFF and forgot/reset UI.
+- [x] Add backend tests for token lifecycle and session revocation; update Alembic migration checks for revision 0011_password_reset.
+- [ ] Verify backend, frontend, browser, PostgreSQL, container and dependency workflows on the final password-recovery commit.
+- [ ] Configure sender domain and SMTP credentials in secret manager only after explicit operational approval; no email is currently sent.
